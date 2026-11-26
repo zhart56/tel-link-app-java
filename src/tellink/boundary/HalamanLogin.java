@@ -1,0 +1,916 @@
+package tellink.boundary;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Container;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.GradientPaint;
+import java.awt.RenderingHints;
+
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.SwingConstants;
+import javax.swing.JTextField;
+
+import tellink.control.AuthController;
+import tellink.sesi.Sesi;
+import tellink.util.GalatBisnis;
+
+/**
+ * Boundary: HalamanLogin (P001) — pintu masuk aplikasi (UC #10; FR-01).
+ * Menyimulasikan SSO Telkom University dengan dua tahap:
+ * kredensial → kode verifikasi → masuk sesuai peran.
+ *
+ * <p>Tata letak mengikuti referensi desain: kartu besar membulat
+ * berisi dua panel — kiri gradien merah dengan identitas & manfaat,
+ * kanan putih dengan formulir. Tahap login ditandai pil bertahap
+ * "1 · Kredensial → 2 · Verifikasi".</p>
+ */
+public class HalamanLogin extends JFrame {
+
+    private static final long serialVersionUID = 1L;
+
+    private final Sesi sesi;
+    private final Runnable saatBerhasil;
+
+    private final JTextField kolomEmail = Ui.kolom(18);
+    private final JPasswordField kolomSandi = Ui.sandi(18);
+    private final JTextField kolomKode = Ui.kolom(18);
+    private final TombolMata tombolLihatSandi = new TombolMata();
+    private final JLabel labelGalat = new JLabel(" ");
+    private final JLabel labelOtp = new JLabel(" ");
+    private final JButton tombolMasuk = Ui.tombol("Masuk ke Tel-Link");
+    private final JButton tombolVerifikasi = Ui.tombol("Verifikasi & Masuk");
+    private final JButton tombolGanti = Ui.tombolSekunder("Ganti Akun");
+    private final JButton tombolDemo = Ui.tombolSekunder("Gunakan akun demo");
+
+    /** Panel-panel yang berganti isi. */
+    private final JPanel panelKredensial = new JPanel();
+    private final JPanel panelOtp = new JPanel();
+    private final JPanel panelAksi = new JPanel();
+    private final JLabel labelJudul = new JLabel(" ");
+    private final JLabel labelSubjudul = new JLabel(" ");
+
+    /** Segmen pil tahap. */
+    private final JPanel segKredensial = segmen("1 · Kredensial");
+    private final JPanel segVerifikasi = segmen("2 · Verifikasi");
+
+    /** Pil tahap (trek + indikator merah). */
+    private final PanelPil pilTahap = new PanelPil();
+
+    /** Tahap aktif: 1 = kredensial, 2 = verifikasi. */
+    private int tahap = 1;
+
+    public HalamanLogin(Sesi sesi, Runnable saatBerhasil) {
+        this.sesi = sesi;
+        this.saatBerhasil = saatBerhasil;
+
+        setTitle("Tel-Link — Halaman Login (P001)");
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setSize(1200, 870);
+        setMinimumSize(new Dimension(1000, 700));
+        setLocationRelativeTo(null);
+        getContentPane().setBackground(Ui.ABU_LATAR);
+        setLayout(new BorderLayout());
+
+        JPanel kartu = new JPanel(new BorderLayout());
+        kartu.setOpaque(false);
+        kartu.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
+        kartu.add(panelKiri(), BorderLayout.WEST);
+        kartu.add(panelKanan(), BorderLayout.CENTER);
+        add(kartu, BorderLayout.CENTER);
+
+        // ---- aksi ----
+        tombolLihatSandi.addActionListener(new java.awt.event.ActionListener() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                boolean tampil = !tombolLihatSandi.isTampil();
+                kolomSandi.setEchoChar(tampil ? (char) 0 : '•');
+                tombolLihatSandi.setTampil(tampil);
+                tombolLihatSandi.setToolTipText(tampil
+                        ? "Sembunyikan password" : "Tampilkan password");
+            }
+        });
+        tombolDemo.addActionListener(new java.awt.event.ActionListener() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                kolomEmail.setText("budi@student.ac.id");
+                kolomSandi.setText("rahasia_budi");
+                tampilkanGalat(null);
+                kolomSandi.requestFocusInWindow();
+            }
+        });
+        tombolMasuk.addActionListener(new java.awt.event.ActionListener() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                cekKredensial();
+            }
+        });
+        tombolVerifikasi.addActionListener(new java.awt.event.ActionListener() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                verifikasiKode();
+            }
+        });
+        tombolGanti.addActionListener(new java.awt.event.ActionListener() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                kembaliKredensial();
+            }
+        });
+        kolomEmail.addActionListener(new java.awt.event.ActionListener() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                cekKredensial();
+            }
+        });
+        kolomSandi.addActionListener(new java.awt.event.ActionListener() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                cekKredensial();
+            }
+        });
+        kolomKode.addActionListener(new java.awt.event.ActionListener() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                verifikasiKode();
+            }
+        });
+
+        // tombol aksi melebar penuh seperti referensi
+        JButton[] aksi = { tombolMasuk, tombolVerifikasi, tombolGanti };
+        for (JButton b : aksi) {
+            b.setAlignmentX(Component.LEFT_ALIGNMENT);
+            b.setPreferredSize(new Dimension(0, 44));
+            b.setMinimumSize(new Dimension(0, 44));
+            b.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+        }
+        tombolDemo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        tombolDemo.setFont(Ui.font(11.5f, Font.BOLD));
+        tombolDemo.setPreferredSize(new Dimension(0, 34));
+        tombolDemo.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        labelGalat.setFont(Ui.font(12f, Font.BOLD));
+        labelGalat.setForeground(Ui.MERAH_GELAP);
+
+        terapkanTahap();
+        getRootPane().setDefaultButton(tombolMasuk);
+    }
+
+    /* ============================================================
+     * PANEL KIRI — identitas & manfaat (gradien merah)
+     * ============================================================ */
+
+    private JPanel panelKiri() {
+        PanelKiri panel = new PanelKiri();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setPreferredSize(new Dimension(500, 0));
+        panel.setBorder(BorderFactory.createEmptyBorder(36, 38, 32, 38));
+
+        // konten kiri ditengahkan vertikal (referensi: justify-center)
+        panel.add(Box.createVerticalGlue());
+        panel.add(barisLogo());
+        panel.add(jarak(22));
+
+        JLabel judul = new JLabel("<html>Satu Ruang untuk<br/>Semua UKM Kampusmu</html>");
+        judul.setFont(Ui.font(29f, Font.BOLD));
+        judul.setForeground(Ui.PUTIH);
+        judul.setAlignmentX(Component.LEFT_ALIGNMENT);
+        judul.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
+        panel.add(judul);
+
+        panel.add(jarak(10));
+
+        JLabel deskripsi = new JLabel(
+                "<html>Semua info UKM, event, dan pendaftaran<br/>"
+                + "berkumpul di satu tempat. Tidak perlu lagi<br/>"
+                + "tersesat di grup yang tenggelam.</html>");
+        deskripsi.setFont(Ui.font(13.5f));
+        deskripsi.setForeground(new Color(0xFF, 0xDD, 0xE4));
+        deskripsi.setAlignmentX(Component.LEFT_ALIGNMENT);
+        deskripsi.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
+        panel.add(deskripsi);
+
+        panel.add(jarak(22));
+        manfaat(panel, "Katalog UKM lengkap dalam satu genggaman");
+        panel.add(jarak(11));
+        manfaat(panel, "Daftar UKM & event secara online");
+        panel.add(jarak(11));
+        manfaat(panel, "Kumpulkan badge digital keaktifan");
+
+        panel.add(jarak(24));
+        panel.add(gridMini());
+        panel.add(jarak(20));
+        panel.add(figurTestimoni());
+        panel.add(Box.createVerticalGlue());
+
+        return panel;
+    }
+
+    private JPanel barisLogo() {
+        JPanel baris = new JPanel();
+        baris.setOpaque(false);
+        baris.setLayout(new BoxLayout(baris, BoxLayout.X_AXIS));
+        baris.setAlignmentX(Component.LEFT_ALIGNMENT);
+        baris.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+
+        PanelKaca logo = new PanelKaca(Ui.PUTIH, 14);
+        logo.setLayout(new BorderLayout());
+        logo.setPreferredSize(new Dimension(44, 44));
+        logo.setMinimumSize(new Dimension(44, 44));
+        logo.setMaximumSize(new Dimension(44, 44));
+        JLabel tl = new JLabel("TL", SwingConstants.CENTER);
+        tl.setFont(Ui.font(16f, Font.BOLD));
+        tl.setForeground(Ui.MERAH_TELKOM);
+        logo.add(tl, BorderLayout.CENTER);
+
+        JLabel nama = new JLabel("Tel-Link");
+        nama.setFont(Ui.font(19f, Font.BOLD));
+        nama.setForeground(Ui.PUTIH);
+
+        baris.add(logo);
+        baris.add(Box.createHorizontalStrut(11));
+        baris.add(nama);
+        baris.add(Box.createHorizontalGlue());
+        return baris;
+    }
+
+    /** Satu baris manfaat dengan ikon centang. */
+    private void manfaat(JPanel induk, String teks) {
+        JPanel baris = new JPanel();
+        baris.setOpaque(false);
+        baris.setLayout(new BoxLayout(baris, BoxLayout.X_AXIS));
+        baris.setAlignmentX(Component.LEFT_ALIGNMENT);
+        baris.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
+
+        JComponent ikon = Ui.ikonCentang(Ui.PUTIH, Ui.MERAH_TELKOM, 26);
+        ikon.setPreferredSize(new Dimension(26, 26));
+        ikon.setMinimumSize(new Dimension(26, 26));
+        ikon.setMaximumSize(new Dimension(26, 26));
+
+        JLabel label = new JLabel(teks);
+        label.setFont(Ui.font(13f, Font.BOLD));
+        label.setForeground(Ui.PUTIH);
+        label.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
+
+        baris.add(ikon);
+        baris.add(Box.createHorizontalStrut(11));
+        baris.add(label);
+        induk.add(baris);
+    }
+
+    /** Tiga kartu mini UKM (lebar sama rata). */
+    private JPanel gridMini() {
+        JPanel grid = new JPanel(new java.awt.GridLayout(1, 3, 9, 0));
+        grid.setOpaque(false);
+        grid.setAlignmentX(Component.LEFT_ALIGNMENT);
+        grid.setMaximumSize(new Dimension(Integer.MAX_VALUE, 104));
+        grid.add(kartuMini("B", "UKM Basket", "45 anggota"));
+        grid.add(kartuMini("R", "UKM Robotik", "32 anggota"));
+        grid.add(kartuMini("F", "UKM Fotografi", "27 anggota"));
+        return grid;
+    }
+
+    private JPanel kartuMini(String inisial, String nama, String ket) {
+        PanelKaca p = new PanelKaca(16);
+        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
+        p.setBorder(BorderFactory.createEmptyBorder(11, 11, 11, 11));
+        p.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        PanelKaca ikon = new PanelKaca(10);
+        ikon.setLayout(new BorderLayout());
+        ikon.setPreferredSize(new Dimension(32, 32));
+        ikon.setMinimumSize(new Dimension(32, 32));
+        ikon.setMaximumSize(new Dimension(32, 32));
+        JLabel in = new JLabel(inisial, SwingConstants.CENTER);
+        in.setFont(Ui.font(13f, Font.BOLD));
+        in.setForeground(Ui.MERAH_TELKOM);
+        ikon.add(in, BorderLayout.CENTER);
+
+        JLabel n = new JLabel(nama);
+        n.setFont(Ui.font(11f, Font.BOLD));
+        n.setForeground(Ui.PUTIH);
+        n.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
+
+        JLabel k = new JLabel(ket);
+        k.setFont(Ui.font(10.5f));
+        k.setForeground(new Color(0xFF, 0xDD, 0xE4));
+        k.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
+
+        p.add(ikon);
+        p.add(jarak(6));
+        p.add(n);
+        p.add(k);
+        return p;
+    }
+
+    /** Figur testimoni. */
+    private JPanel figurTestimoni() {
+        PanelKaca figur = new PanelKaca(16);
+        figur.setLayout(new BoxLayout(figur, BoxLayout.Y_AXIS));
+        figur.setAlignmentX(Component.LEFT_ALIGNMENT);
+        figur.setBorder(BorderFactory.createEmptyBorder(13, 15, 13, 15));
+        figur.setMaximumSize(new Dimension(Integer.MAX_VALUE, 118));
+
+        JLabel kutipan = new JLabel(
+                "<html>“Sejak pakai Tel-Link, info lomba UKM<br/>"
+                + "tidak pernah ketinggalan lagi.”</html>");
+        kutipan.setFont(Ui.font(12.5f));
+        kutipan.setForeground(Ui.PUTIH);
+        figur.add(kutipan);
+        figur.add(jarak(10));
+
+        JPanel baris = new JPanel();
+        baris.setOpaque(false);
+        baris.setLayout(new BoxLayout(baris, BoxLayout.X_AXIS));
+        baris.setAlignmentX(Component.LEFT_ALIGNMENT);
+        baris.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+
+        PanelKaca avatar = new PanelKaca(Ui.PUTIH, 17);
+        avatar.setLayout(new BorderLayout());
+        avatar.setPreferredSize(new Dimension(34, 34));
+        avatar.setMinimumSize(new Dimension(34, 34));
+        avatar.setMaximumSize(new Dimension(34, 34));
+        JLabel inisial = new JLabel("BS", SwingConstants.CENTER);
+        inisial.setFont(Ui.font(11f, Font.BOLD));
+        inisial.setForeground(Ui.MERAH_TELKOM);
+        avatar.add(inisial, BorderLayout.CENTER);
+
+        JPanel info = new JPanel();
+        info.setOpaque(false);
+        info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
+        JLabel no = new JLabel("Budi Santoso · Informatika 2023");
+        no.setFont(Ui.font(12f, Font.BOLD));
+        no.setForeground(Ui.PUTIH);
+        no.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
+        info.add(no);
+        JLabel ng = new JLabel("Anggota UKM Basket");
+        ng.setFont(Ui.font(11f));
+        ng.setForeground(new Color(0xFF, 0xF3, 0xC4));
+        ng.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
+        info.add(ng);
+
+        baris.add(avatar);
+        baris.add(Box.createHorizontalStrut(10));
+        baris.add(info);
+        figur.add(baris);
+        return figur;
+    }
+
+    /* ============================================================
+     * PANEL KANAN — formulir
+     * ============================================================ */
+
+    private JPanel panelKanan() {
+        JPanel panel = new JPanel();
+        panel.setOpaque(true);
+        panel.setBackground(Ui.PUTIH);
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setBorder(BorderFactory.createEmptyBorder(28, 34, 24, 34));
+
+        panel.add(pilTahap());
+        panel.add(jarak(20));
+
+        labelJudul.setFont(Ui.font(25f, Font.BOLD));
+        labelJudul.setForeground(Ui.TEKS);
+        labelJudul.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panel.add(labelJudul);
+        panel.add(jarak(5));
+
+        labelSubjudul.setFont(Ui.font(13f));
+        labelSubjudul.setForeground(Ui.ABU_TEKS);
+        labelSubjudul.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panel.add(labelSubjudul);
+        panel.add(jarak(20));
+
+        panel.add(kartuForm());
+        panel.add(Box.createVerticalGlue());
+        panel.add(jarak(14));
+        panel.add(panelBawah());
+
+        return panel;
+    }
+
+    /** Strip informasi keamanan di dasar panel formulir. */
+    private JPanel panelBawah() {
+        JPanel p = new JPanel(new BorderLayout(12, 0));
+        p.setOpaque(true);
+        p.setBackground(Ui.MERAH_LATAR);
+        p.setBorder(BorderFactory.createCompoundBorder(
+                new Ui.RoundBorder(Ui.ABU_GARIS, 14, 1),
+                BorderFactory.createEmptyBorder(11, 14, 11, 14)));
+        p.setAlignmentX(Component.LEFT_ALIGNMENT);
+        p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 58));
+
+        JLabel badge = new JLabel("AKUN KAMPUS");
+        badge.setFont(Ui.font(10f, Font.BOLD));
+        badge.setForeground(Ui.MERAH_GELAP);
+        badge.setVerticalAlignment(SwingConstants.CENTER);
+        badge.setPreferredSize(new Dimension(92, 24));
+        badge.setHorizontalAlignment(SwingConstants.CENTER);
+        badge.setOpaque(true);
+        badge.setBackground(Ui.PUTIH);
+        badge.setBorder(new Ui.RoundBorder(Ui.ABU_GARIS, 12, 1));
+
+        JLabel ket = new JLabel(
+                "<html>Gunakan NIM/email resmi Telkom University.<br/>"
+                + "Kode verifikasi hanya berlaku selama 5 menit.</html>");
+        ket.setFont(Ui.font(11f));
+        ket.setForeground(Ui.ABU_TEKS);
+
+        p.add(badge, BorderLayout.WEST);
+        p.add(ket, BorderLayout.CENTER);
+        return p;
+    }
+
+    /** Pil dua segmen: 1 Kredensial / 2 Verifikasi. */
+    private JPanel pilTahap() {
+        if (pilTahap.getComponentCount() == 0) {
+            pilTahap.setLayout(new java.awt.GridLayout(1, 2, 0, 0));
+            pilTahap.setAlignmentX(Component.LEFT_ALIGNMENT);
+            pilTahap.setMaximumSize(new Dimension(Integer.MAX_VALUE, 48));
+            pilTahap.setPreferredSize(new Dimension(0, 48));
+
+            segKredensial.setOpaque(false);
+            segVerifikasi.setOpaque(false);
+            segKredensial.setLayout(new BoxLayout(segKredensial, BoxLayout.X_AXIS));
+            segVerifikasi.setLayout(new BoxLayout(segVerifikasi, BoxLayout.X_AXIS));
+
+            pilTahap.add(segKredensial);
+            pilTahap.add(segVerifikasi);
+        }
+        return pilTahap;
+    }
+
+    /** Satu segmen pil tahap. */
+    private JPanel segmen(String teks) {
+        JPanel seg = new JPanel();
+        seg.setOpaque(true);
+        seg.setLayout(new BoxLayout(seg, BoxLayout.X_AXIS));
+        seg.add(Box.createHorizontalGlue());
+        JLabel l = new JLabel(teks);
+        l.setFont(Ui.font(13f, Font.BOLD));
+        l.setForeground(Ui.PUTIH);
+        seg.add(l);
+        seg.add(Box.createHorizontalGlue());
+        return seg;
+    }
+
+    /** Terapkan tampilan sesuai tahap aktif. */
+    private void terapkanTahap() {
+        boolean tahap1 = tahap == 1;
+        pilTahap.setTahap(tahap);
+        segmenWarna(segKredensial, tahap1);
+        segmenWarna(segVerifikasi, !tahap1);
+
+        labelJudul.setText(tahap1
+                ? "Selamat datang kembali!"
+                : "Verifikasi identitas");
+        labelSubjudul.setText(tahap1
+                ? "Masuk dengan akun NIM atau email Telkom University."
+                : "Masukkan kode 6 digit yang ditampilkan pada simulasi SSO.");
+
+        panelKredensial.setVisible(tahap1);
+        panelOtp.setVisible(!tahap1);
+
+        panelAksi.removeAll();
+        panelAksi.add(tahap1 ? tombolMasuk : tombolVerifikasi);
+        if (!tahap1) {
+            panelAksi.add(jarak(9));
+            panelAksi.add(tombolGanti);
+        }
+        panelAksi.setMaximumSize(new Dimension(Integer.MAX_VALUE, tahap1 ? 44 : 97));
+        panelAksi.revalidate();
+
+        getRootPane().setDefaultButton(tahap1 ? tombolMasuk : null);
+        revalidate();
+        repaint();
+    }
+
+    /** Terapkan warna teks segmen pil tahap. */
+    private void segmenWarna(JPanel seg, boolean aktif) {
+        for (Component c : seg.getComponents()) {
+            if (c instanceof JLabel) {
+                ((JLabel) c).setForeground(aktif ? Ui.PUTIH : Ui.ABU_TEKS);
+            }
+        }
+    }
+
+    /** Kartu putih berisi formulir. */
+    private JPanel kartuForm() {
+        JPanel kartu = new JPanel();
+        kartu.setOpaque(false);
+        kartu.setLayout(new BoxLayout(kartu, BoxLayout.Y_AXIS));
+        kartu.setAlignmentX(Component.LEFT_ALIGNMENT);
+        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, 10000));
+
+        // --- isi tahap 1 ---
+        panelKredensial.setOpaque(false);
+        panelKredensial.setLayout(new BoxLayout(panelKredensial, BoxLayout.Y_AXIS));
+        panelKredensial.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panelKredensial.setMaximumSize(new Dimension(Integer.MAX_VALUE, 205));
+        panelKredensial.add(labelInput("NIM / Email Kampus"));
+        panelKredensial.add(kolomEmail);
+        panelKredensial.add(jarak(14));
+        panelKredensial.add(labelInput("Password"));
+        // Kolom sandi selebar kolom email; tombol mata menumpuk di
+        // dalam ujung kanan kolom (layout khusus). Urutan add penting:
+        // komponen index0 dipaint terakhir (di atas) pada AWT, jadi
+        // tombol mata harus add duluan agar tidak tertimpa kolom.
+        JPanel barisSandi = new JPanel();
+        barisSandi.setLayout(new LayoutKolomMata());
+        barisSandi.setOpaque(false);
+        barisSandi.setAlignmentX(Component.LEFT_ALIGNMENT);
+        barisSandi.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
+        kolomSandi.setPreferredSize(new Dimension(0, 42));
+        kolomSandi.setMargin(new java.awt.Insets(0, 0, 0, 46));
+        kolomSandi.setAlignmentX(Component.LEFT_ALIGNMENT);
+        kolomSandi.setAlignmentY(Component.CENTER_ALIGNMENT);
+        tombolLihatSandi.setAlignmentX(Component.RIGHT_ALIGNMENT);
+        tombolLihatSandi.setAlignmentY(Component.CENTER_ALIGNMENT);
+        barisSandi.add(tombolLihatSandi);
+        barisSandi.add(kolomSandi);
+        panelKredensial.add(barisSandi);
+        panelKredensial.add(jarak(10));
+        panelKredensial.add(tombolDemo);
+
+        // --- isi tahap 2 ---
+        panelOtp.setOpaque(false);
+        panelOtp.setLayout(new BoxLayout(panelOtp, BoxLayout.Y_AXIS));
+        panelOtp.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panelOtp.setMaximumSize(new Dimension(Integer.MAX_VALUE, 150));
+        JPanel info = new PanelKaca(Ui.HIJAU_MUDA, Ui.HIJAU_MUDA, 14);
+        info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
+        info.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+        info.setAlignmentX(Component.LEFT_ALIGNMENT);
+        labelOtp.setFont(Ui.font(12.5f));
+        labelOtp.setForeground(Ui.HIJAU);
+        info.add(labelOtp);
+        panelOtp.add(info);
+        panelOtp.add(jarak(14));
+        panelOtp.add(labelInput("Kode Verifikasi"));
+        panelOtp.add(kolomKode);
+
+        kartu.add(panelKredensial);
+        kartu.add(panelOtp);
+        kartu.add(jarak(10));
+        kartu.add(labelGalat);
+        kartu.add(jarak(8));
+
+        panelAksi.setOpaque(false);
+        panelAksi.setLayout(new BoxLayout(panelAksi, BoxLayout.Y_AXIS));
+        panelAksi.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panelAksi.setMaximumSize(new Dimension(Integer.MAX_VALUE, 96));
+        kartu.add(panelAksi);
+
+        kartu.add(jarak(16));
+        JLabel catatan = new JLabel(
+                "Dengan masuk, kamu menyetujui Ketentuan Layanan Tel-Link · Kampus Aktif");
+        catatan.setFont(Ui.font(11.5f));
+        catatan.setForeground(Ui.ABU_LEMBUT);
+        catatan.setHorizontalAlignment(SwingConstants.CENTER);
+        catatan.setAlignmentX(Component.LEFT_ALIGNMENT);
+        catatan.setMaximumSize(new Dimension(Integer.MAX_VALUE, 24));
+        kartu.add(catatan);
+
+        return kartu;
+    }
+
+    /** Label input 13px bold. */
+    private JLabel labelInput(String teks) {
+        JLabel l = new JLabel(teks);
+        l.setFont(Ui.font(13f, Font.BOLD));
+        l.setForeground(Ui.TEKS);
+        l.setAlignmentX(Component.LEFT_ALIGNMENT);
+        l.setBorder(BorderFactory.createEmptyBorder(0, 0, 6, 0));
+        return l;
+    }
+
+    /** Spasi vertikal. */
+    private Component jarak(int tinggi) {
+        return Box.createVerticalStrut(tinggi);
+    }
+
+    /**
+     * Tata letak baris kolom sandi: kolom teks selebar penuh baris,
+     * tombol mata menumpuk rapi di ujung kanan (tinggi penuh baris).
+     * Dipakai agar lebar kolom sandi persis sama dengan kolom email.
+     */
+    private static class LayoutKolomMata implements java.awt.LayoutManager2 {
+        private static final int TINGGI = 42;
+
+        @Override public void addLayoutComponent(String nama, Component c) { }
+        @Override public void addLayoutComponent(Component c, Object kons) { }
+        @Override public void removeLayoutComponent(Component c) { }
+        @Override public void invalidateLayout(Container p) { }
+        @Override public float getLayoutAlignmentX(Container p) { return 0f; }
+        @Override public float getLayoutAlignmentY(Container p) { return 0.5f; }
+        @Override public Dimension preferredLayoutSize(Container p) {
+            return new Dimension(0, TINGGI);
+        }
+        @Override public Dimension minimumLayoutSize(Container p) {
+            return new Dimension(0, TINGGI);
+        }
+        @Override public Dimension maximumLayoutSize(Container p) {
+            return new Dimension(Integer.MAX_VALUE, TINGGI);
+        }
+        @Override public void layoutContainer(Container p) {
+            int w = p.getWidth();
+            int h = p.getHeight();
+            for (Component c : p.getComponents()) {
+                if (c instanceof TombolMata) {
+                    int lebar = c.getPreferredSize().width;
+                    c.setBounds(Math.max(0, w - lebar), 0, lebar, h);
+                } else {
+                    c.setBounds(0, 0, w, h);
+                }
+            }
+        }
+    }
+
+    /* ============================================================
+     * PANEL KIRI — gradasi + pola
+     * ============================================================ */
+
+    /** Tombol ikon mata untuk menampilkan/menyembunyikan password. */
+    private static class TombolMata extends JButton {
+        private static final long serialVersionUID = 1L;
+        private boolean tampil;
+        private boolean hover;
+
+        TombolMata() {
+            setToolTipText("Tampilkan password");
+            setPreferredSize(new Dimension(42, 42));
+            setMinimumSize(new Dimension(42, 42));
+            setMaximumSize(new Dimension(42, 42));
+            setFocusable(false);
+            setContentAreaFilled(false);
+            setBorderPainted(false);
+            setOpaque(false);
+            setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+            addMouseListener(new java.awt.event.MouseAdapter() {
+                @Override public void mouseEntered(java.awt.event.MouseEvent e) {
+                    hover = true; repaint();
+                }
+                @Override public void mouseExited(java.awt.event.MouseEvent e) {
+                    hover = false; repaint();
+                }
+            });
+        }
+
+        boolean isTampil() {
+            return tampil;
+        }
+
+        void setTampil(boolean nilai) {
+            tampil = nilai;
+            repaint();
+        }
+
+        @Override protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON);
+            int w = getWidth(), h = getHeight();
+            // hanya latar hover lembut (tombol menumpuk di dalam kolom)
+            if (hover) {
+                g2.setColor(Ui.MERAH_LATAR);
+                g2.fillRoundRect(0, 0, w - 1, h - 1, 12, 12);
+            }
+
+            g2.setColor(Ui.ABU_TEKS);
+            g2.setStroke(new java.awt.BasicStroke(1.8f,
+                    java.awt.BasicStroke.CAP_ROUND,
+                    java.awt.BasicStroke.JOIN_ROUND));
+            int cx = w / 2;
+            int cy = h / 2;
+            g2.drawOval(cx - 11, cy - 7, 22, 14);
+            g2.fillOval(cx - 3, cy - 3, 6, 6);
+            if (!tampil) {
+                g2.drawLine(cx - 10, cy + 8, cx + 10, cy - 8);
+            }
+            g2.dispose();
+            super.paintComponent(g);
+        }
+    }
+
+    /**
+     * Panel kaca (frosted): isian putih transparan dengan sudut
+     * membulat, meniru gaya <code>bg-white/15</code> pada referensi.
+     */
+    private static class PanelKaca extends JPanel {
+        private static final long serialVersionUID = 1L;
+        private final int radius;
+        private final Color isi;
+        private final Color garis;
+
+        PanelKaca(int radius) {
+            this(new Color(0xFF, 0xFF, 0xFF, 40),
+                    new Color(0xFF, 0xFF, 0xFF, 70), radius);
+        }
+
+        PanelKaca(Color isi, int radius) {
+            this(isi, isi, radius);
+        }
+
+        PanelKaca(Color isi, Color garis, int radius) {
+            this.isi = isi;
+            this.garis = garis;
+            this.radius = radius;
+            setOpaque(false);
+        }
+
+        @Override protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(isi);
+            g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1,
+                    radius * 2, radius * 2);
+            g2.setColor(garis);
+            g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1,
+                    radius * 2, radius * 2);
+            g2.dispose();
+            super.paintComponent(g);
+        }
+    }
+
+    /**
+     * Pil tahap: trek pink membulat + indikator merah yang bergeser
+     * ke kanan saat tahap 2 (meniru slider pada referensi desain).
+     */
+    private static class PanelPil extends JPanel {
+        private static final long serialVersionUID = 1L;
+        private int tahap = 1;
+        private float posisi = 0f;
+        private float targetPosisi = 0f;
+        private final javax.swing.Timer animationTimer;
+
+        PanelPil() {
+            setOpaque(false);
+            animationTimer = new javax.swing.Timer(16, new java.awt.event.ActionListener() {
+                @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                    posisi += (targetPosisi - posisi) * 0.28f;
+                    if (Math.abs(targetPosisi - posisi) < 0.01f) {
+                        posisi = targetPosisi;
+                        animationTimer.stop();
+                    }
+                    repaint();
+                }
+            });
+            animationTimer.setInitialDelay(0);
+        }
+
+        void setTahap(int t) {
+            this.tahap = t;
+            targetPosisi = t == 1 ? 0f : 1f;
+            if (animationTimer.isRunning()) animationTimer.stop();
+            animationTimer.start();
+            repaint();
+        }
+
+        @Override protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON);
+            int w = getWidth(), h = getHeight();
+
+            // trek
+            g2.setColor(Ui.ABU_SOFT);
+            g2.fillRoundRect(0, 0, w - 1, h - 1, h, h);
+
+            // indikator merah (setengah lebar, geser halus sesuai tahap)
+            int pad = 4;
+            int lebarTrek = Math.max(1, w - pad * 2);
+            int lebarIndikator = lebarTrek / 2;
+            int x = pad + Math.round(posisi * lebarIndikator);
+            g2.setColor(Ui.MERAH_TELKOM);
+            g2.fillRoundRect(x, pad, lebarIndikator, h - pad * 2, h, h);
+            g2.dispose();
+            super.paintComponent(g);
+        }
+    }
+
+    private static class PanelKiri extends JPanel {
+        private static final long serialVersionUID = 1L;
+        private double fase = 0d;
+        private final javax.swing.Timer animationTimer;
+
+        PanelKiri() {
+            setOpaque(true);
+            setBackground(Ui.MERAH_PEKAT);
+            animationTimer = new javax.swing.Timer(55, new java.awt.event.ActionListener() {
+                @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                    fase += 0.045d;
+                    repaint();
+                }
+            });
+            animationTimer.setInitialDelay(0);
+            addHierarchyListener(new java.awt.event.HierarchyListener() {
+                @Override public void hierarchyChanged(java.awt.event.HierarchyEvent e) {
+                    if (isShowing()) animationTimer.start();
+                    else animationTimer.stop();
+                }
+            });
+        }
+
+        @Override protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON);
+            int w = getWidth(), h = getHeight();
+            // gradasi 160deg: #991B1B -> #DC2626 52% -> #F43F5E
+            g2.setPaint(new GradientPaint(0, 0, Ui.MERAH_PEKAT, w, h, Ui.MERAH_TERANG));
+            g2.fillRect(0, 0, w, h);
+
+            // pola titik
+            g2.setColor(new Color(0xFF, 0xFF, 0xFF, 34));
+            for (int y = 10; y < h; y += 18) {
+                for (int x = 10; x < w; x += 18) {
+                    g2.fillOval(x, y, 2, 2);
+                }
+            }
+            // cincin dekoratif bergerak sangat halus
+            int mengambang = (int) Math.round(Math.sin(fase) * 7d);
+            g2.setColor(new Color(0xFF, 0xFF, 0xFF, 22));
+            g2.fillOval(w - 170, -70 + mengambang, 210, 210);
+            g2.setColor(new Color(0xFF, 0xFF, 0xFF, 16));
+            g2.fillOval(-80, h - 150 - mengambang, 190, 190);
+            g2.dispose();
+            super.paintComponent(g);
+        }
+    }
+
+    /* ============================================================
+     * AKSI
+     * ============================================================ */
+
+    /** Tahap 1: periksa email + sandi, lalu minta kode verifikasi. */
+    private void cekKredensial() {
+        tampilkanGalat(null);
+        try {
+            String email = kolomEmail.getText();
+            String sandi = new String(kolomSandi.getPassword());
+            if (email == null || email.trim().isEmpty()
+                    || sandi == null || sandi.isEmpty()) {
+                throw new GalatBisnis("NIM/email dan password wajib diisi.");
+            }
+            final String kode = AuthController.tahapKredensial(sesi, email, sandi);
+            // simulasi SSO: kode ditampilkan di layar
+            labelOtp.setText("<html><div style='width:390px'>"
+                    + "<b>Kode verifikasi untuk " + sesi.tantanganOtp().email
+                    + " (simulasi SSO).</b><br/>"
+                    + "<span style='font-size:19px'><b>" + kode + "</b></span>"
+                    + "<br/><span style='color:#4B5563'>Kode berlaku 5 menit.</span></div></html>");
+            tahap = 2;
+            terapkanTahap();
+            kolomKode.requestFocusInWindow();
+        } catch (GalatBisnis e) {
+            tampilkanGalat(e.getMessage());
+        } catch (Exception e) {
+            tampilkanGalat("Gagal memuat data. Mohon periksa koneksi Anda. ("
+                    + e.getMessage() + ")");
+        }
+    }
+
+    /** Tahap 2: verifikasi kode lalu masuk sesi. */
+    private void verifikasiKode() {
+        try {
+            AuthController.tahapVerifikasi(sesi, kolomEmail.getText(), kolomKode.getText());
+            dispose();
+            saatBerhasil.run();
+        } catch (GalatBisnis e) {
+            tampilkanGalat(e.getMessage());
+        } catch (Exception e) {
+            tampilkanGalat("Gagal memuat data. Mohon periksa koneksi Anda. ("
+                    + e.getMessage() + ")");
+        }
+    }
+
+    /** Tampilkan pesan galat inline dengan tampilan yang konsisten. */
+    private void tampilkanGalat(String pesan) {
+        if (pesan == null || pesan.trim().isEmpty()) {
+            labelGalat.setText(" ");
+        } else {
+            labelGalat.setText("<html><div style='width:520px'>"
+                    + escapeHtml(pesan) + "</div></html>");
+        }
+        labelGalat.setForeground(Ui.MERAH_GELAP);
+    }
+
+    private static String escapeHtml(String teks) {
+        return teks.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+    }
+
+    /** Kembali ke tahap kredensial. */
+    private void kembaliKredensial() {
+        tahap = 1;
+        sesi.setTantanganOtp(null);
+        kolomKode.setText("");
+        tampilkanGalat(null);
+        terapkanTahap();
+        kolomEmail.requestFocusInWindow();
+    }
+}

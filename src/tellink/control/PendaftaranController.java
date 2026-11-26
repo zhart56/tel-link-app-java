@@ -1,0 +1,93 @@
+package tellink.control;
+
+import java.sql.SQLException;
+import java.util.List;
+
+import tellink.entity.DataNotifikasi;
+import tellink.entity.DataPendaftaran;
+import tellink.entity.DataUKM;
+import tellink.entity.DataUser;
+import tellink.model.Pendaftaran;
+import tellink.model.PengurusUKM;
+import tellink.model.UKM;
+import tellink.sesi.Sesi;
+import tellink.util.GalatBisnis;
+
+/**
+ * Controller: PendaftaranController — pendaftaran online UKM (UC #2; FR-03).
+ * Layar: P004 (formulir 3 langkah) dan P005 (status pendaftaran).
+ */
+public final class PendaftaranController {
+
+    private PendaftaranController() { }
+
+    /**
+     * Buka formulir P004: kembalikan UKM, atau lempar GalatBisnis sesuai
+     * alur alternatif UC #2 (sudah terdaftar / rekrutmen ditutup).
+     */
+    public static UKM bukaFormulir(Sesi sesi, int ukmId) throws SQLException {
+        UKM ukm = DataUKM.detailUKM(ukmId);
+        if (ukm == null) throw new GalatBisnis("UKM tidak ditemukan.");
+        Pendaftaran sudah = DataPendaftaran.punyaPendaftaran(sesi.user().userId, ukm.ukmId);
+        if (sudah != null) {
+            throw new GalatBisnis("Anda sudah terdaftar di " + ukm.namaUKM
+                    + " (status: " + sudah.status + ").");
+        }
+        if (!"Aktif".equals(ukm.status)) {
+            // UC #2 alternative flow: masa pendaftaran ditutup
+            throw new GalatBisnis("Pendaftaran sedang ditutup. Coba lagi saat rekrutmen dibuka.");
+        }
+        return ukm;
+    }
+
+    /**
+     * Simpan pendaftaran (Query #3). Trigger trg_pendaftaran_baru otomatis
+     * membuat notifikasi untuk Mahasiswa; di sini ditambahkan notifikasi ke
+     * Pengurus UKM terkait (FR-03: "mengirimkan notifikasi ke Pengurus UKM").
+     */
+    public static int simpanPendaftaran(Sesi sesi, int ukmId) throws SQLException {
+        return simpanPendaftaran(sesi, ukmId, null, null);
+    }
+
+    /**
+     * Simpan pendaftaran (Query #3) beserta kontak dan motivasi P004.
+     * Controller memvalidasi isian; boundary hanya memfasilitasi.
+     */
+    public static int simpanPendaftaran(Sesi sesi, int ukmId, String kontak, String motivasi)
+            throws SQLException {
+        UKM ukm = DataUKM.detailUKM(ukmId);
+        if (ukm == null) throw new GalatBisnis("UKM tidak ditemukan.");
+        if (!"Aktif".equals(ukm.status)) {
+            throw new GalatBisnis("Pendaftaran sedang ditutup.");
+        }
+        String k = kontak == null ? "" : kontak.trim();
+        String m = motivasi == null ? "" : motivasi.trim();
+        if (k.isEmpty()) throw new GalatBisnis("Kontak yang dapat dihubungi wajib diisi.");
+        if (k.length() > 100) throw new GalatBisnis("Kontak maksimal 100 karakter.");
+        if (m.isEmpty()) throw new GalatBisnis("Motivasi wajib diisi.");
+        if (m.length() > 2000) throw new GalatBisnis("Motivasi maksimal 2000 karakter.");
+
+        int pendaftaranId;
+        try {
+            pendaftaranId = DataPendaftaran.simpan(sesi.user().userId, ukmId, k, m);
+        } catch (SQLException e) {
+            if (e.getErrorCode() == 1062) { // UNIQUE uq_pendaftaran_user_ukm
+                throw new GalatBisnis("Anda sudah terdaftar di " + ukm.namaUKM
+                        + ". Lihat Status Pendaftaran.");
+            }
+            throw e;
+        }
+        List<PengurusUKM> pengurus = DataUser.pengurusByUKM(ukmId);
+        for (PengurusUKM p : pengurus) {
+            DataNotifikasi.simpan(p.userId, "Pendaftar Baru",
+                    sesi.user().nama + " mendaftar ke " + ukm.namaUKM
+                    + " dan menunggu verifikasi (P016).");
+        }
+        return pendaftaranId;
+    }
+
+    /** Riwayat pendaftaran milik mahasiswa yang login (P005). */
+    public static List<Pendaftaran> statusSaya(Sesi sesi) throws SQLException {
+        return DataPendaftaran.statusSaya(sesi.user().userId);
+    }
+}

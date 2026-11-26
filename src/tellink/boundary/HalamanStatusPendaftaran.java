@@ -1,0 +1,144 @@
+package tellink.boundary;
+
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+
+import tellink.control.PendaftaranController;
+import tellink.model.Pendaftaran;
+import tellink.util.Format;
+
+/**
+ * Boundary: HalamanStatusPendaftaran (P005) — riwayat dan status
+ * pendaftaran milik mahasiswa yang login (UC #2; FR-03).
+ */
+public class HalamanStatusPendaftaran extends Layar {
+
+    private static final long serialVersionUID = 1L;
+
+    private final JPanel daftarPanel = new JPanel();
+    private final JLabel labelInfo = Ui.teks(" ");
+
+    public HalamanStatusPendaftaran(Aplikasi app) {
+        super(app, "P005", "Status Pendaftaran Saya");
+
+        daftarPanel.setOpaque(false);
+        daftarPanel.setLayout(new BoxLayout(daftarPanel, BoxLayout.Y_AXIS));
+
+        JPanel isi = new JPanel(new BorderLayout(0, 12));
+        isi.setBackground(Ui.ABU_LATAR);
+        isi.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
+        JScrollPane daftarGulir = Ui.gulungBebas(daftarPanel);
+        daftarGulir.getViewport().setBackground(Ui.ABU_LATAR);
+        isi.add(daftarGulir, BorderLayout.CENTER);
+
+        JButton cariUkm = Ui.tombolSekunder("Cari UKM Lain");
+        cariUkm.addActionListener(new java.awt.event.ActionListener() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                app.tampilkan("P002");
+            }
+        });
+        labelInfo.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 12));
+        JPanel bawah = Ui.barisAlat(labelInfo, cariUkm);
+        bawah.setOpaque(false);
+        isi.add(bawah, BorderLayout.SOUTH);
+
+        JScrollPane gulir = new JScrollPane(isi);
+        gulir.setBorder(BorderFactory.createEmptyBorder());
+        gulir.getViewport().setBackground(Ui.ABU_LATAR);
+        gulir.setHorizontalScrollBarPolicy(
+                javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        add(gulir, BorderLayout.CENTER);
+    }
+
+    @Override
+    public void refresh(Object arg) throws java.sql.SQLException {
+        jalankan("memuat status pendaftaran", new Tugas() {
+            @Override public void jalankan() throws Exception {
+                java.util.List<Pendaftaran> daftar =
+                        PendaftaranController.statusSaya(app.sesi());
+                daftarPanel.removeAll();
+                if (daftar.isEmpty()) {
+                    JPanel kosong = Ui.kartu();
+                    kosong.setLayout(new BoxLayout(kosong, BoxLayout.Y_AXIS));
+                    JLabel j = Ui.judul("Belum ada pendaftaran", 15f);
+                    j.setAlignmentX(Component.CENTER_ALIGNMENT);
+                    kosong.add(j);
+                    kosong.add(Box.createVerticalStrut(6));
+                    JLabel k = Ui.teksBungkus(
+                            "Mulai dari menu Beranda untuk menemukan UKM yang Anda minati.",
+                            320);
+                    k.setForeground(Ui.ABU_TEKS);
+                    k.setAlignmentX(Component.CENTER_ALIGNMENT);
+                    kosong.add(k);
+                    daftarPanel.add(kosong);
+                    labelInfo.setText("0 pendaftaran");
+                } else {
+                    for (Pendaftaran p : daftar) {
+                        daftarPanel.add(kartuPendaftaran(p));
+                        daftarPanel.add(Box.createVerticalStrut(10));
+                    }
+                    labelInfo.setText(daftar.size() + " pendaftaran tercatat");
+                }
+                daftarPanel.revalidate();
+                daftarPanel.repaint();
+            }
+        });
+    }
+
+    /** Kartu status satu pendaftaran. */
+    private JPanel kartuPendaftaran(Pendaftaran p) {
+        JPanel kartu = Ui.kartu();
+        kartu.setLayout(new BoxLayout(kartu, BoxLayout.X_AXIS));
+        kartu.setAlignmentX(Component.LEFT_ALIGNMENT);
+        kartu.setBorder(BorderFactory.createEmptyBorder(14, 16, 14, 16));
+
+        JPanel isi = new JPanel();
+        isi.setOpaque(false);
+        isi.setLayout(new BoxLayout(isi, BoxLayout.Y_AXIS));
+
+        JLabel nama = Ui.teks(p.namaUKM == null ? "-" : p.namaUKM);
+        nama.setFont(Ui.font(14f, Font.BOLD));
+        nama.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
+        isi.add(nama);
+        isi.add(Box.createVerticalStrut(3));
+        JLabel meta = Ui.teks("Pendaftaran #" + p.pendaftaranId + "  ·  "
+                + Format.tanggal(p.tanggalDaftar));
+        meta.setFont(Ui.font(11.5f));
+        meta.setForeground(Ui.ABU_TEKS);
+        meta.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
+        isi.add(meta);
+        if (p.namaVerifikator != null) {
+            JLabel ver = Ui.teks("Diverifikasi oleh " + p.namaVerifikator);
+            ver.setFont(Ui.font(11f));
+            ver.setForeground(Ui.ABU_LEMBUT);
+            ver.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
+            isi.add(ver);
+        }
+
+        kartu.add(isi);
+        kartu.add(Ui.glueHorizontal());
+        JPanel kanan = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        kanan.setOpaque(false);
+        JLabel status = Ui.chip(p.status, Ui.warnaStatus(p.status));
+        status.setFont(Ui.font(11.5f, Font.BOLD));
+        kanan.add(status);
+        kartu.add(kanan);
+
+        // Jangan biarkan BoxLayout meregangkan kartu setinggi viewport.
+        Dimension alami = kartu.getPreferredSize();
+        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, alami.height));
+        kartu.setMinimumSize(new Dimension(240, alami.height));
+        return kartu;
+    }
+}

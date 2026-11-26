@@ -1,0 +1,204 @@
+package tellink.boundary;
+
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+
+import tellink.control.NotifikasiController;
+import tellink.model.Notifikasi;
+import tellink.util.Format;
+
+/**
+ * Boundary: HalamanNotifikasi (P008) — pusat notifikasi (UC #8; FR-09),
+ * termasuk tombol muat ulang (Skenario Eksepsional: gagal memuat -> coba lagi).
+ */
+public class HalamanNotifikasi extends Layar {
+
+    private static final long serialVersionUID = 1L;
+
+    private final JPanel daftarPanel = new JPanel();
+    private final JLabel labelInfo = Ui.teks(" ");
+    {
+        // Beri ruang 4px di kanan agar glyph terakhir tidak terpotong
+        // (metrik font HiDPI kadang kurang lebar).
+        labelInfo.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
+    }
+
+    public HalamanNotifikasi(Aplikasi app) {
+        super(app, "P008", "Pusat Notifikasi");
+
+        JButton tandai = Ui.tombolSekunder("Tandai Dibaca");
+        JButton semua = Ui.tombolSekunder("Tandai Semua Dibaca");
+        JButton muatUlang = Ui.tombol("Muat Ulang");
+
+        JPanel bar = Ui.barisAlat(labelInfo, tandai, semua, muatUlang);
+        bar.setOpaque(false);
+
+        daftarPanel.setOpaque(false);
+        daftarPanel.setLayout(new BoxLayout(daftarPanel, BoxLayout.Y_AXIS));
+
+        JPanel isi = new JPanel(new BorderLayout(0, 12));
+        isi.setBackground(Ui.ABU_LATAR);
+        isi.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
+        isi.add(bar, BorderLayout.NORTH);
+        JScrollPane daftarNotifikasi = Ui.gulungBebas(daftarPanel);
+        daftarNotifikasi.getViewport().setBackground(Ui.ABU_LATAR);
+        isi.add(daftarNotifikasi, BorderLayout.CENTER);
+
+        JScrollPane gulir = new JScrollPane(isi);
+        gulir.setBorder(BorderFactory.createEmptyBorder());
+        gulir.getViewport().setBackground(Ui.ABU_LATAR);
+        gulir.setHorizontalScrollBarPolicy(
+                javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        add(gulir, BorderLayout.CENTER);
+
+        tandai.addActionListener(new java.awt.event.ActionListener() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                final Notifikasi n = terpilih;
+                if (n == null) {
+                    javax.swing.JOptionPane.showMessageDialog(HalamanNotifikasi.this,
+                            "Pilih notifikasi yang ingin ditandai dibaca.",
+                            "Tel-Link", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+                    return;
+                }
+                jalankan("menandai dibaca", new Tugas() {
+                    @Override public void jalankan() throws Exception {
+                        NotifikasiController.tandaiBaca(app.sesi(), n.notifikasiId);
+                        terpilih = null;
+                        muat();
+                        app.perbaruiNav();
+                    }
+                });
+            }
+        });
+        semua.addActionListener(new java.awt.event.ActionListener() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                jalankan("menandai semua dibaca", new Tugas() {
+                    @Override public void jalankan() throws Exception {
+                        NotifikasiController.tandaiSemuaBaca(app.sesi());
+                        terpilih = null;
+                        muat();
+                        app.perbaruiNav();
+                    }
+                });
+            }
+        });
+        muatUlang.addActionListener(new java.awt.event.ActionListener() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                muat();
+            }
+        });
+    }
+
+    /** Notifikasi yang dipilih terakhir. */
+    private Notifikasi terpilih;
+
+    @Override
+    public void refresh(Object arg) throws java.sql.SQLException {
+        muat();
+    }
+
+    private void muat() {
+        jalankan("memuat notifikasi", new Tugas() {
+            @Override public void jalankan() throws Exception {
+                java.util.List<Notifikasi> daftar =
+                        NotifikasiController.daftarNotifikasi(app.sesi());
+                daftarPanel.removeAll();
+                if (daftar.isEmpty()) {
+                    JPanel kosong = Ui.kartu();
+                    kosong.setLayout(new BoxLayout(kosong, BoxLayout.Y_AXIS));
+                    JLabel j = Ui.judul("Belum ada notifikasi", 15f);
+                    j.setAlignmentX(Component.CENTER_ALIGNMENT);
+                    kosong.add(j);
+                    kosong.add(Box.createVerticalStrut(6));
+                    JLabel k = Ui.teksBungkus(
+                            "Notifikasi otomatis akan muncul di sini saat ada event baru, "
+                            + "rekrutmen, atau hasil verifikasi pendaftaran.", 340);
+                    k.setForeground(Ui.ABU_TEKS);
+                    k.setAlignmentX(Component.CENTER_ALIGNMENT);
+                    kosong.add(k);
+                    daftarPanel.add(kosong);
+                    labelInfo.setText("0 notifikasi");
+                } else {
+                    int belum = 0;
+                    for (Notifikasi n : daftar) {
+                        if (!n.dibaca) belum++;
+                        daftarPanel.add(kartuNotifikasi(n));
+                        daftarPanel.add(Box.createVerticalStrut(10));
+                    }
+                    labelInfo.setText(daftar.size() + " notifikasi \u00b7 "
+                            + belum + " belum dibaca");
+                }
+                daftarPanel.revalidate();
+                daftarPanel.repaint();
+            }
+        });
+    }
+
+    /** Kartu satu notifikasi. */
+    private JPanel kartuNotifikasi(final Notifikasi n) {
+        JPanel kartu = Ui.kartu();
+        kartu.setLayout(new BoxLayout(kartu, BoxLayout.X_AXIS));
+        kartu.setAlignmentX(Component.LEFT_ALIGNMENT);
+        kartu.setCursor(java.awt.Cursor.getPredefinedCursor(
+                java.awt.Cursor.HAND_CURSOR));
+        kartu.setBorder(BorderFactory.createEmptyBorder(14, 16, 14, 16));
+        if (!n.dibaca) {
+            kartu.setBackground(Ui.MERAH_LATAR);
+        }
+
+        // ikon lonceng dalam kotak pink (gaya referensi desain)
+        JComponent kotakIkon = Ui.kotakIkon(Ui.ikonLonceng(Ui.MERAH_TELKOM, 20), 46);
+
+        // penanda belum dibaca
+        JPanel titik = new JPanel();
+        titik.setOpaque(false);
+        titik.setLayout(new BoxLayout(titik, BoxLayout.Y_AXIS));
+        JLabel dot = new JLabel("●");
+        dot.setFont(Ui.font(13f));
+        dot.setForeground(n.dibaca ? Ui.ABU_GARIS : Ui.MERAH_MUDA);
+        titik.add(dot);
+        titik.setPreferredSize(new Dimension(14, 20));
+        titik.setMaximumSize(new Dimension(14, 20));
+
+        JPanel isi = new JPanel();
+        isi.setOpaque(false);
+        isi.setLayout(new BoxLayout(isi, BoxLayout.Y_AXIS));
+        isi.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 0));
+
+        JLabel judul = Ui.teks(n.judul);
+        judul.setFont(Ui.font(13.5f, Font.BOLD));
+        isi.add(judul);
+        isi.add(Box.createVerticalStrut(3));
+        JLabel pesan = Ui.teksBungkus(n.pesan == null ? "" : n.pesan, 600);
+        pesan.setFont(Ui.font(12f));
+        pesan.setForeground(Ui.ABU_TEKS);
+        isi.add(pesan);
+        isi.add(Box.createVerticalStrut(6));
+        JLabel waktu = Ui.teks(Format.waktu(n.tanggal)
+                + (n.dibaca ? "  ·  Sudah dibaca" : "  ·  Belum dibaca"));
+        waktu.setFont(Ui.font(11f));
+        waktu.setForeground(Ui.ABU_LEMBUT);
+        isi.add(waktu);
+
+        kartu.add(kotakIkon);
+        kartu.add(isi);
+        kartu.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override public void mouseClicked(java.awt.event.MouseEvent e) {
+                terpilih = n;
+            }
+        });
+        return kartu;
+    }
+}

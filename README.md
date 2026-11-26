@@ -1,0 +1,467 @@
+# Tel-Link - Aplikasi Java Sistem Informasi UKM
+
+Implementasi **prototipe desktop** dari SRS & DPPL Tel-Link (Revisi G) - 14 use case, 17 layar
+(P001-P017), arsitektur **MVC** (Boundary / Controller / Entity) dengan
+**Java SE + Swing + JDBC**, basis data **MariaDB/MySQL** (XAMPP) `tel_link`.
+
+> **Catatan baseline:** SRS/DPPL menetapkan aplikasi web responsif dengan
+> Node.js, PostgreSQL, OAuth 2.0/OIDC, object storage, FCM/email, dan PDF.
+> Artefak ini adalah alternatif desktop/prototipe. Kesesuaian fungsional
+> tidak otomatis berarti kesesuaian arsitektur/platform. Lihat
+> `../dokumentasi-tel-link-app-java/AUDIT_UI_FUNGSIONAL.md` untuk matriks deviasi dan sisa pekerjaan.
+
+Paket ini mempertahankan penamaan layar P001-P017 dan lifeline sequence DPPL
+sebagai kelas Java - misalnya "boundary" P002 adalah
+`tellink.boundary.HalamanUtamaUKM`.
+
+## Cara menjalankan (XAMPP)
+
+1. **Nyalakan XAMPP** (MySQL). Pastikan database `tel_link` sudah diimpor
+   lewat phpMyAdmin: gunakan berkas `sql/tel-link.sql` (isi sama persis
+   dengan berkas tugas besar basis data; berisi `CREATE DATABASE IF NOT
+   EXISTS tel_link`, 15 tabel, 2 view, trigger, prosedur, dan data contoh).
+   Untuk basis data lama, jalankan sql/migrasi-revisi.sql atau biarkan
+   aplikasi menjalankan migrasi aditif otomatis saat pertama kali dibuka.
+   *(Opsional)* ingin data contoh lebih banyak (8 pengguna, 5 UKM, dan
+   7 event tambahan)? Jalankan juga `sql/tambahan-data.sql` **setelah**
+   `sql/tel-link.sql` - lihat catatan di bagian atas berkas tersebut.
+2. **Pasang JDK 8 atau lebih baru** - cukup JDK standar (OpenJDK/Temurin/
+   Oracle). Periksa dengan `javac -version` di terminal/CMD.
+3. **Kompilasi**, lalu **jalankan**:
+
+   ```bash
+   # Windows
+   build.bat
+   run.bat
+
+   # macOS / Linux
+   ./build.sh
+   ./run.sh
+   ```
+
+   Jendela **Halaman Login (P001)** akan muncul; setelah masuk, aplikasi
+   membuka 16 layar lainnya (P002-P017) lewat menu sisi kiri sesuai peran.
+
+4. (Opsional) Bila MySQL Anda memakai sandi, edit `db.properties`
+   bagian `db.password`. Berkas ini dibaca dari folder kerja aplikasi.
+
+> Pustaka JDBC `lib/mysql-connector-j-8.0.33.jar` sudah disertakan
+> (MySQL Connector/J, GPL-2.0 dengan FOSS Exception - boleh didistribusikan
+> untuk tugas/latihan). Tidak perlu Maven/Gradle.
+
+### Dokumentasi class diagram
+
+Laporan evaluasi kelengkapan/kenormalan class diagram, diagram aktual, skeleton
+C01-C22, dan verifikasi login tersedia di `../dokumentasi-tel-link-app-java/docs/`:
+
+- `../dokumentasi-tel-link-app-java/docs/LAPORAN_EVALUASI_CLASS_DIAGRAM.pdf`
+- `../dokumentasi-tel-link-app-java/docs/class-diagram-actual.png`
+- `../dokumentasi-tel-link-app-java/docs/class-diagram-login.png`
+- `../dokumentasi-tel-link-app-java/docs/skeleton/SkeletonKelasTubes.java`
+- `../dokumentasi-tel-link-app-java/docs/verifikasi-login.txt`
+
+Artefak dokumentasi (audit, panduan pengguna, bukti screenshot) berada di
+`../dokumentasi-tel-link-app-java/` di luar folder repo ini.
+
+### Code review
+
+`CODE_REVIEW.md` (dan versi cetaknya `CODE_REVIEW.pdf`) berisi tinjauan
+kode terhadap 3 kelas paling menarik (`AuthController`,
+`PendaftaranController` + `VerifikasiController`, dan `Database`) pada
+enam aspek: fungsionalitas, logika bisnis, keterbacaan & pemeliharaan,
+keamanan, performa & efisiensi, serta pengujian — termasuk tabel
+rekomendasi berprioritas.
+
+### Dokumentasi pengguna
+
+Panduan penggunaan versi desktop tersedia pada berkas
+`../dokumentasi-tel-link-app-java/DOKUMEN_PANDUAN_PENGGUNA_DESKTOP.md` (juga tersedia versi `.html`, `.docx`,
+dan `.pdf`). Panduan memuat alur login, penjelasan setiap layar P001-P017,
+panduan mahasiswa dan pengurus, status/aturan, serta pemecahan masalah.
+
+### Menjalankan lewat IDE (NetBeans / IntelliJ / Eclipse)
+
+- **NetBeans**: File - New Project - *Java Project with Existing Sources* -
+  pilih folder ini - tambah `lib/mysql-connector-j-8.0.33.jar` ke
+  *Libraries* - set *Main Class* `tellink.TelLinkApp`.
+- **IntelliJ IDEA**: open folder ini, tandai `src` sebagai *Sources Root*,
+  `lib/*.jar` sebagai *Library*, lalu jalankan `tellink.TelLinkApp`.
+- **Eclipse**: import *Existing Projects*, atau buat project Java, copy
+  folder `src/tellink`, tambah jar konektor ke *Build Path*.
+
+## Akun demo (data contoh `sql/tel-link.sql`)
+
+| Email | Sandi | Peran |
+|---|---|---|
+| `budi@student.ac.id` | `rahasia_budi` | Mahasiswa (sekalian Pengurus UKM Robotik) |
+| `siti@student.ac.id` | `rahasia_siti` | Mahasiswa (sekalian Pengurus UKM Tari Saman) |
+| `andi@student.ac.id` | `rahasia_andi` | Pengurus UKM Basket + Paduan Suara |
+| `dewi@student.ac.id` | `rahasia_dewi` | Pengurus UKM Fotografi |
+
+Login menyimulasikan SSO Telkom University (P001): kredensial - kode
+verifikasi (ditampilkan di layar untuk keperluan demo) - tampilan sesuai peran.
+
+## Pemetaan arsitektur (pertanyaan tugas: MVC)
+
+| Lapisan UML (DPPL) | Kode Java | Isi |
+|---|---|---|
+| **"boundary"** | `src/tellink/boundary/` | 17 layar P001-P017, **satu kelas per layar**: `HalamanLogin` (P001), `HalamanUtamaUKM` (P002), `HalamanDetailUKM` (P003), `FormulirPendaftaran` (P004), - , `HalamanKelolaEvent` (P017). Nama kelas mengikuti *tabel object perancangan* DPPL Bab 3. |
+| **"controller"** | `src/tellink/control/` | `AuthController`, `UKMController`, `PendaftaranController`, `EventController`, `SurveyController`, `NotifikasiController`, `SertifikatController`, `DashboardController`, `VerifikasiController`, `EventKelolaController` - metode mengikuti pesan sequence diagram (`requestDaftarUKM()`, `getDetailUKM(ukm_id)`). |
+| **"entity"** | `src/tellink/entity/` | `DataUKM`, `DataUser`, `DataPendaftaran`, `DataEvent`, `DataNotifikasi`, `DataSertifikat`, `DataStatistik`, `DataMinat` - memuat **10 kueri DPPL Bab 3** apa adanya (placeholder `:param` diterjemahkan `Database.siapkan()` menjadi `PreparedStatement`). |
+| (penunjang) | `src/tellink/{model,sesi,util,bingkai}` | Kelas data (POJO), sesi login (pengganti `express-session`), utilitas koneksi/format, dan jendela utama + navigasi. |
+
+### Design system (lapisan "boundary")
+
+`boundary/Ui.java` adalah pusat gaya tampilan agar konsisten di 17 layar.
+Seluruh komponen digambar sendiri sehingga hasil sama di semua OS dan
+look and feel.
+
+**Palet warna** diambil langsung dari token CSS referensi
+`RuangUKM Dashboard` (`index.css`):
+
+| Token | Nilai | Pemakaian |
+|---|---|---|
+| `--bg` | `#FFF5F5` | Latar aplikasi |
+| `--surface` | `#FFFFFF` | Kartu |
+| `--line` | `#FECACA` | Garis kartu & input |
+| `--primary` | `#DC2626` | Tombol & aksen utama |
+| `--primary-dark` | `#B91C1C` | Teks aksen di atas latar terang |
+| `--text` | `#1F2937` | Teks utama |
+| `--muted` | `#6B7280` | Teks sekunder |
+
+Sidebar memakai gradasi `linear-gradient(180deg,#991B1B,#DC2626 55%,#F43F5E)`
+dengan menu aktif berbentuk **pil putih** + titik merah. Header putih
+bergaris pink `#FECACA`. Kartu radius 24px dengan bayangan merah halus
+`rgba(220,38,38,.06)`.
+
+**Shell aplikasi (P002-P017).** Bilah sisi 272px disusun rapi: logo,
+kelompok menu berikon (ikon garis digambar sendiri, bukan emoji), pil
+aktif putih dengan titik merah di kanan, lalu kartu profil *frosted* +
+tombol **Keluar** di dasar. Header putih berisi judul ringkas layar,
+tanggal berbahasa Indonesia, dan tombol lonceng dengan badge jumlah
+notifikasi. Semua baris sidebar memakai lebar tetap `LEBAR_MENU` dan
+`alignmentX` seragam agar tidak terpotong oleh `BoxLayout`.
+
+**Beranda (P002).** Hero gradien membulat berisi judul, pencarian, dan
+pil kategori; di bawahnya grid tiga kolom kartu UKM yang seragam
+(header gradien + monogram, kategori, status rekrutmen, deskripsi,
+kontak, lalu tombol Detail/Daftar).
+
+| Helper | Fungsi |
+|---|---|
+| `Ui.tombol()` / `tombolSekunder()` / `tombolNetral()` | Tombol rounded + hover |
+| `Ui.tombolNavigasi()` | Tombol menu bilah sisi (tanpa border) |
+| `Ui.kartu()` | Kartu putih membulat + bayangan lembut |
+| `Ui.kartuAngka()` | Kartu metrik statistik |
+| `Ui.chip()` / `warnaStatus()` | Chip status berwarna |
+| `Ui.kolom()` / `sandi()` / `area()` / `combo()` | Input & combo bergaya modern (tinggi input dikunci 42px) |
+| `Ui.tabel()` / `gulung()` | Tabel tanpa garis kasar + scrollbar tipis |
+| `Ui.pita()` / `PanelGradien` | Kepala layar bergradasi |
+| `Ui.kotakIkon()` | Kotak pink + ikon merah (gaya referensi) |
+| `Ui.panelHero()` | Banner hero gradien + pola titik |
+| `Ui.PanelPil` (P001) | Pil tahap login dengan indikator merah |
+| `Ui.ikonCentang()` / `ikonBintang()` / `ikonKilau()` / `ikonLonceng()` | Ikon gambar sendiri (tidak bergantung font) |
+| `Ui.gambarIkon()` | Ikon garis 24-24 untuk menu sidebar (`rumah`, `kalender`, `clipboard`, `lonceng`, `medali`, `daftar`, `grid`, `orang`, `kelola`, `grafik`, `keluar`) |
+| `Ui.panelKaca(radius)` | Panel frosted putih transparan untuk sidebar |
+| `Ui.TombolModern`, `Ui.KartuPanel`, `Ui.RoundBorder`, `Ui.ScrollbarModern` | Kelas gambar kustom; `TombolModern` mendukung `setRataKiri`, `setIkon`, `setPil`, `setTitikAktif` |
+
+**Catatan font:** referensi memakai *Plus Jakarta Sans*; font tersebut
+tidak terpasang di sistem sehingga aplikasi memakai **Segoe UI** sebagai
+pengganti (humanist sans yang mirip). Jika nanti font dipasang, cukup
+tambahkan namanya ke `Ui.FONT_CANDIDATE`.
+
+### Halaman login (P001)
+
+Mengikuti pola `authScreen` pada referensi: satu kartu besar membulat
+(`rounded-[1.75rem]`) berisi dua panel.
+
+- **Panel kiri** - gradasi `160deg,#991B1B,#DC2626 52%,#F43F5E` dengan
+  pola titik + cincin dekoratif: logo, judul "Satu Ruang untuk Semua UKM
+  Kampusmu", tiga manfaat dengan ikon centang, tiga kartu mini UKM, dan
+  figur testimoni.
+- **Panel kanan** - putih: **pil tahap** (trek pink + indikator merah
+  yang bergeser) "1 - Kredensial" - "2 - Verifikasi", judul, formulir,
+  tombol merah, dan catatan ketentuan.
+
+Tahap 2 menampilkan kode OTP (simulasi SSO) pada kotak hijau, sesuai
+alur dua tahap UC #10.
+
+> **Catatan glif Unicode:** Segoe UI tidak memiliki glyph `-` (U+2713),
+> `-` (U+2605), dan `-` (U+2726) sehingga ter-render sebagai kotak
+> kosong. Karena itu ikon-ikon tersebut digambar manual lewat
+> `Ui.ikon*()`, bukan memakai karakter Unicode.
+
+Kueri DPPL dipertahankan kata-per-kata di kelas entity (komentar `Query #N`);
+penulisan tabel `event` memakai backtick seperti `tel-link.sql`.
+
+## Struktur
+
+```
+tel-link-app-java/
+--- build.bat / build.sh        # kompilasi (javac) -> out/
+--- run.bat / run.sh            # jalankan tellink.TelLinkApp
+--- tes.bat / tes.sh            # TesKoneksi + TesPendaftaran (uji DB tanpa GUI)
+--- db.properties               # konfigurasi koneksi (bawaan XAMPP)
+--- CODE_REVIEW.md              # tinjauan kode 6 aspek (3 kelas utama)
+--- CODE_REVIEW.pdf             # versi cetak CODE_REVIEW.md (monokrom)
+--- lib/mysql-connector-j-8.0.33.jar
+--- sql/tel-link.sql            # skema + data contoh (sama dengan tugas basis data)
+--- sql/tambahan-data.sql       # data contoh tambahan (opsional, jalankan setelah tel-link.sql)
+--- src/tellink/
+    --- TelLinkApp.java         # main
+    --- TesKoneksi.java         # uji mandiri koneksi + kueri baca
+    --- TesPendaftaran.java     # uji alur pendaftaran UKM end-to-end (UC #2 + FR-13)
+    --- boundary/               # "boundary" - 17 layar Swing P001-P017
+    --- control/                # "control"  - logika use case
+    --- entity/                 # "entity"   - akses basis data + Query #1-#10
+    --- model/                  # kelas data (UKM, Event, Pendaftar, -)
+    --- sesi/                   # Sesi login (user, peran, UKM aktif, flash)
+    --- bingkai/                # BingkaiUtama: navigasi + area konten
+    --- util/                   # Database (JDBC + :param), Format, GalatBisnis
+```
+
+## Ruang lingkup (FR-01 - FR-14) - identik dengan versi Node.js
+
+- **Mahasiswa:** login/logout (P001), katalog + pencarian UKM (P002/P003,
+  FR-02/FR-11), pendaftaran 3 langkah (P004/P005, FR-03), daftar & detail
+  event (P006/P007, FR-05), survey minat + rekomendasi rule-based
+  (P012-P014, FR-06), notifikasi (P008, FR-09), portofolio sertifikat +
+  badge keaktifan (P009/P010, FR-10).
+- **Pengurus:** kelola profil & rekrutmen (P011, FR-04), media sosial
+  (FR-07, validasi URL per platform), statistik (P015, FR-08, view
+  `v_statistik_ukm` + `analytics`), verifikasi pendaftar (P016, FR-13),
+  kelola event + konfirmasi kehadiran + terbitkan badge (P017, FR-14/FR-10).
+- **Kontrol akses peran** (NFR-01): menu *Area Pengurus UKM* hanya muncul
+  untuk akun yang mengurus UKM; setiap controller pengurus memvalidasi ulang.
+
+## Keputusan implementasi (dokumentasi dosen)
+
+1. `ukm.status` dipetakan ke **Status Rekrutmen** P011 (Aktif=Buka,
+   Nonaktif=Tutup); saat Tutup, tombol Daftar tidak muncul dan controller
+   menolak penyimpanan (alur alternatif UC #2).
+2. Kehadiran terverifikasi (UC #14) dicatat pada tabel `sertifikat`
+   ("Kehadiran Terverifikasi - <event>"); **Badge Keaktifan** (FR-10,
+   min. 3 kegiatan dalam satu tahun) dihitung turunan (derived), tidak
+   disimpan ganda. Constraint `UNIQUE uq_sertifikat_user_event` membuat
+   pencatatan kehadiran idempoten (peserta yang sudah tercatat dilewati).
+3. Kolom formulir P004 (kontak, motivasi) mengikuti mockup; yang
+   dipersistenkan mengikuti skema `pendaftaran` (FR-03/Query #3).
+4. Placeholder DPPL `:param` diterjemahkan kelas `Database` menjadi
+   `PreparedStatement` bertanda tanya - kueri tetap tertulis gaya DPPL,
+   nilai tidak pernah digabung ke string SQL (aman SQL injection).
+5. Pengujian di sandbox: kompilasi bersih (Java 8 compatible), uji koneksi
+   & kueri baca **17/17 lolos**, uji alur tulis lengkap **23/23 lolos**
+   (profil, medsos valid/galat, pendaftaran + trigger, verifikasi +
+   notifikasi, event + notifikasi, kehadiran ganda, badge, survey transaksi),
+   uji pembangunan 16 layar dengan data nyata **16/16 lolos** - seluruhnya
+   pada MariaDB 11.8 dengan skema identik `tel-link.sql` (tervalidasi pula
+   pada MariaDB 10.4.32 versi XAMPP).
+
+## Uji mandiri tanpa GUI
+
+Setelah `build` dan MySQL menyala:
+
+```bash
+./tes.sh     # atau tes.bat
+```
+
+Empat tes dijalankan berurutan:
+
+1. `tellink.TesKoneksi` - memeriksa koneksi, jumlah tabel, login, dan
+   seluruh kueri baca lapisan entity (17 pemeriksaan).
+2. `tellink.TesPendaftaran` - alur pendaftaran UKM **end-to-end** (UC #2 +
+   verifikasi FR-13, 13 pemeriksaan): login mahasiswa (siti) - buka
+   formulir P004 - simpan pendaftaran (Query #3, trigger notifikasi) -
+   status P005 "Menunggu Verifikasi" - penolakan daftar ulang & UKM
+   Nonaktif (alternative flow) - notifikasi pengurus - login pengurus
+   (dewi) - verifikasi TERIMA (Query #9) - status "Diterima". Data
+   buatan tes **otomatis dibersihkan sebelum maupun sesudah** sehingga
+   tes aman dijalankan berulang kali.
+3. `tellink.TesPerbaikan` - regresi blocker P0/P1 (20 pemeriksaan): OTP
+   kedaluwarsa/percobaan/pakai ulang, login NIM, filter event ID, edit dan
+   kehadiran lintas UKM, event belum selesai, survey multi-minat, status
+   rekrutmen/platform invalid, kontak+motivasi tersimpan, dan verifikasi
+   ganda ditolak.
+4. `tellink.TesLayar` - membangun jendela utama lalu me-render seluruh
+   16 layar P002-P017 (39 pemeriksaan): memastikan tiap layar dapat
+   ditampilkan tanpa galat, jumlah komponen wajar, judul & ukuran
+   jendela benar, bilah sisi memuat tombol navigasi, dan simulasi klik
+   10 tombol navigasi berpindah layar tanpa galat.
+
+Bila semua `[OK]`, aplikasi pasti siap dijalankan.
+
+### Tangkapan layar (untuk pemeriksaan visual)
+
+```bash
+java -cp "out;lib/mysql-connector-j-8.0.33.jar" tellink.AmbangScreenshot screenshots
+java -cp "out;lib/mysql-connector-j-8.0.33.jar" tellink.AmbangLogin screenshots
+```
+
+Perintah pertama menyimpan PNG tiap layar P002-P017 untuk dua peran
+(pengurus & mahasiswa); perintah kedua menyimpan halaman login (P001).
+Semua tersimpan di folder `screenshots/` (arsip bukti lama:
+`../dokumentasi-tel-link-app-java/screenshots/`). Berguna untuk menyertakan
+bukti tampilan pada laporan tugas.
+
+## Perbandingan singkat dengan versi Node.js
+
+| Aspek | tel-link-app.zip (Node.js) | tel-link-app-java.zip (Java) |
+|---|---|---|
+| Framework UI | Express + EJS (web, browser) | Java Swing (desktop, jendela) |
+| Boundary | Template EJS per layar | **Kelas** `Halaman*` per layar |
+| Controller | Modul JS per use case | Kelas `*Controller` per use case |
+| Entity | Modul `Data*.js` | Kelas `Data*` (JDBC) |
+| Sesi | `express-session` (cookie) | Kelas `Sesi` (memori aplikasi) |
+| Kueri DPPL | Sama (10 kueri verbatim) | Sama (10 kueri verbatim) |
+| Basis data | `tel_link` di XAMPP | `tel_link` di XAMPP (berkas sama) |
+
+## Riwayat perbaikan
+
+- **2026-11-26 - Presisi form login, lencana dihapus, dan data contoh tambahan.**
+  P001: lencana "20.000+ Mahasiswa" dihapus dari panel logo; tata letak
+  kolom isian diperpresisi - kolom **Password** kini selebar persis kolom
+  **NIM / Email Kampus** (layout khusus `LayoutKolomMata`, tombol mata
+  menumpuk di dalam ujung kanan kolom dengan margin teks 46px), dan
+  jarak antar-elemen form dirapatkan (18/14px -> 10/8px). Tangkapan layar
+  P001/P001b diperbarui. Berkas baru **`sql/tambahan-data.sql`**: data
+  contoh tambahan opsional (users 7-14, UKM 6-10, event 5-11, pendaftaran
+  4-10, minat 6-8, notifikasi, sertifikat, kehadiran, badge, outbox, dan
+  analitik) yang melengkapi `sql/tel-link.sql` tanpa menggantikannya.
+  Pengujian: **17/17 + 13/13 + 20/20 + 39/39 lulus**.
+
+- **2026-11-26 (lanjutan) - Code review + versi PDF.**
+  `CODE_REVIEW.md` (+ `CODE_REVIEW.pdf`, cetak monokrom) berisi tinjauan
+  kode terhadap 3 kelas paling menarik (`AuthController`,
+  `PendaftaranController` + `VerifikasiController`, dan `Database`) pada
+  enam aspek: fungsionalitas, logika bisnis, keterbacaan & pemeliharaan,
+  keamanan, performa & efisiensi, serta pengujian — termasuk tabel
+  rekomendasi berprioritas. Temuan utama: sandi plaintext di `users`
+  (severity tinggi), notifikasi pengurus di luar transaksi, dan
+  brute-force tahap kredensial tanpa batas.
+
+- **2026-11-25 - Audit UI/fungsional terhadap DPPL/SRS dan perbaikan P0/P1.**
+  Login P001 dirapikan (subjudul, tombol demo, tombol mata password, strip
+  keamanan, transisi pil, hero bergerak, fokus input, dan kartu hover).
+  Diperbaiki: OTP 5 menit + maksimum 5 percobaan + SecureRandom + login
+  NIM/email; survey checkbox ID dan validasi minat; filter event berbasis ID;
+  otorisasi edit/hapus/kehadiran per UKM; kehadiran hanya setelah event
+  selesai, peserta Diterima, dan kapasitas; verifikasi atomik + idempoten;
+  kontak/motivasi P004 tersimpan dan tampil di P016; bidang kegiatan dan
+  whitelist status P011; platform media sosial SRS + upsert; pencarian UKM
+  mencakup deskripsi; badge per semester dari tabel `kehadiran`; outbox
+  notifikasi + retry. Migrasi aditif tersedia di `sql/migrasi-revisi.sql`
+  dan dijalankan otomatis. Hasil tes: **17/17 + 13/13 + 20/20 + 39/39**.
+  Lihat `../dokumentasi-tel-link-app-java/AUDIT_UI_FUNGSIONAL.md` untuk matriks kesesuaian dan deviasi.
+
+- **2026-11-19 - Perapian kartu P003/P005/P009/P014 dan alur P017.**
+  Kartu pada P003 (detail UKM), P005 (status pendaftaran), P009
+  (portofolio), dan P014 (rekomendasi) kini dibatasi pada **tinggi alami**
+  (`maximumSize` = tinggi preferred) sehingga tidak meregang/terlihat
+  kurus saat viewport tinggi; istilah alignment kiri dan padding kanan
+  label dibereskan agar teks tidak menempel tepi. P017 (Kelola Event)
+  dirombak: daftar event tampil sebagai kartu sungguhan (sebelumnya
+  `maximumSize 10px`), field **tanggal & kapasitas** sejajar dua kolom,
+  tombol **Konfirmasi Kehadiran** dan **Terbitkan Badge** ditumpuk penuh
+  selebar panel, kolom kanan diperlebar 400px, tombol **Hapus** dipindah ke
+  header daftar, dan kartu terpilih disorot latar merah muda.
+  Latar P005 memakai `#FFF5F5` (konsisten dengan halaman lain).
+  Pengujian tetap **17/17 + 13/13 + 20/20 + 39/39 lulus**.
+
+- **2026-11-19 - Perapian akhir seluruh layar (P003-P017).**
+  Latar halaman kini konsisten memakai merah sangat muda `#FFF5F5`
+  (sebelumnya sebagian layar putih), sedangkan kartu tetap putih
+  membulat. Perbaikan tata letak: (1) **P004** kolom isian kini mengisi
+  penuh lebar baris (GridBag `weightx=1` + `fill=HORIZONTAL`) sehingga
+  label dan kotak tidak lagi bergeser/terpotong; (2) **P008** teks ringkasan
+  notifikasi tidak terpotong (pemisah `-` menggantikan tanda kurung yang
+  ter-clip); (3) **P011** `JTabbedPane` bawaan (bingkai biru) diganti
+  **segmented control** pil merah/putih dengan `CardLayout`, latar tab
+  transparan; (4) **P012** ikon kilau digambar ulang sebagai bintang
+  empat-sisi (sebelumnya berupa belah ketupat); (5) **P015** baris kartu
+  angka memakai `GridBagLayout` agar selebar konten dan tinggi kartu ringkas
+  (90px), tidak meregang/ter-align aneh; (6) **P017** kartu kehadiran tidak
+  lagi menyisakan ruang kosong besar (tinggi daftar anggota dibatasi 132px);
+  (7) `TombolModern` mendukung `setWarnaHover()` untuk tab nonaktif.
+  Pengujian tetap **17/17 + 13/13 + 20/20 + 39/39 lulus**; tangkapan layar
+  diperbarui.
+
+- **2026-11-19 - Perapian shell (sidebar + header) dan beranda.**
+  Bilah sisi kini tersusun rapi: label menu pendek rata kiri dengan
+  ikon garis, pil aktif putih + titik merah, kartu profil *frosted*
+  (nama, peran, NIM), tombol **Keluar** putih di dasar (dipindah dari
+  header), dan label versi. Header memakai judul ringkas, tanggal
+  Indonesia, serta tombol lonceng berbadge yang membuka P008. Beranda
+  P002 dibangun ulang: hero gradien dengan pencarian + pil kategori,
+  lalu grid tiga kolom kartu UKM. Gradien sidebar diperbaiki (sebelumnya
+  tertimpa latar opaque) dan seluruh baris sidebar dikunci selebar
+  `LEBAR_MENU` dengan alignment seragam agar teks tidak terpotong.
+  Pengujian tetap **17/17 + 13/13 + 20/20 + 39/39 lulus**; tangkapan layar
+  diperbarui.
+- **2026-11-19 - Perombakan tampilan (UI modern) + perbaikan build.**
+  **Tampilan:** seluruh 17 layar P001-P017 kini memakai design system
+  baru di `boundary/Ui.java` - palet merah Telkom yang konsisten, kartu
+  putih membulat ber-bayangan, pita judul bergradasi, tombol rounded
+  dengan efek hover, input & combo bergaya modern, scrollbar tipis, dan
+  tabel tanpa garis kasar. Katalog UKM (P002), daftar event (P006),
+  notifikasi (P008), sertifikat (P009), rekomendasi (P014), dan
+  pendaftar (P016) kini memakai **kartu** alih-alih tabel sehingga jauh
+  lebih mudah dipindai. Bilah sisi didesain ulang (logo monogram,
+  pengelompokan menu, sorotan menu aktif, kartu profil pengguna dengan
+  avatar inisial). Halaman login P001 memakai tata letak dua panel:
+  gradien merah identitas aplikasi + kartu putih formulir.
+      **Perbaikan teknis:** (1) `build.bat`/`build.sh` sebelumnya gagal
+  bila path proyek memuat spasi - kini daftar sumber diserahkan ke
+  PowerShell sehingga aman (java 8+); (2) `Format.hariIni()` dan
+  `Format.tahunSekarang()` ditambahkan untuk status event "Selesai /
+  Terjadwal"; (3) `perbaruiNav()` kini dipanggil saat jendela dibangun
+  agar nama & peran pengguna langsung tampil di sidebar; (4) ComboBox
+  memakai panah segitiga buatan sendiri; (5) **glif Unicode yang tidak
+  ada di Segoe UI** (- U+2713 pada poin manfaat P001, - U+2605 pada
+  portofolio P009, - U+2726 pada P012) diganti **ikon gambar sendiri**
+  (`Ui.ikonCentang`, `Ui.ikonBintang`, `Ui.ikonKilau`) karena
+  sebelumnya ter-render sebagai kotak kosong (tofu); (6) panel gradien
+  pada P001 memanggil `setOpaque(false)` agar gradien tidak tertimpa
+  latar putih.
+  **Pengujian:** ditambahkan `tellink.TesLayar` (39 pemeriksaan) yang
+  membangun seluruh jendela dan me-render 16 layar P002-P017 tanpa galat,
+  termasuk simulasi klik 10 tombol navigasi - menutup celah pengujian
+  lapisan "boundary" yang sebelumnya hanya menguji basis data/controller.
+  `TesPendaftaran` kini self-healing (otomatis membersihkan sisa tes
+  sebelumnya) sehingga dapat dijalankan berulang. Hasil: **17/17 +
+  13/13 + 39/39 pemeriksaan lulus.**
+  Tangkapan layar tiap layar tersimpan di folder `screenshots/`
+  (arsip: `../dokumentasi-tel-link-app-java/screenshots/`)
+  (2 peran: pengurus & mahasiswa) - dapat dibuat ulang dengan
+  `java -cp "out;lib/mysql-connector-j-8.0.33.jar" tellink.AmbangScreenshot screenshots`.
+
+- **2026-11-12 - Perbaikan tata letak Formulir Pendaftaran (P004).** Nilai
+  data diri (Nama/NIM/Fakultas) dulu tidak pernah terisi - pengisi nilai
+  mencari JLabel di anak panel yang salah level, sehingga tiga baris pertama
+  tampak kosong tanpa kotak. Kini: (1) nilai diisi langsung dari akun yang
+  login (`app.sesi()`) dan ditampilkan sebagai **kotak baca-saja** abu muda
+  bergaris berukuran seragam dengan kolom kontak; (2) kartu langkah dibungkus
+  wadah sehingga lebarnya mengikuti kartu terlebar dan seluruh baris rata
+  kiri - termasuk area motivasi (kini bergaris) dan blok ringkasan langkah 3;
+  (3) baris "Mendaftar ke: <nama UKM>" ditambahkan di atas kartu; (4) tombol
+  navigasi kini mengikuti langkah - "**Kirim Pendaftaran**" muncul di langkah
+  3 (dulu tidak pernah muncul sehingga pendaftaran tidak bisa dikirim dari
+  GUI), "Sebelumnya" hanya muncul setelah langkah 1; (5) validasi isian:
+  kontak wajib sebelum lanjut ke langkah 2, motivasi wajib sebelum langkah 3.
+  Diverifikasi otomatis `TesLayoutP004` (14 pemeriksaan piksel + alur, tanpa
+  GUI) - semuanya lulus. Tidak ada perubahan pada controller/entity/kueri.
+
+- **2026-11-12 - Perbaikan warna tombol.** Di Windows/macOS, look and feel
+  sistem mengabaikan `setBackground` pada `JButton`, sehingga teks putih
+  bertemu tombol putih dan tidak terbaca. Kini semua tombol (utama,
+  sekunder, navigasi bilah sisi, dan "Keluar") memakai `BasicButtonUI`
+  lewat `Ui.paksaWarnaTombol(...)` - warna latar dan teks pasti tampil
+  sama di semua look and feel. Tidak ada perubahan logika bisnis.
+
+- **2026-11-12 - Tes pendaftaran end-to-end.** Ditambahkan
+  `tellink.TesPendaftaran` (dijalankan `tes.bat`/`tes.sh` setelah
+  `TesKoneksi`): membuktikan alur pendaftaran UKM UC #2 + verifikasi FR-13
+  berjalan utuh sampai basis data - INSERT Query #3 (trigger notifikasi
+  otomatis), UPDATE Query #9, alternative flow, dan notifikasi pengurus.
+  Data buatan tes dibersihkan otomatis sehingga aman diulang.
+
+

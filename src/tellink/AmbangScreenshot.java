@@ -1,0 +1,151 @@
+package tellink;
+
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.lang.reflect.Field;
+
+import javax.imageio.ImageIO;
+import javax.swing.JFrame;
+import javax.swing.SwingUtilities;
+
+import tellink.boundary.Layar;
+import tellink.control.AuthController;
+import tellink.sesi.Sesi;
+
+/**
+ * AmbangScreenshot — menyimpan tangkapan layar tiap layar P002-P017
+ * ke berkas PNG untuk pemeriksaan visual tampilan (NFR-04).
+ *
+ * <p>Jalankan: java -cp "out;lib/mysql-connector-j-8.0.33.jar" tellink.AmbangScreenshot</p>
+ */
+public final class AmbangScreenshot {
+
+    private AmbangScreenshot() { }
+
+    public static void main(String[] args) throws Exception {
+        tellink.util.MigrasiBasisData.terapkan();
+        final String folder = args.length > 0 ? args[0] : "screenshots";
+        new File(folder).mkdirs();
+
+        // dua peran: pengurus (menu lengkap) dan mahasiswa (katalog/berita)
+        String[] akun = { "andi@student.ac.id", "budi@student.ac.id" };
+        String[] sandi = { "rahasia_andi", "rahasia_budi" };
+        String[] peran = { "pengurus", "mahasiswa" };
+
+        for (int a = 0; a < akun.length; a++) {
+            Sesi sesi = new Sesi();
+            String kode = AuthController.tahapKredensial(sesi, akun[a], sandi[a]);
+            AuthController.tahapVerifikasi(sesi, akun[a], kode);
+            final Sesi sesiFinal = sesi;
+            final File folderFinal = new File(folder);
+            final String peranFinal = peran[a];
+            SwingUtilities.invokeAndWait(new Runnable() {
+                @Override public void run() {
+                    try {
+                        tellink.bingkai.BingkaiUtama b =
+                                new tellink.bingkai.BingkaiUtama(sesiFinal);
+                        b.setVisible(true);
+                        for (Layar l : kumpulkan(b.getContentPane())) {
+                            try {
+                                l.refresh(argumenUntuk(l.kodeLayar()));
+                            } catch (Throwable diabaikan) {
+                                // layar tetap ditangkap walau refresh bermasalah
+                            }
+                            b.tampilkan(l.kodeLayar(), argumenUntuk(l.kodeLayar()));
+                            // P016: pilih pendaftar pertama agar panel detail terisi
+                            if ("P016".equals(l.kodeLayar())) {
+                                klikKartuPertama(b.getContentPane());
+                            }
+                            Thread.sleep(300);
+                            simpan(b, l.kodeLayar() + "-" + peranFinal, folderFinal);
+                        }
+                        b.dispose();
+                    } catch (Throwable t) {
+                        t.printStackTrace();
+                    }
+                }
+            });
+        }
+        System.out.println("Selesai menyimpan tangkapan layar.");
+    }
+
+    /**
+     * Argumen refresh per layar.
+     *
+     * <p>Untuk P004 dipilih UKM Fotografi (id 2) karena belum ada
+     * pendaftar pada UKM tersebut di data contoh. UKM Basket (id 1)
+     * sudah diikuti Budhi sehingga membuka formulirnya memunculkan
+     * dialog "sudah terdaftar" (perilaku bisnis yang benar) namun
+     * memblokir pengambilan tangkapan layar.</p>
+     */
+    /** Klik kartu pendaftar pertama pada P016 agar detail terisi. */
+    private static void klikKartuPertama(java.awt.Container akar) {
+        java.util.ArrayDeque<java.awt.Component> antre = new java.util.ArrayDeque<java.awt.Component>();
+        antre.add(akar);
+        while (!antre.isEmpty()) {
+            java.awt.Component c = antre.poll();
+            if (c instanceof javax.swing.JPanel
+                    && c.getMouseListeners().length > 0
+                    && c.getParent() instanceof javax.swing.JViewport) {
+                c.dispatchEvent(new java.awt.event.MouseEvent(
+                        c, java.awt.event.MouseEvent.MOUSE_CLICKED,
+                        System.currentTimeMillis(), 0, 20, 20, 1, false));
+                return;
+            }
+            if (c instanceof java.awt.Container) {
+                for (java.awt.Component anak : ((java.awt.Container) c).getComponents()) {
+                    antre.add(anak);
+                }
+            }
+        }
+    }
+
+    private static Object argumenUntuk(String kode) {
+        if ("P003".equals(kode)) return Integer.valueOf(1);   // detail UKM Basket
+        if ("P004".equals(kode)) return Integer.valueOf(2);   // formulir UKM Fotografi
+        if ("P007".equals(kode)) return Integer.valueOf(1);   // detail event 1
+        if ("P010".equals(kode)) return Integer.valueOf(1);   // detail sertifikat 1
+        return null;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static java.util.List<Layar> kumpulkan(java.awt.Container akar) {
+        java.util.List<Layar> hasil = new java.util.ArrayList<Layar>();
+        for (java.awt.Component c : akar.getComponents()) {
+            if (c instanceof Layar) {
+                hasil.add((Layar) c);
+            } else if (c instanceof java.awt.Container) {
+                hasil.addAll(kumpulkan((java.awt.Container) c));
+            }
+        }
+        return hasil;
+    }
+
+    /** Menggambar komponen ke BufferedImage tanpa perlu gtk headless penuh. */
+    private static void simpan(JFrame frame, String kode, File folder) {
+        try {
+            frame.validate();
+            int w = frame.getContentPane().getWidth();
+            int h = frame.getContentPane().getHeight();
+            if (w <= 0 || h <= 0) {
+                w = frame.getWidth();
+                h = frame.getHeight();
+            }
+            BufferedImage img = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+            Graphics2D g = img.createGraphics();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setColor(new Color(0xF4, 0xF5, 0xF7));
+            g.fillRect(0, 0, w, h);
+            frame.getContentPane().paint(g);
+            g.dispose();
+            ImageIO.write(img, "png", new File(folder, kode + ".png"));
+        } catch (Throwable t) {
+            System.out.println("gagal menyimpan " + kode + ": " + t);
+        }
+    }
+}

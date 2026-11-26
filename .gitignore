@@ -1,0 +1,13 @@
+# Hasil kompilasi - dibuat ulang oleh build.bat / build.sh
+out/
+build/
+
+# File pribadi IDE (NetBeans)
+nbproject/private/
+
+# File sementara Office / OS
+~$*
+*.tmp
+*.log
+Thumbs.db
+.DS_Store
