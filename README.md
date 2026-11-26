@@ -55,6 +55,7 @@ Laporan evaluasi kelengkapan/kenormalan class diagram, diagram aktual, skeleton
 C01-C22, dan verifikasi login tersedia di `../dokumentasi-tel-link-app-java/docs/`:
 
 - `../dokumentasi-tel-link-app-java/docs/LAPORAN_EVALUASI_CLASS_DIAGRAM.pdf`
+- `../dokumentasi-tel-link-app-java/docs/LAPORAN_EVALUASI_CLASS_DIAGRAM.docx`
 - `../dokumentasi-tel-link-app-java/docs/class-diagram-actual.png`
 - `../dokumentasi-tel-link-app-java/docs/class-diagram-login.png`
 - `../dokumentasi-tel-link-app-java/docs/skeleton/SkeletonKelasTubes.java`
