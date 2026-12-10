@@ -76,7 +76,7 @@ Semua akun memakai pola password `rahasia_<nama-depan>` (plaintext).
 | 10 | `rudi@student.ac.id` | 2510512007 | `rahasia_rudi` | Rudi Hartono | Mahasiswa |
 | 11 | `lisa@student.ac.id` | 2510512008 | `rahasia_lisa` | Lisa Puspita | Mahasiswa |
 
-### Pengurus UKM (Admin UKM)
+### Pengurus UKM dan Ketua UKM
 
 | user_id | Email | Password | Nama | UKM yang dikelola | admin_level | Jabatan |
 |---|---|---|---|---|---|---|
@@ -108,9 +108,9 @@ memverifikasi pendaftaran maupun mengelola event.
 
 | Aktor | Role DB | Layar | Hak |
 |---|---|---|---|
-| **Mahasiswa** | `users.role='mahasiswa'` + baris `mahasiswa` | P002–P010, P012–P014 | Browse katalog & detail UKM, daftar UKM, pantau status pendaftaran, daftar event, isi survey minat, baca notifikasi, sertifikat & badge, lihat rekomendasi |
-| **Pengurus UKM (Admin UKM)** | `users.role='pengurus_ukm'` + baris `pengurus_ukm` | P011, P015–P017 (+P002–P010) | Kelola UKM yang diampu saja: verifikasi pendaftaran, kelola event, konfirmasi kehadiran, terbitkan badge, edit profil UKM, edit media sosial, statistik |
-| **Tamu / Pengunjung** | — (tanpa akun) | P001 | Halaman login saja |
+| **Mahasiswa** | `users.role='mahasiswa'` + baris `mahasiswa`; anggota UKM = mahasiswa yang tergabung | P002–P010, P012–P014 (+P015/P017 sebagai anggota) | Katalog & detail UKM, daftar UKM, pantau status pendaftaran (termasuk alasan penolakan & daftar ulang), daftar event, survey minat, notifikasi, sertifikat & badge, rekomendasi; sebagai anggota: statistik & konfirmasi kehadiran |
+| **Pengurus UKM** | baris `pengurus_ukm` dengan `admin_level='Pengurus'` | P011, P015–P017 (+P002–P010) | Kelola UKM yang diampu: verifikasi pendaftaran, kelola event, konfirmasi kehadiran, terbitkan badge, statistik (tanpa edit profil) |
+| **Ketua UKM** | baris `pengurus_ukm` dengan `admin_level='Ketua'` (admin utama) | P011, P015–P017 (+P002–P010) | Seluruh hak pengurus + edit profil UKM & media sosial |
 
 ### 3.1 Otorisasi bertingkat (`pengurus_ukm.admin_level`)
 
@@ -122,7 +122,9 @@ memverifikasi pendaftaran maupun mengelola event.
 
 Tidak ada peran **Super Admin** atau **Administrator Sistem** dalam sistem ini.
 Setiap pengurus hanya boleh bertindak atas UKM yang tercatat pada baris
-`pengurus_ukm` miliknya.
+`pengurus_ukm` miliknya. Level `Anggota` adalah mahasiswa anggota UKM,
+sehingga tidak digambarkan sebagai aktor terpisah; pengguna yang belum login
+hanya membuka P001 dan juga tidak digambarkan sebagai aktor.
 
 ---
 

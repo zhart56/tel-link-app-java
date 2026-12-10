@@ -123,7 +123,7 @@ hanya untuk prototipe). Login menerima **email maupun NIM**.
 | 10 | `rudi@student.ac.id` | 2510512007 | `rahasia_rudi` | Rudi Hartono | Mahasiswa |
 | 11 | `lisa@student.ac.id` | 2510512008 | `rahasia_lisa` | Lisa Puspita | Mahasiswa |
 
-### Pengurus UKM (Admin UKM)
+### Pengurus UKM dan Ketua UKM
 
 | user_id | Email | Sandi | Nama | UKM yang dikelola | admin_level |
 |---|---|---|---|---|---|
@@ -142,14 +142,16 @@ hanya untuk prototipe). Login menerima **email maupun NIM**.
 
 | Aktor | Role DB | Layar | Hak |
 |---|---|---|---|
-| **Mahasiswa** | `users.role='mahasiswa'` + baris `mahasiswa` | P002-P010, P012-P014 | Katalog & detail UKM, daftar UKM, pantau status pendaftaran, daftar event, survey minat, notifikasi, sertifikat & badge, rekomendasi |
-| **Pengurus UKM (Admin UKM)** | `users.role='pengurus_ukm'` + baris `pengurus_ukm` | P011, P015-P017 (+P002-P010) | Kelola UKM yang diampu: verifikasi pendaftaran, kelola event, konfirmasi kehadiran, terbitkan badge, edit profil UKM, edit media sosial, statistik |
-| **Tamu / Pengunjung** | - (tanpa akun) | P001 | Halaman login saja |
+| **Mahasiswa** | `users.role='mahasiswa'` + baris `mahasiswa`; anggota UKM = mahasiswa yang tergabung | P002-P010, P012-P014 (+P015/P017 sebagai anggota) | Katalog & detail UKM, daftar UKM, pantau status pendaftaran (termasuk alasan penolakan & daftar ulang), daftar event, survey minat, notifikasi, sertifikat & badge, rekomendasi; sebagai anggota: statistik & konfirmasi kehadiran |
+| **Pengurus UKM** | baris `pengurus_ukm` dengan `admin_level='Pengurus'` | P011, P015-P017 (+P002-P010) | Kelola UKM yang diampu: verifikasi pendaftaran, kelola event, konfirmasi kehadiran, terbitkan badge, statistik (tanpa edit profil) |
+| **Ketua UKM** | baris `pengurus_ukm` dengan `admin_level='Ketua'` (admin utama) | P011, P015-P017 (+P002-P010) | Seluruh hak pengurus + edit profil UKM & media sosial |
 
 Tingkat kewenangan pengurus ditentukan `pengurus_ukm.admin_level`:
 `Ketua` (edit profil UKM + verifikasi + event + kehadiran + badge),
-`Pengurus` (kecuali edit profil UKM), `Anggota` (hanya konfirmasi kehadiran
-dan lihat area pengurus). Tidak ada peran Super Admin/Administrator Sistem.
+`Pengurus` (kecuali edit profil UKM), `Anggota` (mahasiswa anggota
+UKM: konfirmasi kehadiran dan lihat area pengurus). Pengguna yang
+belum login hanya membuka P001 dan tidak digambarkan sebagai aktor.
+Tidak ada peran Super Admin/Administrator Sistem.
 
 Login menyimulasikan SSO Telkom University (P001): kredensial - kode
 verifikasi (ditampilkan di layar untuk keperluan demo) - tampilan sesuai peran.
