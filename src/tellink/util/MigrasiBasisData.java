@@ -12,7 +12,7 @@ import java.sql.SQLException;
  *
  * <p>Migrasi tidak menghapus data pengguna. Kolom/tabel baru dibuat
  * hanya bila belum ada. Jalankan migrasi SQL yang sama persis juga
- * tersedia pada {@code sql/migrasi-revisi.sql}.</p>
+ * tersedia pada {@code sql/03-migrasi.sql}.</p>
  */
 public final class MigrasiBasisData {
 
