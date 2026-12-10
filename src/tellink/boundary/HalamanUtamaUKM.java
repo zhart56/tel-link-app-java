@@ -70,7 +70,8 @@ public class HalamanUtamaUKM extends Layar {
 
         chipPanel.setOpaque(false);
         chipPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        chipPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
+        // tanpa penjepit tinggi 38px — bila pil kategori membungkus dua
+        // baris, tinggi panel menyesuaikan sehingga tidak terpotong
         chipPanel.add(new TombolChip("Semua", true));
 
         wadahKartu.setOpaque(false);
@@ -113,7 +114,8 @@ public class HalamanUtamaUKM extends Layar {
         hero.setLayout(new BoxLayout(hero, BoxLayout.Y_AXIS));
         hero.setBorder(BorderFactory.createEmptyBorder(22, 26, 22, 26));
         hero.setAlignmentX(Component.LEFT_ALIGNMENT);
-        hero.setMaximumSize(new Dimension(Integer.MAX_VALUE, 280));
+        // tanpa penjepit tinggi: isi hero mengikuti font agar chip/pil
+        // tidak terpotong pada tampilan ber-DPI tinggi
 
         LabelPil eyebrow = new LabelPil("KATALOG UKM · SEMESTER GENAP",
                 new Color(0xFF, 0xFF, 0xFF, 46), Ui.PUTIH, 10f, 5, 11, 13);
@@ -174,7 +176,6 @@ public class HalamanUtamaUKM extends Layar {
         JPanel baris = new JPanel(new BorderLayout(10, 0));
         baris.setOpaque(false);
         baris.setAlignmentX(Component.LEFT_ALIGNMENT);
-        baris.setMaximumSize(new Dimension(Integer.MAX_VALUE, 46));
 
         JPanel kiri = new JPanel();
         kiri.setOpaque(false);
@@ -301,9 +302,12 @@ public class HalamanUtamaUKM extends Layar {
         deskripsi.setBorder(BorderFactory.createEmptyBorder());
         deskripsi.setMargin(new java.awt.Insets(0, 0, 0, 0));
         deskripsi.setAlignmentX(Component.LEFT_ALIGNMENT);
-        deskripsi.setPreferredSize(new Dimension(0, 36));
-        deskripsi.setMinimumSize(new Dimension(0, 36));
-        deskripsi.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        // tinggi dua baris mengikuti font agar tidak terpotong di DPI tinggi
+        int tinggiDesk = Math.max(36,
+                deskripsi.getFontMetrics(deskripsi.getFont()).getHeight() * 2 + 4);
+        deskripsi.setPreferredSize(new Dimension(0, tinggiDesk));
+        deskripsi.setMinimumSize(new Dimension(0, tinggiDesk));
+        deskripsi.setMaximumSize(new Dimension(Integer.MAX_VALUE, tinggiDesk));
         teks.add(deskripsi);
 
         teks.add(Box.createVerticalStrut(7));
@@ -321,10 +325,12 @@ public class HalamanUtamaUKM extends Layar {
         aksi.setOpaque(false);
         aksi.setBorder(BorderFactory.createEmptyBorder(13, 0, 0, 0));
 
+        // tinggi tombol mengikuti font (minimum 36) agar teks tetap utuh
         JButton detail = Ui.tombolSekunder("Detail");
-        detail.setPreferredSize(new Dimension(0, 36));
-        detail.setMinimumSize(new Dimension(0, 36));
-        detail.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        int tinggiTombol = Math.max(36, detail.getPreferredSize().height + 2);
+        detail.setPreferredSize(new Dimension(0, tinggiTombol));
+        detail.setMinimumSize(new Dimension(0, tinggiTombol));
+        detail.setMaximumSize(new Dimension(Integer.MAX_VALUE, tinggiTombol));
         detail.addActionListener(new java.awt.event.ActionListener() {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
                 pilih(u);
@@ -332,9 +338,9 @@ public class HalamanUtamaUKM extends Layar {
         });
 
         JButton daftar = Ui.tombol("Daftar");
-        daftar.setPreferredSize(new Dimension(0, 36));
-        daftar.setMinimumSize(new Dimension(0, 36));
-        daftar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        daftar.setPreferredSize(new Dimension(0, tinggiTombol));
+        daftar.setMinimumSize(new Dimension(0, tinggiTombol));
+        daftar.setMaximumSize(new Dimension(Integer.MAX_VALUE, tinggiTombol));
         daftar.addActionListener(new java.awt.event.ActionListener() {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
                 pilih(u);
@@ -357,14 +363,14 @@ public class HalamanUtamaUKM extends Layar {
             setOpaque(false);
             setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
             setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
-            setPreferredSize(new Dimension(0, 118));
-            setMaximumSize(new Dimension(Integer.MAX_VALUE, 118));
 
             JPanel barisAtas = new JPanel();
             barisAtas.setOpaque(false);
             barisAtas.setLayout(new BoxLayout(barisAtas, BoxLayout.X_AXIS));
             barisAtas.setAlignmentX(Component.LEFT_ALIGNMENT);
-            barisAtas.setMaximumSize(new Dimension(Integer.MAX_VALUE, 26));
+            // sebelumnya dijepit 26px — pada font besar pil kategori/status
+            // terpotong; beri ruang longgar
+            barisAtas.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
 
             LabelPil kategori = new LabelPil(u.bidangKegiatan == null
                     ? "UKM" : u.bidangKegiatan, Ui.PUTIH, gelap(dasar),
@@ -395,6 +401,20 @@ public class HalamanUtamaUKM extends Layar {
             add(mono);
 
             add(Box.createVerticalGlue());
+        }
+
+        /**
+         * Tinggi header 118px namun tidak pernah lebih kecil dari kebutuhan
+         * isi (font/DPI besar) sehingga pil dan monogram tidak terpotong.
+         */
+        @Override public Dimension getPreferredSize() {
+            Dimension d = super.getPreferredSize();
+            return new Dimension(d.width, Math.max(118, d.height));
+        }
+
+        @Override public Dimension getMinimumSize() {
+            Dimension d = super.getMinimumSize();
+            return new Dimension(d.width, Math.max(104, d.height));
         }
 
         @Override protected void paintComponent(Graphics g) {
@@ -510,8 +530,11 @@ public class HalamanUtamaUKM extends Layar {
             setOpaque(false);
             setBorder(BorderFactory.createEmptyBorder(7, 14, 7, 14));
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            setPreferredSize(new Dimension(getPreferredSize().width, 32));
-            setMaximumSize(new Dimension(getPreferredSize().width, 32));
+            // tinggi pil mengikuti font (minimum 32) agar teks tak terpotong
+            int lebar = super.getPreferredSize().width;
+            int tinggi = Math.max(32, super.getPreferredSize().height);
+            setPreferredSize(new Dimension(lebar, tinggi));
+            setMaximumSize(new Dimension(lebar, tinggi));
             addMouseListener(new java.awt.event.MouseAdapter() {
                 @Override public void mouseEntered(java.awt.event.MouseEvent e) {
                     hover = true;

@@ -356,6 +356,29 @@ public final class Ui {
         return t;
     }
 
+    /** Kolom teks dengan tinggi & font khusus (mis. halaman login). */
+    public static JTextField kolom(int kolom, int tinggi, float ukuranFont) {
+        JTextField t = kolom(kolom);
+        aturUkuran(t, tinggi, ukuranFont);
+        return t;
+    }
+
+    /** Kolom sandi dengan tinggi & font khusus (mis. halaman login). */
+    public static JPasswordField sandi(int kolom, int tinggi, float ukuranFont) {
+        JPasswordField t = sandi(kolom);
+        aturUkuran(t, tinggi, ukuranFont);
+        return t;
+    }
+
+    /** Terapkan tinggi & font khusus pada kolom input. */
+    private static void aturUkuran(JTextField t, int tinggi, float ukuranFont) {
+        t.setFont(font(ukuranFont));
+        Dimension u = new Dimension(0, tinggi);
+        t.setPreferredSize(u);
+        t.setMinimumSize(u);
+        t.setMaximumSize(new Dimension(Integer.MAX_VALUE, tinggi));
+    }
+
     /**
      * Gaya + ukuran baku kolom input. Tinggi dikunci agar BoxLayout
      * tidak merenggangkan kolom setinggi panel.

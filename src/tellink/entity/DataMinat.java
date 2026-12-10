@@ -9,6 +9,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+import tellink.model.JawabanSurvey;
 import tellink.model.Minat;
 import tellink.model.Rekomendasi;
 import tellink.model.UKM;
@@ -90,6 +91,62 @@ public final class DataMinat {
                 }
             }
         });
+    }
+
+    /**
+     * Simpan jawaban bagian 1 & 3 survey (tabel survey_jawaban) —
+     * satu baris per user, upsert (FR-06 revisi).
+     */
+    public static void simpanJawabanLanjutan(final int userId,
+            final JawabanSurvey j) throws SQLException {
+        if (j == null) return;
+        Database.transaksi(new Database.TugasTransaksi() {
+            @Override public void jalankan(Connection c) throws SQLException {
+                try (PreparedStatement ps = Database.siapkan(c,
+                      "INSERT INTO survey_jawaban (user_id, semester, tujuan, "
+                    + "jenis_kegiatan, komitmen_waktu, waktu_latihan, kesediaan_lomba) "
+                    + "VALUES (:user_id, :semester, :tujuan, :jenis, :komitmen, "
+                    + ":waktu, :kesediaan) "
+                    + "ON DUPLICATE KEY UPDATE semester = :semester, "
+                    + "tujuan = :tujuan, jenis_kegiatan = :jenis, "
+                    + "komitmen_waktu = :komitmen, waktu_latihan = :waktu, "
+                    + "kesediaan_lomba = :kesediaan",
+                        p("user_id", userId,
+                          "semester", j.semester,
+                          "tujuan", kosongKeNull(j.tujuan),
+                          "jenis", kosongKeNull(j.jenisKegiatan),
+                          "komitmen", kosongKeNull(j.komitmenWaktu),
+                          "waktu", kosongKeNull(j.waktuLatihan),
+                          "kesediaan", kosongKeNull(j.kesediaanLomba)))) {
+                    ps.executeUpdate();
+                }
+            }
+        });
+    }
+
+    /** Jawaban bagian 1 & 3 yang sudah tersimpan untuk user, atau null. */
+    public static JawabanSurvey jawabanLanjutan(int userId) throws SQLException {
+        return Database.satu(
+              "SELECT semester, tujuan, jenis_kegiatan, komitmen_waktu, "
+            + "waktu_latihan, kesediaan_lomba FROM survey_jawaban "
+            + "WHERE user_id = :id",
+            p("id", userId),
+            new Database.Pemeta<JawabanSurvey>() {
+                @Override public JawabanSurvey dari(ResultSet rs) throws SQLException {
+                    int sm = rs.getInt("semester");
+                    return new JawabanSurvey(
+                            rs.wasNull() ? null : Integer.valueOf(sm),
+                            rs.getString("tujuan"),
+                            rs.getString("jenis_kegiatan"),
+                            rs.getString("komitmen_waktu"),
+                            rs.getString("waktu_latihan"),
+                            rs.getString("kesediaan_lomba"));
+                }
+            });
+    }
+
+    private static String kosongKeNull(String s) {
+        return (s == null || s.trim().isEmpty()) ? null : s.trim();
     }
 
     /**

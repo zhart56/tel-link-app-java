@@ -20,6 +20,7 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
+import javax.swing.JScrollPane;
 import javax.swing.SwingConstants;
 import javax.swing.JTextField;
 
@@ -44,9 +45,13 @@ public class HalamanLogin extends JFrame {
     private final Sesi sesi;
     private final Runnable saatBerhasil;
 
-    private final JTextField kolomEmail = Ui.kolom(18);
-    private final JPasswordField kolomSandi = Ui.sandi(18);
-    private final JTextField kolomKode = Ui.kolom(18);
+    /** Ukuran diperbesar agar formulir nyaman dibaca (umpan balik pengguna). */
+    private static final int TINGGI_KOLOM = 52;
+    private static final float FONT_KOLOM = 15f;
+
+    private final JTextField kolomEmail = Ui.kolom(18, TINGGI_KOLOM, FONT_KOLOM);
+    private final JPasswordField kolomSandi = Ui.sandi(18, TINGGI_KOLOM, FONT_KOLOM);
+    private final JTextField kolomKode = Ui.kolom(18, TINGGI_KOLOM, FONT_KOLOM);
     private final TombolMata tombolLihatSandi = new TombolMata();
     private final JLabel labelGalat = new JLabel(" ");
     private final JLabel labelOtp = new JLabel(" ");
@@ -56,8 +61,8 @@ public class HalamanLogin extends JFrame {
     private final JButton tombolDemo = Ui.tombolSekunder("Gunakan akun demo");
 
     /** Panel-panel yang berganti isi. */
-    private final JPanel panelKredensial = new JPanel();
-    private final JPanel panelOtp = new JPanel();
+    private final JPanel panelKredensial = new PanelIsi();
+    private final JPanel panelOtp = new PanelIsi();
     private final JPanel panelAksi = new JPanel();
     private final JLabel labelJudul = new JLabel(" ");
     private final JLabel labelSubjudul = new JLabel(" ");
@@ -72,24 +77,37 @@ public class HalamanLogin extends JFrame {
     /** Tahap aktif: 1 = kredensial, 2 = verifikasi. */
     private int tahap = 1;
 
+    /** Tinggi tombol aksi (mengikuti font agar tidak terpotong). */
+    private int tinggiAksi = 54;
+
     public HalamanLogin(Sesi sesi, Runnable saatBerhasil) {
         this.sesi = sesi;
         this.saatBerhasil = saatBerhasil;
 
         setTitle("Tel-Link — Halaman Login (P001)");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setSize(1200, 870);
-        setMinimumSize(new Dimension(1000, 700));
+        setSize(1280, 940);
+        setMinimumSize(new Dimension(1060, 760));
         setLocationRelativeTo(null);
         getContentPane().setBackground(Ui.ABU_LATAR);
         setLayout(new BorderLayout());
 
         JPanel kartu = new JPanel(new BorderLayout());
         kartu.setOpaque(false);
-        kartu.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
+        kartu.setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
         kartu.add(panelKiri(), BorderLayout.WEST);
         kartu.add(panelKanan(), BorderLayout.CENTER);
-        add(kartu, BorderLayout.CENTER);
+
+        // Kartu dibungkus gulir agar tidak ada bagian yang terpotong saat
+        // jendela dipakai pada layar pendek (mis. 1366x768) — pada ukuran
+        // bawaan gulir tidak muncul.
+        JScrollPane gulungKartu = Ui.gulungBebas(kartu);
+        gulungKartu.getViewport().setBackground(Ui.ABU_LATAR);
+        gulungKartu.setHorizontalScrollBarPolicy(
+                javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        gulungKartu.setVerticalScrollBarPolicy(
+                javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
+        add(new BungkusGulung(gulungKartu), BorderLayout.CENTER);
 
         // ---- aksi ----
         tombolLihatSandi.addActionListener(new java.awt.event.ActionListener() {
@@ -140,20 +158,29 @@ public class HalamanLogin extends JFrame {
             }
         });
 
-        // tombol aksi melebar penuh seperti referensi
+        // tombol aksi melebar penuh seperti referensi; tinggi mengikuti
+        // font agar teks tidak terpotong pada tampilan ber-DPI tinggi
+        tinggiAksi = Math.max(54, tombolMasuk.getPreferredSize().height);
         JButton[] aksi = { tombolMasuk, tombolVerifikasi, tombolGanti };
         for (JButton b : aksi) {
             b.setAlignmentX(Component.LEFT_ALIGNMENT);
-            b.setPreferredSize(new Dimension(0, 44));
-            b.setMinimumSize(new Dimension(0, 44));
-            b.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+            b.setFont(Ui.font(15f, Font.BOLD));
+            b.setPreferredSize(new Dimension(0, tinggiAksi));
+            b.setMinimumSize(new Dimension(0, tinggiAksi));
+            b.setMaximumSize(new Dimension(Integer.MAX_VALUE, tinggiAksi));
         }
         tombolDemo.setAlignmentX(Component.LEFT_ALIGNMENT);
-        tombolDemo.setFont(Ui.font(11.5f, Font.BOLD));
-        tombolDemo.setPreferredSize(new Dimension(0, 34));
-        tombolDemo.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
-        labelGalat.setFont(Ui.font(12f, Font.BOLD));
+        tombolDemo.setFont(Ui.font(13f, Font.BOLD));
+        int tinggiDemo = Math.max(46, tombolDemo.getPreferredSize().height);
+        tombolDemo.setPreferredSize(new Dimension(0, tinggiDemo));
+        tombolDemo.setMinimumSize(new Dimension(0, tinggiDemo));
+        tombolDemo.setMaximumSize(new Dimension(Integer.MAX_VALUE, tinggiDemo));
+        labelGalat.setFont(Ui.font(13.5f, Font.BOLD));
         labelGalat.setForeground(Ui.MERAH_GELAP);
+        // JDK modern: maksimum JLabel = preferred sehingga teks panjang
+        // terpotong di BoxLayout — beri ruang melebar penuh.
+        labelGalat.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        labelGalat.setVisible(false);
 
         terapkanTahap();
         getRootPane().setDefaultButton(tombolMasuk);
@@ -166,8 +193,8 @@ public class HalamanLogin extends JFrame {
     private JPanel panelKiri() {
         PanelKiri panel = new PanelKiri();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        panel.setPreferredSize(new Dimension(500, 0));
-        panel.setBorder(BorderFactory.createEmptyBorder(36, 38, 32, 38));
+        panel.setPreferredSize(new Dimension(530, 0));
+        panel.setBorder(BorderFactory.createEmptyBorder(40, 44, 34, 44));
 
         // konten kiri ditengahkan vertikal (referensi: justify-center)
         panel.add(Box.createVerticalGlue());
@@ -175,7 +202,7 @@ public class HalamanLogin extends JFrame {
         panel.add(jarak(22));
 
         JLabel judul = new JLabel("<html>Satu Ruang untuk<br/>Semua UKM Kampusmu</html>");
-        judul.setFont(Ui.font(29f, Font.BOLD));
+        judul.setFont(Ui.font(32f, Font.BOLD));
         judul.setForeground(Ui.PUTIH);
         judul.setAlignmentX(Component.LEFT_ALIGNMENT);
         judul.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
@@ -187,7 +214,7 @@ public class HalamanLogin extends JFrame {
                 "<html>Semua info UKM, event, dan pendaftaran<br/>"
                 + "berkumpul di satu tempat. Tidak perlu lagi<br/>"
                 + "tersesat di grup yang tenggelam.</html>");
-        deskripsi.setFont(Ui.font(13.5f));
+        deskripsi.setFont(Ui.font(15f));
         deskripsi.setForeground(new Color(0xFF, 0xDD, 0xE4));
         deskripsi.setAlignmentX(Component.LEFT_ALIGNMENT);
         deskripsi.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
@@ -214,24 +241,24 @@ public class HalamanLogin extends JFrame {
         baris.setOpaque(false);
         baris.setLayout(new BoxLayout(baris, BoxLayout.X_AXIS));
         baris.setAlignmentX(Component.LEFT_ALIGNMENT);
-        baris.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+        baris.setMaximumSize(new Dimension(Integer.MAX_VALUE, 56));
 
-        PanelKaca logo = new PanelKaca(Ui.PUTIH, 14);
+        PanelKaca logo = new PanelKaca(Ui.PUTIH, 16);
         logo.setLayout(new BorderLayout());
-        logo.setPreferredSize(new Dimension(44, 44));
-        logo.setMinimumSize(new Dimension(44, 44));
-        logo.setMaximumSize(new Dimension(44, 44));
+        logo.setPreferredSize(new Dimension(54, 54));
+        logo.setMinimumSize(new Dimension(54, 54));
+        logo.setMaximumSize(new Dimension(54, 54));
         JLabel tl = new JLabel("TL", SwingConstants.CENTER);
-        tl.setFont(Ui.font(16f, Font.BOLD));
+        tl.setFont(Ui.font(18f, Font.BOLD));
         tl.setForeground(Ui.MERAH_TELKOM);
         logo.add(tl, BorderLayout.CENTER);
 
         JLabel nama = new JLabel("Tel-Link");
-        nama.setFont(Ui.font(19f, Font.BOLD));
+        nama.setFont(Ui.font(22f, Font.BOLD));
         nama.setForeground(Ui.PUTIH);
 
         baris.add(logo);
-        baris.add(Box.createHorizontalStrut(11));
+        baris.add(Box.createHorizontalStrut(12));
         baris.add(nama);
         baris.add(Box.createHorizontalGlue());
         return baris;
@@ -243,20 +270,20 @@ public class HalamanLogin extends JFrame {
         baris.setOpaque(false);
         baris.setLayout(new BoxLayout(baris, BoxLayout.X_AXIS));
         baris.setAlignmentX(Component.LEFT_ALIGNMENT);
-        baris.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
+        baris.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
 
-        JComponent ikon = Ui.ikonCentang(Ui.PUTIH, Ui.MERAH_TELKOM, 26);
-        ikon.setPreferredSize(new Dimension(26, 26));
-        ikon.setMinimumSize(new Dimension(26, 26));
-        ikon.setMaximumSize(new Dimension(26, 26));
+        JComponent ikon = Ui.ikonCentang(Ui.PUTIH, Ui.MERAH_TELKOM, 30);
+        ikon.setPreferredSize(new Dimension(30, 30));
+        ikon.setMinimumSize(new Dimension(30, 30));
+        ikon.setMaximumSize(new Dimension(30, 30));
 
         JLabel label = new JLabel(teks);
-        label.setFont(Ui.font(13f, Font.BOLD));
+        label.setFont(Ui.font(14.5f, Font.BOLD));
         label.setForeground(Ui.PUTIH);
         label.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
 
         baris.add(ikon);
-        baris.add(Box.createHorizontalStrut(11));
+        baris.add(Box.createHorizontalStrut(12));
         baris.add(label);
         induk.add(baris);
     }
@@ -266,7 +293,8 @@ public class HalamanLogin extends JFrame {
         JPanel grid = new JPanel(new java.awt.GridLayout(1, 3, 9, 0));
         grid.setOpaque(false);
         grid.setAlignmentX(Component.LEFT_ALIGNMENT);
-        grid.setMaximumSize(new Dimension(Integer.MAX_VALUE, 104));
+        // maksimum longgar: tinggi mengikuti font (aman di DPI tinggi)
+        grid.setMaximumSize(new Dimension(Integer.MAX_VALUE, 160));
         grid.add(kartuMini("B", "UKM Basket", "45 anggota"));
         grid.add(kartuMini("R", "UKM Robotik", "32 anggota"));
         grid.add(kartuMini("F", "UKM Fotografi", "27 anggota"));
@@ -276,31 +304,31 @@ public class HalamanLogin extends JFrame {
     private JPanel kartuMini(String inisial, String nama, String ket) {
         PanelKaca p = new PanelKaca(16);
         p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
-        p.setBorder(BorderFactory.createEmptyBorder(11, 11, 11, 11));
+        p.setBorder(BorderFactory.createEmptyBorder(13, 13, 13, 13));
         p.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         PanelKaca ikon = new PanelKaca(10);
         ikon.setLayout(new BorderLayout());
-        ikon.setPreferredSize(new Dimension(32, 32));
-        ikon.setMinimumSize(new Dimension(32, 32));
-        ikon.setMaximumSize(new Dimension(32, 32));
+        ikon.setPreferredSize(new Dimension(38, 38));
+        ikon.setMinimumSize(new Dimension(38, 38));
+        ikon.setMaximumSize(new Dimension(38, 38));
         JLabel in = new JLabel(inisial, SwingConstants.CENTER);
-        in.setFont(Ui.font(13f, Font.BOLD));
+        in.setFont(Ui.font(14.5f, Font.BOLD));
         in.setForeground(Ui.MERAH_TELKOM);
         ikon.add(in, BorderLayout.CENTER);
 
         JLabel n = new JLabel(nama);
-        n.setFont(Ui.font(11f, Font.BOLD));
+        n.setFont(Ui.font(12.5f, Font.BOLD));
         n.setForeground(Ui.PUTIH);
         n.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
 
         JLabel k = new JLabel(ket);
-        k.setFont(Ui.font(10.5f));
+        k.setFont(Ui.font(12f));
         k.setForeground(new Color(0xFF, 0xDD, 0xE4));
         k.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
 
         p.add(ikon);
-        p.add(jarak(6));
+        p.add(jarak(7));
         p.add(n);
         p.add(k);
         return p;
@@ -311,30 +339,30 @@ public class HalamanLogin extends JFrame {
         PanelKaca figur = new PanelKaca(16);
         figur.setLayout(new BoxLayout(figur, BoxLayout.Y_AXIS));
         figur.setAlignmentX(Component.LEFT_ALIGNMENT);
-        figur.setBorder(BorderFactory.createEmptyBorder(13, 15, 13, 15));
-        figur.setMaximumSize(new Dimension(Integer.MAX_VALUE, 118));
+        figur.setBorder(BorderFactory.createEmptyBorder(15, 17, 15, 17));
+        figur.setMaximumSize(new Dimension(Integer.MAX_VALUE, 180));
 
         JLabel kutipan = new JLabel(
                 "<html>“Sejak pakai Tel-Link, info lomba UKM<br/>"
                 + "tidak pernah ketinggalan lagi.”</html>");
-        kutipan.setFont(Ui.font(12.5f));
+        kutipan.setFont(Ui.font(14f));
         kutipan.setForeground(Ui.PUTIH);
         figur.add(kutipan);
-        figur.add(jarak(10));
+        figur.add(jarak(11));
 
         JPanel baris = new JPanel();
         baris.setOpaque(false);
         baris.setLayout(new BoxLayout(baris, BoxLayout.X_AXIS));
         baris.setAlignmentX(Component.LEFT_ALIGNMENT);
-        baris.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        baris.setMaximumSize(new Dimension(Integer.MAX_VALUE, 54));
 
-        PanelKaca avatar = new PanelKaca(Ui.PUTIH, 17);
+        PanelKaca avatar = new PanelKaca(Ui.PUTIH, 19);
         avatar.setLayout(new BorderLayout());
-        avatar.setPreferredSize(new Dimension(34, 34));
-        avatar.setMinimumSize(new Dimension(34, 34));
-        avatar.setMaximumSize(new Dimension(34, 34));
+        avatar.setPreferredSize(new Dimension(40, 40));
+        avatar.setMinimumSize(new Dimension(40, 40));
+        avatar.setMaximumSize(new Dimension(40, 40));
         JLabel inisial = new JLabel("BS", SwingConstants.CENTER);
-        inisial.setFont(Ui.font(11f, Font.BOLD));
+        inisial.setFont(Ui.font(12.5f, Font.BOLD));
         inisial.setForeground(Ui.MERAH_TELKOM);
         avatar.add(inisial, BorderLayout.CENTER);
 
@@ -342,18 +370,18 @@ public class HalamanLogin extends JFrame {
         info.setOpaque(false);
         info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
         JLabel no = new JLabel("Budi Santoso · Informatika 2023");
-        no.setFont(Ui.font(12f, Font.BOLD));
+        no.setFont(Ui.font(13.5f, Font.BOLD));
         no.setForeground(Ui.PUTIH);
         no.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
         info.add(no);
         JLabel ng = new JLabel("Anggota UKM Basket");
-        ng.setFont(Ui.font(11f));
+        ng.setFont(Ui.font(12.5f));
         ng.setForeground(new Color(0xFF, 0xF3, 0xC4));
         ng.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
         info.add(ng);
 
         baris.add(avatar);
-        baris.add(Box.createHorizontalStrut(10));
+        baris.add(Box.createHorizontalStrut(11));
         baris.add(info);
         figur.add(baris);
         return figur;
@@ -368,20 +396,29 @@ public class HalamanLogin extends JFrame {
         panel.setOpaque(true);
         panel.setBackground(Ui.PUTIH);
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        panel.setBorder(BorderFactory.createEmptyBorder(28, 34, 24, 34));
+        panel.setBorder(BorderFactory.createEmptyBorder(36, 46, 26, 46));
 
+        // formulir ditengahkan vertikal pada jendela tinggi
+        panel.add(Box.createVerticalGlue());
         panel.add(pilTahap());
         panel.add(jarak(20));
 
-        labelJudul.setFont(Ui.font(25f, Font.BOLD));
+        labelJudul.setFont(Ui.font(28f, Font.BOLD));
         labelJudul.setForeground(Ui.TEKS);
         labelJudul.setAlignmentX(Component.LEFT_ALIGNMENT);
+        // JDK modern: tanpa maksimum lebar penuh, judul/subjudul akan
+        // terpotong karena maksimum JLabel = preferred-nya. Tinggi tetap
+        // mengikuti preferred agar tak menyedot ruang kosong.
+        labelJudul.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                labelJudul.getPreferredSize().height));
         panel.add(labelJudul);
         panel.add(jarak(5));
 
-        labelSubjudul.setFont(Ui.font(13f));
+        labelSubjudul.setFont(Ui.font(14.5f));
         labelSubjudul.setForeground(Ui.ABU_TEKS);
         labelSubjudul.setAlignmentX(Component.LEFT_ALIGNMENT);
+        labelSubjudul.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                labelSubjudul.getPreferredSize().height));
         panel.add(labelSubjudul);
         panel.add(jarak(20));
 
@@ -400,15 +437,15 @@ public class HalamanLogin extends JFrame {
         p.setBackground(Ui.MERAH_LATAR);
         p.setBorder(BorderFactory.createCompoundBorder(
                 new Ui.RoundBorder(Ui.ABU_GARIS, 14, 1),
-                BorderFactory.createEmptyBorder(11, 14, 11, 14)));
+                BorderFactory.createEmptyBorder(12, 16, 12, 16)));
         p.setAlignmentX(Component.LEFT_ALIGNMENT);
-        p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 58));
+        p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 70));
 
         JLabel badge = new JLabel("AKUN KAMPUS");
-        badge.setFont(Ui.font(10f, Font.BOLD));
+        badge.setFont(Ui.font(11f, Font.BOLD));
         badge.setForeground(Ui.MERAH_GELAP);
         badge.setVerticalAlignment(SwingConstants.CENTER);
-        badge.setPreferredSize(new Dimension(92, 24));
+        badge.setPreferredSize(new Dimension(104, 28));
         badge.setHorizontalAlignment(SwingConstants.CENTER);
         badge.setOpaque(true);
         badge.setBackground(Ui.PUTIH);
@@ -417,7 +454,7 @@ public class HalamanLogin extends JFrame {
         JLabel ket = new JLabel(
                 "<html>Gunakan NIM/email resmi Telkom University.<br/>"
                 + "Kode verifikasi hanya berlaku selama 5 menit.</html>");
-        ket.setFont(Ui.font(11f));
+        ket.setFont(Ui.font(12.5f));
         ket.setForeground(Ui.ABU_TEKS);
 
         p.add(badge, BorderLayout.WEST);
@@ -430,8 +467,8 @@ public class HalamanLogin extends JFrame {
         if (pilTahap.getComponentCount() == 0) {
             pilTahap.setLayout(new java.awt.GridLayout(1, 2, 0, 0));
             pilTahap.setAlignmentX(Component.LEFT_ALIGNMENT);
-            pilTahap.setMaximumSize(new Dimension(Integer.MAX_VALUE, 48));
-            pilTahap.setPreferredSize(new Dimension(0, 48));
+            pilTahap.setMaximumSize(new Dimension(Integer.MAX_VALUE, 54));
+            pilTahap.setPreferredSize(new Dimension(0, 54));
 
             segKredensial.setOpaque(false);
             segVerifikasi.setOpaque(false);
@@ -451,7 +488,7 @@ public class HalamanLogin extends JFrame {
         seg.setLayout(new BoxLayout(seg, BoxLayout.X_AXIS));
         seg.add(Box.createHorizontalGlue());
         JLabel l = new JLabel(teks);
-        l.setFont(Ui.font(13f, Font.BOLD));
+        l.setFont(Ui.font(15f, Font.BOLD));
         l.setForeground(Ui.PUTIH);
         seg.add(l);
         seg.add(Box.createHorizontalGlue());
@@ -481,7 +518,8 @@ public class HalamanLogin extends JFrame {
             panelAksi.add(jarak(9));
             panelAksi.add(tombolGanti);
         }
-        panelAksi.setMaximumSize(new Dimension(Integer.MAX_VALUE, tahap1 ? 44 : 97));
+        panelAksi.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                tahap1 ? tinggiAksi : tinggiAksi * 2 + 9));
         panelAksi.revalidate();
 
         getRootPane().setDefaultButton(tahap1 ? tombolMasuk : null);
@@ -500,17 +538,14 @@ public class HalamanLogin extends JFrame {
 
     /** Kartu putih berisi formulir. */
     private JPanel kartuForm() {
-        JPanel kartu = new JPanel();
-        kartu.setOpaque(false);
+        // PanelIsi: maksimum = preferred agar tak merenggang di panel kanan
+        JPanel kartu = new PanelIsi();
         kartu.setLayout(new BoxLayout(kartu, BoxLayout.Y_AXIS));
         kartu.setAlignmentX(Component.LEFT_ALIGNMENT);
-        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, 10000));
 
         // --- isi tahap 1 ---
-        panelKredensial.setOpaque(false);
         panelKredensial.setLayout(new BoxLayout(panelKredensial, BoxLayout.Y_AXIS));
         panelKredensial.setAlignmentX(Component.LEFT_ALIGNMENT);
-        panelKredensial.setMaximumSize(new Dimension(Integer.MAX_VALUE, 205));
         panelKredensial.add(labelInput("NIM / Email Kampus"));
         panelKredensial.add(kolomEmail);
         panelKredensial.add(jarak(14));
@@ -523,9 +558,9 @@ public class HalamanLogin extends JFrame {
         barisSandi.setLayout(new LayoutKolomMata());
         barisSandi.setOpaque(false);
         barisSandi.setAlignmentX(Component.LEFT_ALIGNMENT);
-        barisSandi.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
-        kolomSandi.setPreferredSize(new Dimension(0, 42));
-        kolomSandi.setMargin(new java.awt.Insets(0, 0, 0, 46));
+        barisSandi.setMaximumSize(new Dimension(Integer.MAX_VALUE, TINGGI_KOLOM));
+        kolomSandi.setPreferredSize(new Dimension(0, TINGGI_KOLOM));
+        kolomSandi.setMargin(new java.awt.Insets(0, 0, 0, 52));
         kolomSandi.setAlignmentX(Component.LEFT_ALIGNMENT);
         kolomSandi.setAlignmentY(Component.CENTER_ALIGNMENT);
         tombolLihatSandi.setAlignmentX(Component.RIGHT_ALIGNMENT);
@@ -537,16 +572,17 @@ public class HalamanLogin extends JFrame {
         panelKredensial.add(tombolDemo);
 
         // --- isi tahap 2 ---
-        panelOtp.setOpaque(false);
         panelOtp.setLayout(new BoxLayout(panelOtp, BoxLayout.Y_AXIS));
         panelOtp.setAlignmentX(Component.LEFT_ALIGNMENT);
-        panelOtp.setMaximumSize(new Dimension(Integer.MAX_VALUE, 150));
+        // sebelumnya panel ini dijepit 150px sehingga kolom kode
+        // verifikasi terpotong — kini tinggi mengikuti isi (PanelIsi)
         JPanel info = new PanelKaca(Ui.HIJAU_MUDA, Ui.HIJAU_MUDA, 14);
         info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
         info.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
         info.setAlignmentX(Component.LEFT_ALIGNMENT);
-        labelOtp.setFont(Ui.font(12.5f));
+        labelOtp.setFont(Ui.font(14f));
         labelOtp.setForeground(Ui.HIJAU);
+        labelOtp.setMaximumSize(new Dimension(Integer.MAX_VALUE, 130));
         info.add(labelOtp);
         panelOtp.add(info);
         panelOtp.add(jarak(14));
@@ -555,33 +591,33 @@ public class HalamanLogin extends JFrame {
 
         kartu.add(panelKredensial);
         kartu.add(panelOtp);
-        kartu.add(jarak(10));
+        kartu.add(jarak(6));
         kartu.add(labelGalat);
-        kartu.add(jarak(8));
+        kartu.add(jarak(6));
 
         panelAksi.setOpaque(false);
         panelAksi.setLayout(new BoxLayout(panelAksi, BoxLayout.Y_AXIS));
         panelAksi.setAlignmentX(Component.LEFT_ALIGNMENT);
-        panelAksi.setMaximumSize(new Dimension(Integer.MAX_VALUE, 96));
+        panelAksi.setMaximumSize(new Dimension(Integer.MAX_VALUE, 120));
         kartu.add(panelAksi);
 
         kartu.add(jarak(16));
         JLabel catatan = new JLabel(
                 "Dengan masuk, kamu menyetujui Ketentuan Layanan Tel-Link · Kampus Aktif");
-        catatan.setFont(Ui.font(11.5f));
+        catatan.setFont(Ui.font(12.5f));
         catatan.setForeground(Ui.ABU_LEMBUT);
         catatan.setHorizontalAlignment(SwingConstants.CENTER);
         catatan.setAlignmentX(Component.LEFT_ALIGNMENT);
-        catatan.setMaximumSize(new Dimension(Integer.MAX_VALUE, 24));
+        catatan.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
         kartu.add(catatan);
 
         return kartu;
     }
 
-    /** Label input 13px bold. */
+    /** Label input tebal (diperbesar mengikuti formulir). */
     private JLabel labelInput(String teks) {
         JLabel l = new JLabel(teks);
-        l.setFont(Ui.font(13f, Font.BOLD));
+        l.setFont(Ui.font(14.5f, Font.BOLD));
         l.setForeground(Ui.TEKS);
         l.setAlignmentX(Component.LEFT_ALIGNMENT);
         l.setBorder(BorderFactory.createEmptyBorder(0, 0, 6, 0));
@@ -599,7 +635,7 @@ public class HalamanLogin extends JFrame {
      * Dipakai agar lebar kolom sandi persis sama dengan kolom email.
      */
     private static class LayoutKolomMata implements java.awt.LayoutManager2 {
-        private static final int TINGGI = 42;
+        private static final int TINGGI = 52;
 
         @Override public void addLayoutComponent(String nama, Component c) { }
         @Override public void addLayoutComponent(Component c, Object kons) { }
@@ -634,6 +670,62 @@ public class HalamanLogin extends JFrame {
      * PANEL KIRI — gradasi + pola
      * ============================================================ */
 
+    /**
+     * Panel isi transparan dengan maksimum = preferred sehingga BoxLayout
+     * tidak merenggangkannya (mencegah celah kosong maupun terpotong).
+     */
+    private static class PanelIsi extends JPanel {
+        private static final long serialVersionUID = 1L;
+
+        PanelIsi() {
+            setOpaque(false);
+        }
+
+        @Override public Dimension getMaximumSize() {
+            return getPreferredSize();
+        }
+    }
+
+    /**
+     * Pembungkus gulir kartu login: mengikuti tinggi viewport (kartu
+     * mengisi jendela) ketika konten muat, dan mengaktifkan gulir saat
+     * jendela lebih pendek dari isi sehingga tidak ada yang terpotong.
+     */
+    private static class BungkusGulung extends JPanel
+            implements javax.swing.Scrollable {
+        private static final long serialVersionUID = 1L;
+
+        BungkusGulung(JComponent isi) {
+            setOpaque(false);
+            setLayout(new BorderLayout());
+            add(isi, BorderLayout.CENTER);
+        }
+
+        @Override public Dimension getPreferredScrollableViewportSize() {
+            return getPreferredSize();
+        }
+
+        @Override public int getScrollableUnitIncrement(
+                java.awt.Rectangle r, int orientasi, int arah) {
+            return 18;
+        }
+
+        @Override public int getScrollableBlockIncrement(
+                java.awt.Rectangle r, int orientasi, int arah) {
+            return 120;
+        }
+
+        @Override public boolean getScrollableTracksViewportWidth() {
+            return true;
+        }
+
+        @Override public boolean getScrollableTracksViewportHeight() {
+            java.awt.Container induk = getParent();
+            return induk != null
+                    && getPreferredSize().height <= induk.getHeight();
+        }
+    }
+
     /** Tombol ikon mata untuk menampilkan/menyembunyikan password. */
     private static class TombolMata extends JButton {
         private static final long serialVersionUID = 1L;
@@ -642,9 +734,9 @@ public class HalamanLogin extends JFrame {
 
         TombolMata() {
             setToolTipText("Tampilkan password");
-            setPreferredSize(new Dimension(42, 42));
-            setMinimumSize(new Dimension(42, 42));
-            setMaximumSize(new Dimension(42, 42));
+            setPreferredSize(new Dimension(52, 52));
+            setMinimumSize(new Dimension(52, 52));
+            setMaximumSize(new Dimension(52, 52));
             setFocusable(false);
             setContentAreaFilled(false);
             setBorderPainted(false);
@@ -859,10 +951,10 @@ public class HalamanLogin extends JFrame {
             }
             final String kode = AuthController.tahapKredensial(sesi, email, sandi);
             // simulasi SSO: kode ditampilkan di layar
-            labelOtp.setText("<html><div style='width:390px'>"
+            labelOtp.setText("<html><div style='width:430px'>"
                     + "<b>Kode verifikasi untuk " + sesi.tantanganOtp().email
                     + " (simulasi SSO).</b><br/>"
-                    + "<span style='font-size:19px'><b>" + kode + "</b></span>"
+                    + "<span style='font-size:22px'><b>" + kode + "</b></span>"
                     + "<br/><span style='color:#4B5563'>Kode berlaku 5 menit.</span></div></html>");
             tahap = 2;
             terapkanTahap();
@@ -893,11 +985,14 @@ public class HalamanLogin extends JFrame {
     private void tampilkanGalat(String pesan) {
         if (pesan == null || pesan.trim().isEmpty()) {
             labelGalat.setText(" ");
+            labelGalat.setVisible(false);
         } else {
-            labelGalat.setText("<html><div style='width:520px'>"
+            labelGalat.setText("<html><div style='width:560px'>"
                     + escapeHtml(pesan) + "</div></html>");
+            labelGalat.setVisible(true);
         }
         labelGalat.setForeground(Ui.MERAH_GELAP);
+        labelGalat.revalidate();
     }
 
     private static String escapeHtml(String teks) {

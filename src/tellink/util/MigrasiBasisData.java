@@ -104,6 +104,25 @@ public final class MigrasiBasisData {
               + "CONSTRAINT fk_outbox_user FOREIGN KEY (recipient_id) REFERENCES users (user_id) ON DELETE CASCADE"
               + ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", null);
 
+        // FR-06 (revisi): jawaban lanjutan survey minat (3 bagian) —
+        // data diri & tujuan, serta preferensi kegiatan, dipisahkan dari
+        // pilihan minat agar rekomendasi tetap berbasis tabel minat.
+        Database.eksekusi(
+                "CREATE TABLE IF NOT EXISTS survey_jawaban ("
+              + "user_id INT UNSIGNED NOT NULL, "
+              + "semester TINYINT UNSIGNED NULL, "
+              + "tujuan VARCHAR(80) NULL, "
+              + "jenis_kegiatan VARCHAR(200) NULL, "
+              + "komitmen_waktu VARCHAR(40) NULL, "
+              + "waktu_latihan VARCHAR(40) NULL, "
+              + "kesediaan_lomba VARCHAR(40) NULL, "
+              + "diperbarui TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP "
+              + "  ON UPDATE CURRENT_TIMESTAMP, "
+              + "PRIMARY KEY (user_id), "
+              + "CONSTRAINT fk_surveyjawab_user FOREIGN KEY (user_id) "
+              + "  REFERENCES users (user_id) ON DELETE CASCADE"
+              + ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", null);
+
         sudahDijalankan = true;
     }
 

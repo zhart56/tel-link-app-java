@@ -1,6 +1,11 @@
 # Hasil kompilasi - dibuat ulang oleh build.bat / build.sh
 out/
+out_ui/
 build/
+*.class
+
+# Tangkapan layar pemeriksaan visual (dihasilkan AmbangLogin/Survey/Screenshot)
+screenshots-ui/
 
 # File pribadi IDE (NetBeans)
 nbproject/private/
