@@ -322,18 +322,19 @@ Setelah `build` dan MySQL menyala:
 ./tes.sh     # atau tes.bat
 ```
 
-Empat tes dijalankan berurutan:
+Lima tes dijalankan berurutan:
 
 1. `tellink.TesKoneksi` - memeriksa koneksi, jumlah tabel, login, dan
    seluruh kueri baca lapisan entity (17 pemeriksaan).
 2. `tellink.TesPendaftaran` - alur pendaftaran UKM **end-to-end** (UC #2 +
-   verifikasi FR-13, 13 pemeriksaan): login mahasiswa (siti) - buka
+   verifikasi FR-13, 31 pemeriksaan): login mahasiswa (siti) - buka
    formulir P004 - simpan pendaftaran (Query #3, trigger notifikasi) -
    status P005 "Menunggu Verifikasi" - penolakan daftar ulang & UKM
    Nonaktif (alternative flow) - notifikasi pengurus - login pengurus
-   (dewi) - verifikasi TERIMA (Query #9) - status "Diterima". Data
-   buatan tes **otomatis dibersihkan sebelum maupun sesudah** sehingga
-   tes aman dijalankan berulang kali.
+   (dewi) - verifikasi TERIMA (Query #9) - status "Diterima" - penolakan
+   wajib beralasan (minimal 10 karakter) - daftar ulang memakai baris yang
+   sama + `riwayat_status`. Data buatan tes **otomatis dibersihkan
+   sebelum maupun sesudah** sehingga tes aman dijalankan berulang kali.
 3. `tellink.TesPerbaikan` - regresi blocker P0/P1 (20 pemeriksaan): OTP
    kedaluwarsa/percobaan/pakai ulang, login NIM, filter event ID, edit dan
    kehadiran lintas UKM, event belum selesai, survey multi-minat, status
@@ -344,8 +345,20 @@ Empat tes dijalankan berurutan:
    ditampilkan tanpa galat, jumlah komponen wajar, judul & ukuran
    jendela benar, bilah sisi memuat tombol navigasi, dan simulasi klik
    10 tombol navigasi berpindah layar tanpa galat.
+5. `tellink.TesNotifikasi` - notifikasi terpadu FR-09 (22 pemeriksaan):
+   inbox belum dibaca, tandai terbaca, hapus satu/hapus semua, kategori
+   notifikasi, anti-duplikat outbox (`ON DUPLICATE KEY UPDATE`), retry
+   dengan `SELECT ... FOR UPDATE`, dead-letter tanpa galat, serta trigger
+   notifikasi pendaftaran.
 
 Bila semua `[OK]`, aplikasi pasti siap dijalankan.
+
+Hasil uji terakhir (10 Desember 2026): **17/17 + 31/31 + 20/20 + 39/39 +
+22/22 pemeriksaan lulus**. Laporan lengkap: `sql/VERIFIKASI-SQL.txt`.
+
+> Suite `TesPerbaikan` memakai fixture event yang tanggalnya digeser
+> sementara ke masa depan saat menguji skenario "event belum selesai",
+> lalu dikembalikan seperti semula.
 
 ### Tangkapan layar (untuk pemeriksaan visual)
 
@@ -373,6 +386,31 @@ bukti tampilan pada laporan tugas.
 | Basis data | `tel_link` di XAMPP | `tel_link` di XAMPP (berkas sama) |
 
 ## Riwayat perbaikan
+
+- **2026-12-10 - Revisi G: SQL, notifikasi, rekomendasi, status pendaftaran.**
+  Basis data ditata ulang dari nol menjadi berkas terpisah di `sql/`:
+  `00-schema.sql` (16 tabel + 3 view + trigger + procedure verifikasi
+  beralasan), `01-seed.sql`, `02-seed-lengkap.sql` (opsional),
+  `03-migrasi.sql` (idempoten), plus `impor_sql.py` dan
+  `verifikasi_sql.py`. Kolom baru `pendaftaran.alasan_penolakan`
+  (wajib minimal 10 karakter saat status Ditolak) dan
+  `pendaftaran.riwayat_status`.
+  **Notifikasi (FR-09):** outbox memakai `ON DUPLICATE KEY UPDATE` agar
+  tidak dobel-kirim, retry memakai transaksi + `SELECT ... FOR UPDATE`,
+  dead-letter memakai `9999-12-31` tanpa galat, notifikasi memiliki
+  kategori (Pendaftaran/Event/Sistem/Badge), dan P008 menyediakan
+  tandai terbaca serta hapus satu/hapus semua.
+  **Rekomendasi (FR-06):** P014 kini menyediakan tombol **Lihat Detail**
+  yang membuka P003 untuk UKM yang sama.
+  **Status pendaftaran (FR-03/FR-13):** P005 menampilkan alasan
+  penolakan dan tombol **Daftar Ulang**; penolakan wajib menyertakan
+  alasan; daftar ulang memakai baris pendaftaran yang sama dan mencatat
+  `riwayat_status`.
+  **Otorisasi:** `admin_level` (Ketua/Pengurus/Anggota) membatasi edit
+  profil UKM, verifikasi pendaftaran, dan pengelolaan event.
+  Pengujian: **17/17 + 31/31 + 20/20 + 39/39 + 22/22 lulus**.
+  Catatan perubahan rinci: `DOK_PERUBAHAN_NOTIFIKASI.md` dan
+  `DOK_PERUBAHAN_PENDAFTARAN.md`.
 
 - **2026-11-26 - Presisi form login, lencana dihapus, dan data contoh tambahan.**
   P001: lencana "20.000+ Mahasiswa" dihapus dari panel logo; tata letak
