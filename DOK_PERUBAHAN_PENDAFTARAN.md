@@ -69,15 +69,19 @@ public boolean bolehKelolaEvent()
 
 ## Hasil verifikasi
 
-- `build.bat` — kompilasi hijau, 70 berkas.
+- `build.bat` — kompilasi hijau, 71 berkas.
 - `java -cp "out;lib/mysql-connector-j-8.0.33.jar" tellink.util.MigrasiBasisData` —
   migrasi idempoten berhasil.
 - `java -cp "out;lib/mysql-connector-j-8.0.33.jar" tellink.TesPendaftaran` —
   **31/31 pemeriksaan lulus**, tanpa GAGAL; tes diulang dua kali dan data uji
   cleans up.
 - `java -cp "out;lib/mysql-connector-j-8.0.33.jar" tellink.TesKoneksi` —
-  seluruh pemeriksaan lulus.
+  **17/17 pemeriksaan lulus**.
+- `java -cp "out;lib/mysql-connector-j-8.0.33.jar" tellink.TesPerbaikan` —
+  **20/20 pemeriksaan lulus**. Fixture event yang "belum selesai" kini digeser
+  sementara ke masa depan saat pengujian (lalu dikembalikan seperti semula),
+  sehingga skenario tidak lagi bergantung pada tanggal seed.
 
-Tambahan di luar scope: `TesPerbaikan` menghasilkan 19/20 karena fixture event
-seed nomor 4 bertanggal `2026-11-28` sudah lampau pada tanggal eksekusi
-`2026-12-10`; pemeriksaan lain, termasuk verifikasi pendaftaran, lulus.
+Hasil integrasi akhir (10 Desember 2026): **17/17 + 31/31 + 20/20 + 39/39 +
+22/22** pemeriksaan lulus (termasuk `TesNotifikasi`). Laporan:
+`99-output/verifikasi-aplikasi/INTEGRASI-AKHIR.txt`.

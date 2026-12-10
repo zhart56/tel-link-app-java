@@ -96,24 +96,25 @@ public Notifikasi(int notifikasiId, String judul, String pesan, String tanggal,
 | `build.bat` | **Hijau** — 71 berkas Java berhasil dikompilasi. |
 | `tellink.TesKoneksi` | **17/17 lulus**. |
 | `tellink.TesPendaftaran` | **31/31 lulus**. |
-| `tellink.TesPerbaikan` | **19/20 lulus**; 1 kegagalan lama tidak terkait. |
+| `tellink.TesPerbaikan` | **20/20 lulus** (fixture event digeser ke masa depan saat pengujian). |
 | `tellink.TesLayar` | **39/39 lulus**. |
 | `tellink.TesNotifikasi` | **22/22 lulus**. |
 | Migrasi dijalankan dua kali berurutan | **Hijau** — kedua eksekusi selesai tanpa galat. |
 | `tellink.AmbangScreenshot` | **Berhasil** — GUI dibuka dan P008/P014 dirender tanpa galat. |
 | Uji dead-letter terisolasi | **Berhasil** — `status=FAILED`, `attempt=1`, `next_retry_at=9999-12-31 23:59:59`. |
 
-### Kegagalan lama `TesPerbaikan`
+### Perbaikan fixture `TesPerbaikan`
 
-Pemeriksaan yang gagal:
+Kegagalan lama:
 
 ```text
 [event belum selesai tidak dapat dikonfirmasi (tidak ada galat)]
 ```
 
-Penyebabnya fixture event seed `event_id=4` (`Lomba Line Follower`) bertanggal **2026-11-28**, sedangkan tanggal DB saat verifikasi adalah **2026-12-10**. Test mengasumsikan event tersebut masih akan datang, sehingga tidak lagi menghasilkan galat `event belum selesai`. Fixture berada di `sql/01-seed.sql` dan sengaja **tidak diubah** karena berada di luar daftar berkas yang boleh disentuh.
+Penyebabnya fixture event seed `event_id=4` (`Lomba Line Follower`) bertanggal **2026-11-28**, sedangkan tanggal DB saat verifikasi adalah **2026-12-10**. Test mengasumsikan event tersebut masih akan datang, sehingga tidak lagi menghasilkan galat `event belum selesai`.
+
+Perbaikan: skenario "event belum selesai" kini memakai event milik UKM yang dipakai pengurus aktif (`event_id=1`, UKM Basket) dan tanggalnya digeser sementara ke 30 hari ke depan saat pengujian, lalu dikembalikan seperti semula pada blok `finally`. Seed `sql/01-seed.sql` tidak diubah. Hasil: **20/20 lulus**.
 
 ## 5. Catatan Pekerjaan Manual
 
-- Jika `TesPerbaikan` harus kembali 20/20 tanpa mengubah test, seed event 4 perlu dipindahkan ke tanggal masa depan secara manual atau fixture test harus memakai tanggal dinamis. Berkas `sql/01-seed.sql` tidak diubah dalam pekerjaan ini.
 - Trigger `trg_pendaftaran_baru` yang sudah ada tidak didrop/recreate oleh migrasi Java; pemeriksaan `information_schema.TRIGGERS` memastikan instalasi yang sudah memilikinya tetap aman. Trigger yang dibuat oleh migrasi baru menggunakan kategori `Pendaftaran` dan memiliki fallback tanpa `kategori` bila kolom tersebut belum tersedia (error 1054).
