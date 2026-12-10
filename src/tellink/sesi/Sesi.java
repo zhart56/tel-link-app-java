@@ -82,6 +82,27 @@ public class Sesi {
         return user != null && !pengurus.isEmpty();
     }
 
+    /** Hanya Ketua yang boleh mengubah profil UKM. */
+    public boolean bolehUbahProfil() {
+        PengurusUKM aktif = pengurusAktif();
+        return aktif != null && aktif.adminLevel != null
+                && "Ketua".equals(aktif.adminLevel);
+    }
+
+    /** Ketua dan Pengurus yang boleh memverifikasi pendaftaran. */
+    public boolean bolehVerifikasiPendaftaran() {
+        PengurusUKM aktif = pengurusAktif();
+        if (aktif == null || aktif.adminLevel == null) return false;
+        return "Ketua".equals(aktif.adminLevel) || "Pengurus".equals(aktif.adminLevel);
+    }
+
+    /** Ketua dan Pengurus yang boleh mengelola event. */
+    public boolean bolehKelolaEvent() {
+        PengurusUKM aktif = pengurusAktif();
+        if (aktif == null || aktif.adminLevel == null) return false;
+        return "Ketua".equals(aktif.adminLevel) || "Pengurus".equals(aktif.adminLevel);
+    }
+
     public int ukmAktif() {
         return ukmAktif;
     }

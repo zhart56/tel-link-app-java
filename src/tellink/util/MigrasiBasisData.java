@@ -2,6 +2,7 @@ package tellink.util;
 
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
@@ -41,6 +42,55 @@ public final class MigrasiBasisData {
         }
         if (!kolomAda(c, "pendaftaran", "motivasi")) {
             Database.eksekusi("ALTER TABLE pendaftaran ADD COLUMN motivasi TEXT NULL", null);
+        }
+
+        // FR-13: penolakan wajib disertai alasan yang tersimpan pada baris
+        // pendaftaran yang sama.
+        if (!kolomAda(c, "pendaftaran", "alasan_penolakan")) {
+            Database.eksekusi(
+                    "ALTER TABLE pendaftaran ADD COLUMN alasan_penolakan VARCHAR(255) NULL",
+                    null);
+        }
+
+        // Daftar ulang mempertahankan keputusan lama pada baris pendaftaran.
+        if (!kolomAda(c, "pendaftaran", "riwayat_status")) {
+            Database.eksekusi(
+                    "ALTER TABLE pendaftaran ADD COLUMN riwayat_status VARCHAR(255) NULL",
+                    null);
+        }
+
+        // FR-09: kategori notifikasi memakai enum yang sama pada DB lama dan baru.
+        if (!kolomAda(c, "notifikasi", "kategori")) {
+            Database.eksekusi(
+                    "ALTER TABLE notifikasi ADD COLUMN kategori "
+                  + "ENUM('Pendaftaran','Event','Sistem','Badge') NOT NULL DEFAULT 'Sistem'",
+                    null);
+        } else {
+            try {
+                Database.eksekusi(
+                        "ALTER TABLE notifikasi MODIFY COLUMN kategori "
+                      + "ENUM('Pendaftaran','Event','Sistem','Badge') NOT NULL DEFAULT 'Sistem'",
+                        null);
+            } catch (SQLException e) {
+                // Enum lama mungkin masih memuat nilai yang tidak ada pada
+                // enum baru. Normalkan sementara, lalu terapkan enum kontrak.
+                try {
+                    Database.eksekusi(
+                            "ALTER TABLE notifikasi MODIFY COLUMN kategori VARCHAR(20) NULL",
+                            null);
+                    Database.eksekusi(
+                            "UPDATE notifikasi SET kategori = 'Sistem' "
+                          + "WHERE kategori IS NULL OR kategori NOT IN "
+                          + "('Pendaftaran','Event','Sistem','Badge')", null);
+                    Database.eksekusi(
+                            "ALTER TABLE notifikasi MODIFY COLUMN kategori "
+                          + "ENUM('Pendaftaran','Event','Sistem','Badge') NOT NULL DEFAULT 'Sistem'",
+                            null);
+                } catch (SQLException fallback) {
+                    fallback.addSuppressed(e);
+                    throw fallback;
+                }
+            }
         }
 
         // FR-07: Tambahkan platform SRS tanpa membuang platform lama.
@@ -95,7 +145,7 @@ public final class MigrasiBasisData {
               + "pesan TEXT NOT NULL, "
               + "delivery_status ENUM('PENDING','SENT','FAILED') NOT NULL DEFAULT 'PENDING', "
               + "attempt_count INT UNSIGNED NOT NULL DEFAULT 0, "
-              + "next_retry_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, "
+              + "next_retry_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, "
               + "last_error VARCHAR(500) NULL, "
               + "created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, "
               + "sent_at TIMESTAMP NULL, "
@@ -123,6 +173,14 @@ public final class MigrasiBasisData {
               + "  REFERENCES users (user_id) ON DELETE CASCADE"
               + ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", null);
 
+        // Dead-letter 9999-12-31 memerlukan DATETIME, bukan TIMESTAMP 2038.
+        pastikanNextRetryDatetime(c);
+
+        // Objek bentukan ini bersifat opsional: aplikasi tetap boleh start
+        // ketika akun DB tidak memiliki hak CREATE TRIGGER/VIEW.
+        buatTriggerPendaftaran(c);
+        buatViewPendukung(c);
+
         sudahDijalankan = true;
     }
 
@@ -136,5 +194,152 @@ public final class MigrasiBasisData {
                 tabel.toUpperCase(), kolom.toUpperCase())) {
             return rs.next();
         }
+    }
+
+    /** Ubah kolom outbox lama dari TIMESTAMP ke DATETIME bila perlu. */
+    private static void pastikanNextRetryDatetime(Connection c) {
+        try {
+            if (!kolomAda(c, "notification_outbox", "next_retry_at")) return;
+            boolean perluUbah = true;
+            try (PreparedStatement ps = Database.siapkan(c,
+                      "SELECT DATA_TYPE FROM information_schema.COLUMNS\n"
+                    + " WHERE TABLE_SCHEMA = DATABASE()\n"
+                    + "   AND TABLE_NAME = 'notification_outbox'\n"
+                    + "   AND COLUMN_NAME = 'next_retry_at'", null);
+                 ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    perluUbah = !"datetime".equalsIgnoreCase(rs.getString("DATA_TYPE"));
+                }
+            }
+            if (perluUbah) {
+                Database.eksekusi(c,
+                        "ALTER TABLE notification_outbox\n"
+                      + "  MODIFY COLUMN next_retry_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP",
+                        null);
+            }
+        } catch (SQLException e) {
+            logMigrasi("tipe next_retry_at tidak dapat dipastikan", e);
+        }
+    }
+
+    /** Buat trigger pendaftaran bila belum ada; kegagalan tidak halt startup. */
+    private static void buatTriggerPendaftaran(Connection c) {
+        try {
+            if (triggerAda(c, "trg_pendaftaran_baru")) return;
+            try {
+                Database.eksekusi(c, sqlTriggerPendaftaran(true), null);
+            } catch (SQLException e) {
+                if (e.getErrorCode() != 1054) throw e;
+                // Instalasi lama mungkin belum memiliki kolom kategori.
+                Database.eksekusi(c, sqlTriggerPendaftaran(false), null);
+            }
+        } catch (SQLException e) {
+            logMigrasi("trigger trg_pendaftaran_baru tidak dapat dibuat", e);
+        }
+    }
+
+    /** Statement trigger lengkap; JDBC tidak memerlukan DELIMITER. */
+    private static String sqlTriggerPendaftaran(boolean denganKategori) {
+        String kolom = denganKategori
+                ? "(user_id, judul, pesan, tanggal, kategori)"
+                : "(user_id, judul, pesan, tanggal)";
+        String nilai = denganKategori
+                ? "CURRENT_TIMESTAMP, 'Pendaftaran');"
+                : "CURRENT_TIMESTAMP);";
+        return "CREATE TRIGGER trg_pendaftaran_baru\n"
+             + "AFTER INSERT ON pendaftaran\n"
+             + "FOR EACH ROW\n"
+             + "BEGIN\n"
+             + "  IF COALESCE(@tel_link_seed_mode, 0) = 0 THEN\n"
+             + "    INSERT INTO notifikasi " + kolom + "\n"
+             + "    VALUES (NEW.user_id,\n"
+             + "            'Pendaftaran Dicatat',\n"
+             + "            CONCAT('Pendaftaran Anda ke UKM #', NEW.ukm_id,\n"
+             + "                   ' berhasil dicatat dan menunggu verifikasi.'),\n"
+             + "            " + nilai + "\n"
+             + "  END IF;\n"
+             + "END";
+    }
+
+    /** Periksa trigger melalui information_schema agar idempoten. */
+    private static boolean triggerAda(Connection c, String nama) throws SQLException {
+        try (PreparedStatement ps = Database.siapkan(c,
+                  "SELECT COUNT(*) FROM information_schema.TRIGGERS\n"
+                + " WHERE TRIGGER_SCHEMA = DATABASE() AND TRIGGER_NAME = :nama",
+                Database.p("nama", nama));
+             ResultSet rs = ps.executeQuery()) {
+            return rs.next() && rs.getInt(1) > 0;
+        }
+    }
+
+    /** Buat tiga view P015/P016 secara idempoten dan tahan tanpa hak CREATE. */
+    private static void buatViewPendukung(Connection c) {
+        buatView(c, "v_statistik_ukm",
+                "CREATE OR REPLACE VIEW v_statistik_ukm AS\n"
+              + "SELECT u.ukm_id,\n"
+              + "       u.nama_UKM,\n"
+              + "       u.bidang_kegiatan,\n"
+              + "       COUNT(DISTINCT CASE WHEN p.status = 'Diterima'\n"
+              + "                           THEN p.user_id END) AS jumlah_anggota,\n"
+              + "       COUNT(DISTINCT e.event_id) AS jumlah_event\n"
+              + "FROM ukm u\n"
+              + "     LEFT JOIN pendaftaran p ON p.ukm_id = u.ukm_id\n"
+              + "     LEFT JOIN `event` e     ON e.ukm_id = u.ukm_id\n"
+              + "GROUP BY u.ukm_id, u.nama_UKM, u.bidang_kegiatan");
+        buatView(c, "v_pendaftaran_menunggu",
+                "CREATE OR REPLACE VIEW v_pendaftaran_menunggu AS\n"
+              + "SELECT p.pendaftaran_id,\n"
+              + "       p.user_id,\n"
+              + "       p.ukm_id,\n"
+              + "       usr.name AS nama_pendaftar,\n"
+              + "       usr.email,\n"
+              + "       mhs.NIM,\n"
+              + "       k.nama_UKM,\n"
+              + "       p.tanggal_daftar,\n"
+              + "       p.kontak,\n"
+              + "       p.motivasi,\n"
+              + "       p.alasan_penolakan\n"
+              + "FROM pendaftaran p\n"
+              + "     JOIN users usr     ON usr.user_id = p.user_id\n"
+              + "     LEFT JOIN mahasiswa mhs ON mhs.user_id = p.user_id\n"
+              + "     JOIN ukm k         ON k.ukm_id = p.ukm_id\n"
+              + "WHERE p.status = 'Menunggu Verifikasi'");
+        buatView(c, "v_pendaftaran_antrean",
+                "CREATE OR REPLACE VIEW v_pendaftaran_antrean AS\n"
+              + "SELECT p.pendaftaran_id,\n"
+              + "       p.user_id,\n"
+              + "       p.ukm_id,\n"
+              + "       usr.name AS nama_pendaftar,\n"
+              + "       mhs.NIM,\n"
+              + "       k.nama_UKM,\n"
+              + "       p.tanggal_daftar,\n"
+              + "       p.status,\n"
+              + "       p.kontak,\n"
+              + "       p.motivasi,\n"
+              + "       p.alasan_penolakan,\n"
+              + "       p.verified_by,\n"
+              + "       ver.name AS nama_verifikator\n"
+              + "FROM pendaftaran p\n"
+              + "     JOIN users usr ON usr.user_id = p.user_id\n"
+              + "     LEFT JOIN mahasiswa mhs ON mhs.user_id = p.user_id\n"
+              + "     JOIN ukm k ON k.ukm_id = p.ukm_id\n"
+              + "     LEFT JOIN users ver ON ver.user_id = p.verified_by");
+    }
+
+    private static void buatView(Connection c, String nama, String sql) {
+        try {
+            Database.eksekusi(c, sql, null);
+        } catch (SQLException e) {
+            logMigrasi("view " + nama + " tidak dapat dibuat", e);
+        }
+    }
+
+    /** Tulis pesan log ringkas tanpa menghentikan startup aplikasi. */
+    private static void logMigrasi(String pesan, SQLException error) {
+        String detail = error.getMessage();
+        if (detail == null || detail.trim().isEmpty()) detail = error.getClass().getSimpleName();
+        detail = detail.replace('\r', ' ').replace('\n', ' ').trim();
+        if (detail.length() > 180) detail = detail.substring(0, 180) + "...";
+        System.err.println("[Migrasi] " + pesan + ": " + detail);
     }
 }

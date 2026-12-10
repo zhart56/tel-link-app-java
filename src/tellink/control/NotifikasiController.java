@@ -16,8 +16,14 @@ public final class NotifikasiController {
 
     public static List<Notifikasi> daftarNotifikasi(Sesi sesi) throws SQLException {
         // NFR-07: coba kirim ulang notifikasi yang tertunda setiap kali
-        // pusat notifikasi dibuka.
-        DataNotifikasi.prosesRetry(5);
+        // pusat notifikasi dibuka. Retry bersifat best-effort dan tidak boleh
+        // menutupi daftar notifikasi yang tetap dapat dibaca.
+        try {
+            DataNotifikasi.prosesRetry(5);
+        } catch (Exception e) {
+            System.err.println("[Notifikasi] Retry tidak selesai: "
+                    + pesanRingkas(e));
+        }
         return DataNotifikasi.untukUser(sesi.user().userId);
     }
 
@@ -29,8 +35,25 @@ public final class NotifikasiController {
         DataNotifikasi.tandaiSemuaBaca(sesi.user().userId);
     }
 
+    /** Hapus satu notifikasi milik pengguna yang sedang masuk. */
+    public static void hapusNotifikasi(Sesi sesi, int notifId) throws SQLException {
+        DataNotifikasi.hapus(sesi.user().userId, notifId);
+    }
+
+    /** Hapus seluruh notifikasi milik pengguna yang sedang masuk. */
+    public static void hapusSemuaNotifikasi(Sesi sesi) throws SQLException {
+        DataNotifikasi.hapusSemua(sesi.user().userId);
+    }
+
     /** Jumlah belum dibaca (badge navbar). */
     public static int jumlahBelumBaca(Sesi sesi) throws SQLException {
         return sesi.sudahMasuk() ? DataNotifikasi.belumBaca(sesi.user().userId) : 0;
+    }
+
+    private static String pesanRingkas(Exception error) {
+        String pesan = error.getMessage();
+        if (pesan == null || pesan.trim().isEmpty()) pesan = error.getClass().getSimpleName();
+        pesan = pesan.replace('\r', ' ').replace('\n', ' ').trim();
+        return pesan.length() > 180 ? pesan.substring(0, 180) + "..." : pesan;
     }
 }

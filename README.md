@@ -1,6 +1,6 @@
 # Tel-Link - Aplikasi Java Sistem Informasi UKM
 
-Implementasi **prototipe desktop** dari SRS & DPPL Tel-Link (Revisi G) - 14 use case, 17 layar
+Implementasi **prototipe desktop** dari SRS & DPPL Tel-Link (Revisi G) - 15 use case, 17 layar
 (P001-P017), arsitektur **MVC** (Boundary / Controller / Entity) dengan
 **Java SE + Swing + JDBC**, basis data **MariaDB/MySQL** (XAMPP) `tel_link`.
 
@@ -8,7 +8,7 @@ Implementasi **prototipe desktop** dari SRS & DPPL Tel-Link (Revisi G) - 14 use 
 > Node.js, PostgreSQL, OAuth 2.0/OIDC, object storage, FCM/email, dan PDF.
 > Artefak ini adalah alternatif desktop/prototipe. Kesesuaian fungsional
 > tidak otomatis berarti kesesuaian arsitektur/platform. Lihat
-> `../dokumentasi-tel-link-app-java/AUDIT_UI_FUNGSIONAL.md` untuk matriks deviasi dan sisa pekerjaan.
+> `../../01-dokumen/pendamping/AUDIT_UI_FUNGSIONAL.md` untuk matriks deviasi dan sisa pekerjaan.
 
 Paket ini mempertahankan penamaan layar P001-P017 dan lifeline sequence DPPL
 sebagai kelas Java - misalnya "boundary" P002 adalah
@@ -16,15 +16,30 @@ sebagai kelas Java - misalnya "boundary" P002 adalah
 
 ## Cara menjalankan (XAMPP)
 
-1. **Nyalakan XAMPP** (MySQL). Pastikan database `tel_link` sudah diimpor
-   lewat phpMyAdmin: gunakan berkas `sql/tel-link.sql` (isi sama persis
-   dengan berkas tugas besar basis data; berisi `CREATE DATABASE IF NOT
-   EXISTS tel_link`, 15 tabel, 2 view, trigger, prosedur, dan data contoh).
-   Untuk basis data lama, jalankan sql/migrasi-revisi.sql atau biarkan
-   aplikasi menjalankan migrasi aditif otomatis saat pertama kali dibuka.
-   *(Opsional)* ingin data contoh lebih banyak (8 pengguna, 5 UKM, dan
-   7 event tambahan)? Jalankan juga `sql/tambahan-data.sql` **setelah**
-   `sql/tel-link.sql` - lihat catatan di bagian atas berkas tersebut.
+1. **Nyalakan XAMPP** (MySQL). Basis data `tel_link` dibangun dari berkas
+   SQL terorganisasi di folder `sql/`:
+
+   | Urutan | Berkas | Isi |
+   |---|---|---|
+   | 1 | `sql/00-schema.sql` | 16 tabel, 3 view, trigger notifikasi pendaftaran, procedure verifikasi beralasan |
+   | 2 | `sql/01-seed.sql` | data awal: 6 user, 5 UKM, 4 event, 3 pendaftaran, notifikasi, sertifikat, badge, survey |
+   | 3 | `sql/02-seed-lengkap.sql` | *(opsional)* data tambahan: user 7-14, UKM 6-10, event 5-11, pendaftaran 4-10 |
+
+   ```bash
+   # Windows (MySQL CLI XAMPP)
+   mysql -u root < sql/00-schema.sql
+   mysql -u root < sql/01-seed.sql
+   mysql -u root < sql/02-seed-lengkap.sql   # opsional
+
+   # Tanpa MySQL CLI (butuh pip install pymysql)
+   python sql/impor_sql.py --reset
+   python sql/impor_sql.py sql/02-seed-lengkap.sql
+   ```
+
+   Untuk **basis data lama**, jalankan `sql/03-migrasi.sql` (idempoten, aman
+   dijalankan berulang kali) atau biarkan aplikasi menjalankan migrasi
+   aditif otomatis saat pertama kali dibuka. Panduan lengkap, matriks
+   aktor, dan daftar seluruh akun demo tersedia di `sql/README.md`.
 2. **Pasang JDK 8 atau lebih baru** - cukup JDK standar (OpenJDK/Temurin/
    Oracle). Periksa dengan `javac -version` di terminal/CMD.
 3. **Kompilasi**, lalu **jalankan**:
@@ -52,17 +67,17 @@ sebagai kelas Java - misalnya "boundary" P002 adalah
 ### Dokumentasi class diagram
 
 Laporan evaluasi kelengkapan/kenormalan class diagram, diagram aktual, skeleton
-C01-C22, dan verifikasi login tersedia di `../dokumentasi-tel-link-app-java/docs/`:
+C01-C22, dan verifikasi login tersedia di `../../01-dokumen/pendamping/docs/`:
 
-- `../dokumentasi-tel-link-app-java/docs/LAPORAN_EVALUASI_CLASS_DIAGRAM.pdf`
-- `../dokumentasi-tel-link-app-java/docs/LAPORAN_EVALUASI_CLASS_DIAGRAM.docx`
-- `../dokumentasi-tel-link-app-java/docs/class-diagram-actual.png`
-- `../dokumentasi-tel-link-app-java/docs/class-diagram-login.png`
-- `../dokumentasi-tel-link-app-java/docs/skeleton/SkeletonKelasTubes.java`
-- `../dokumentasi-tel-link-app-java/docs/verifikasi-login.txt`
+- `../../01-dokumen/pendamping/docs/LAPORAN_EVALUASI_CLASS_DIAGRAM.pdf`
+- `../../01-dokumen/pendamping/docs/LAPORAN_EVALUASI_CLASS_DIAGRAM.docx`
+- `../../01-dokumen/pendamping/docs/class-diagram-actual.png`
+- `../../01-dokumen/pendamping/docs/class-diagram-login.png`
+- `../../01-dokumen/pendamping/docs/skeleton/SkeletonKelasTubes.java`
+- `../../01-dokumen/pendamping/docs/verifikasi-login.txt`
 
 Artefak dokumentasi (audit, panduan pengguna, bukti screenshot) berada di
-`../dokumentasi-tel-link-app-java/` di luar folder repo ini.
+`../../01-dokumen/pendamping/` di luar folder repo ini.
 
 ### Code review
 
@@ -76,7 +91,7 @@ rekomendasi berprioritas.
 ### Dokumentasi pengguna
 
 Panduan penggunaan versi desktop tersedia pada berkas
-`../dokumentasi-tel-link-app-java/DOKUMEN_PANDUAN_PENGGUNA_DESKTOP.md` (juga tersedia versi `.html`, `.docx`,
+`../../01-dokumen/pendamping/DOKUMEN_PANDUAN_PENGGUNA_DESKTOP.md` (juga tersedia versi `.html`, `.docx`,
 dan `.pdf`). Panduan memuat alur login, penjelasan setiap layar P001-P017,
 panduan mahasiswa dan pengurus, status/aturan, serta pemecahan masalah.
 
@@ -90,14 +105,51 @@ panduan mahasiswa dan pengurus, status/aturan, serta pemecahan masalah.
 - **Eclipse**: import *Existing Projects*, atau buat project Java, copy
   folder `src/tellink`, tambah jar konektor ke *Build Path*.
 
-## Akun demo (data contoh `sql/tel-link.sql`)
+## Akun demo (data contoh `sql/01-seed.sql` + `sql/02-seed-lengkap.sql`)
 
-| Email | Sandi | Peran |
-|---|---|---|
-| `budi@student.ac.id` | `rahasia_budi` | Mahasiswa (sekalian Pengurus UKM Robotik) |
-| `siti@student.ac.id` | `rahasia_siti` | Mahasiswa (sekalian Pengurus UKM Tari Saman) |
-| `andi@student.ac.id` | `rahasia_andi` | Pengurus UKM Basket + Paduan Suara |
-| `dewi@student.ac.id` | `rahasia_dewi` | Pengurus UKM Fotografi |
+Seluruh akun demo memakai pola sandi `rahasia_<nama-depan>` (plaintext,
+hanya untuk prototipe). Login menerima **email maupun NIM**.
+
+### Mahasiswa
+
+| user_id | Email | NIM | Sandi | Nama | Catatan |
+|---|---|---|---|---|---|
+| 1 | `budi@student.ac.id` | 2310512001 | `rahasia_budi` | Budi Santoso | Mahasiswa, sekaligus Pengurus UKM Robotik (Pengurus) |
+| 2 | `siti@student.ac.id` | 2410512002 | `rahasia_siti` | Siti Rahma | Mahasiswa, sekaligus Pengurus UKM Tari Saman (Pengurus) |
+| 3 | `andi@student.ac.id` | 2310512003 | `rahasia_andi` | Andi Wijaya | Mahasiswa + Ketua UKM Basket, Pengurus UKM Paduan Suara |
+| 7 | `nina@student.ac.id` | 2410512004 | `rahasia_nina` | Nina Kurnia | Mahasiswa |
+| 8 | `doni@student.ac.id` | 2410512005 | `rahasia_doni` | Doni Saputra | Mahasiswa |
+| 9 | `maya@student.ac.id` | 2310512006 | `rahasia_maya` | Maya Anggraini | Mahasiswa |
+| 10 | `rudi@student.ac.id` | 2510512007 | `rahasia_rudi` | Rudi Hartono | Mahasiswa |
+| 11 | `lisa@student.ac.id` | 2510512008 | `rahasia_lisa` | Lisa Puspita | Mahasiswa |
+
+### Pengurus UKM (Admin UKM)
+
+| user_id | Email | Sandi | Nama | UKM yang dikelola | admin_level |
+|---|---|---|---|---|---|
+| 3 | `andi@student.ac.id` | `rahasia_andi` | Andi Wijaya | UKM Basket | **Ketua** |
+| 3 | `andi@student.ac.id` | `rahasia_andi` | Andi Wijaya | UKM Paduan Suara | Pengurus |
+| 4 | `dewi@student.ac.id` | `rahasia_dewi` | Dewi Lestari | UKM Fotografi | **Ketua** |
+| 5 | `rizky@student.ac.id` | `rahasia_rizky` | Rizky Pratama | UKM Basket | Pengurus |
+| 6 | `farah@student.ac.id` | `rahasia_farah` | Farah Amalia | UKM Paduan Suara | **Ketua** |
+| 1 | `budi@student.ac.id` | `rahasia_budi` | Budi Santoso | UKM Robotik | Pengurus |
+| 2 | `siti@student.ac.id` | `rahasia_siti` | Siti Rahma | UKM Tari Saman | Pengurus |
+| 12 | `yoga@student.ac.id` | `rahasia_yoga` | Yoga Pratama | UKM Futsal / Pencinta Alam | Ketua / Pengurus |
+| 13 | `tari@student.ac.id` | `rahasia_tari` | Tari Wulandari | UKM Teater / Musik Jazz | Ketua / **Anggota** |
+| 14 | `hendra@student.ac.id` | `rahasia_hendra` | Hendra Gunawan | UKM Debat Bahasa | **Ketua** |
+
+### Matriks hak akses
+
+| Aktor | Role DB | Layar | Hak |
+|---|---|---|---|
+| **Mahasiswa** | `users.role='mahasiswa'` + baris `mahasiswa` | P002-P010, P012-P014 | Katalog & detail UKM, daftar UKM, pantau status pendaftaran, daftar event, survey minat, notifikasi, sertifikat & badge, rekomendasi |
+| **Pengurus UKM (Admin UKM)** | `users.role='pengurus_ukm'` + baris `pengurus_ukm` | P011, P015-P017 (+P002-P010) | Kelola UKM yang diampu: verifikasi pendaftaran, kelola event, konfirmasi kehadiran, terbitkan badge, edit profil UKM, edit media sosial, statistik |
+| **Tamu / Pengunjung** | - (tanpa akun) | P001 | Halaman login saja |
+
+Tingkat kewenangan pengurus ditentukan `pengurus_ukm.admin_level`:
+`Ketua` (edit profil UKM + verifikasi + event + kehadiran + badge),
+`Pengurus` (kecuali edit profil UKM), `Anggota` (hanya konfirmasi kehadiran
+dan lihat area pengurus). Tidak ada peran Super Admin/Administrator Sistem.
 
 Login menyimulasikan SSO Telkom University (P001): kredensial - kode
 verifikasi (ditampilkan di layar untuk keperluan demo) - tampilan sesuai peran.
@@ -193,7 +245,7 @@ alur dua tahap UC #10.
 > `Ui.ikon*()`, bukan memakai karakter Unicode.
 
 Kueri DPPL dipertahankan kata-per-kata di kelas entity (komentar `Query #N`);
-penulisan tabel `event` memakai backtick seperti `tel-link.sql`.
+penulisan tabel `event` memakai backtick seperti `sql/00-schema.sql`.
 
 ## Struktur
 
@@ -206,8 +258,12 @@ tel-link-app-java/
 --- CODE_REVIEW.md              # tinjauan kode 6 aspek (3 kelas utama)
 --- CODE_REVIEW.pdf             # versi cetak CODE_REVIEW.md (monokrom)
 --- lib/mysql-connector-j-8.0.33.jar
---- sql/tel-link.sql            # skema + data contoh (sama dengan tugas basis data)
---- sql/tambahan-data.sql       # data contoh tambahan (opsional, jalankan setelah tel-link.sql)
+--- sql/00-schema.sql           # skema bersih (16 tabel + view + trigger + procedure)
+--- sql/01-seed.sql             # data awal (6 user, 5 UKM, 4 event, 3 pendaftaran)
+--- sql/02-seed-lengkap.sql     # data tambahan opsional (user 7-14, UKM 6-10, event 5-11)
+--- sql/03-migrasi.sql          # migrasi idempoten untuk basis data lama
+--- sql/impor_sql.py            # skrip impor (tanpa MySQL CLI)
+--- sql/verifikasi_sql.py       # uji otomatis seluruh skenario SQL
 --- src/tellink/
     --- TelLinkApp.java         # main
     --- TesKoneksi.java         # uji mandiri koneksi + kueri baca
@@ -255,7 +311,7 @@ tel-link-app-java/
    (profil, medsos valid/galat, pendaftaran + trigger, verifikasi +
    notifikasi, event + notifikasi, kehadiran ganda, badge, survey transaksi),
    uji pembangunan 16 layar dengan data nyata **16/16 lolos** - seluruhnya
-   pada MariaDB 11.8 dengan skema identik `tel-link.sql` (tervalidasi pula
+   pada MariaDB 11.8 dengan skema identik `sql/00-schema.sql` (tervalidasi pula
    pada MariaDB 10.4.32 versi XAMPP).
 
 ## Uji mandiri tanpa GUI
@@ -301,7 +357,7 @@ java -cp "out;lib/mysql-connector-j-8.0.33.jar" tellink.AmbangLogin screenshots
 Perintah pertama menyimpan PNG tiap layar P002-P017 untuk dua peran
 (pengurus & mahasiswa); perintah kedua menyimpan halaman login (P001).
 Semua tersimpan di folder `screenshots/` (arsip bukti lama:
-`../dokumentasi-tel-link-app-java/screenshots/`). Berguna untuk menyertakan
+`../../01-dokumen/pendamping/screenshots/`). Berguna untuk menyertakan
 bukti tampilan pada laporan tugas.
 
 ## Perbandingan singkat dengan versi Node.js
@@ -324,10 +380,10 @@ bukti tampilan pada laporan tugas.
   **NIM / Email Kampus** (layout khusus `LayoutKolomMata`, tombol mata
   menumpuk di dalam ujung kanan kolom dengan margin teks 46px), dan
   jarak antar-elemen form dirapatkan (18/14px -> 10/8px). Tangkapan layar
-  P001/P001b diperbarui. Berkas baru **`sql/tambahan-data.sql`**: data
+  P001/P001b diperbarui. Berkas baru **`sql/02-seed-lengkap.sql`**: data
   contoh tambahan opsional (users 7-14, UKM 6-10, event 5-11, pendaftaran
   4-10, minat 6-8, notifikasi, sertifikat, kehadiran, badge, outbox, dan
-  analitik) yang melengkapi `sql/tel-link.sql` tanpa menggantikannya.
+  analitik) yang melengkapi `sql/01-seed.sql` tanpa menggantikannya.
   Pengujian: **17/17 + 13/13 + 20/20 + 39/39 lulus**.
 
 - **2026-11-26 (lanjutan) - Code review + versi PDF.**
@@ -350,9 +406,9 @@ bukti tampilan pada laporan tugas.
   kontak/motivasi P004 tersimpan dan tampil di P016; bidang kegiatan dan
   whitelist status P011; platform media sosial SRS + upsert; pencarian UKM
   mencakup deskripsi; badge per semester dari tabel `kehadiran`; outbox
-  notifikasi + retry. Migrasi aditif tersedia di `sql/migrasi-revisi.sql`
+  notifikasi + retry. Migrasi aditif tersedia di `sql/03-migrasi.sql`
   dan dijalankan otomatis. Hasil tes: **17/17 + 13/13 + 20/20 + 39/39**.
-  Lihat `../dokumentasi-tel-link-app-java/AUDIT_UI_FUNGSIONAL.md` untuk matriks kesesuaian dan deviasi.
+  Lihat `../../01-dokumen/pendamping/AUDIT_UI_FUNGSIONAL.md` untuk matriks kesesuaian dan deviasi.
 
 - **2026-11-19 - Perapian kartu P003/P005/P009/P014 dan alur P017.**
   Kartu pada P003 (detail UKM), P005 (status pendaftaran), P009
@@ -431,7 +487,7 @@ bukti tampilan pada laporan tugas.
   sebelumnya) sehingga dapat dijalankan berulang. Hasil: **17/17 +
   13/13 + 39/39 pemeriksaan lulus.**
   Tangkapan layar tiap layar tersimpan di folder `screenshots/`
-  (arsip: `../dokumentasi-tel-link-app-java/screenshots/`)
+  (arsip: `../../01-dokumen/pendamping/screenshots/`)
   (2 peran: pengurus & mahasiswa) - dapat dibuat ulang dengan
   `java -cp "out;lib/mysql-connector-j-8.0.33.jar" tellink.AmbangScreenshot screenshots`.
 

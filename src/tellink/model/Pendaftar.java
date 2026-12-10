@@ -19,11 +19,14 @@ public class Pendaftar {
     public final String angkatan;
     public final String kontak;
     public final String motivasi;
+    public final String alasanPenolakan;
+    public final String riwayatStatus;
 
     public Pendaftar(int pendaftaranId, int userId, int ukmId, String namaUKM,
                      String tanggalDaftar, String status, Integer verifiedBy,
                      String namaPendaftar, String email, String nim, String fakultas,
-                     String angkatan, String kontak, String motivasi) {
+                     String angkatan, String kontak, String motivasi,
+                     String alasanPenolakan, String riwayatStatus) {
         this.pendaftaranId = pendaftaranId;
         this.userId = userId;
         this.ukmId = ukmId;
@@ -38,5 +41,7 @@ public class Pendaftar {
         this.angkatan = angkatan;
         this.kontak = kontak;
         this.motivasi = motivasi;
+        this.alasanPenolakan = alasanPenolakan;
+        this.riwayatStatus = riwayatStatus;
     }
 }

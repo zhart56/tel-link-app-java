@@ -152,7 +152,7 @@ public final class TesKoneksi {
         } catch (Exception e) {
             System.out.println();
             System.out.println("TES BERHENTI: " + e.getMessage());
-            System.out.println("Periksa: (1) MySQL XAMPP menyala, (2) tel-link.sql sudah diimpor,"
+            System.out.println("Periksa: (1) MySQL XAMPP menyala, (2) sql/00-schema.sql + sql/01-seed.sql sudah diimpor,"
                 + " (3) berkas db.properties sesuai.");
             System.exit(1);
         }

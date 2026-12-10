@@ -1,0 +1,52 @@
+========================================================================
+VERIFIKASI BERKAS SQL TEL-LINK
+Server  : 10.4.32-MariaDB
+DB uji  : tel_link_uji  (DB pengembangan tel_link tidak disentuh)
+========================================================================
+
+[0] Database uji tel_link_uji dibuat ulang
+
+[1] Impor skema dan data
+    00-schema.sql: 44 pernyataan dijalankan
+[LULUS] impor 00-schema.sql -> 44
+    01-seed.sql: 19 pernyataan dijalankan
+[LULUS] impor 01-seed.sql -> 19
+    02-seed-lengkap.sql: 18 pernyataan dijalankan
+[LULUS] impor 02-seed-lengkap.sql -> 18
+
+[2] Struktur basis data
+[LULUS] 16 tabel wajib ada -> 16 tabel wajib present (+view/trigger/procedure)
+[LULUS] kolom baru & tipe next_retry_at -> alasan_penolakan + riwayat_status + kategori + next_retry_at(DATETIME) OK
+
+[3] Data seed
+[LULUS] jumlah baris sesuai harapan -> users=14, ukm=10, event=11, pendaftaran=10, pengurus_ukm=12, notifikasi=8, survey_jawaban=6
+[LULUS] pendaftaran Ditolak wajib beralasan -> 3 pendaftaran Ditolak beralasan; 2 notifikasi Ditolak beralasan
+[LULUS] view pendukung terisi -> v_statistik_ukm=10 baris, v_pendaftaran_menunggu=3 baris
+
+[4] Trigger notifikasi pendaftaran baru
+[LULUS] trigger membuat notifikasi -> notifikasi 'Pendaftaran Dicatat' bertambah 1
+
+[5] Procedure sp_verifikasi_pendaftaran
+[LULUS] Ditolak tanpa alasan DITOLAK database -> SIGNAL tertangkap (45000); status tetap 'Menunggu Verifikasi'
+[LULUS] procedure menerima alasan & mengosongkan alasan saat Diterima -> Ditolak menyimpan alasan & verified_by=3; Diterima mengosongkan alasan
+
+[6] CHECK constraint chk_pendaftaran_alasan
+[LULUS] UPDATE Ditolak tanpa alasan ditolak -> UPDATE ditolak database ((4025, 'CONSTRAINT `chk_pendaftaran_alasan` failed for `tel_link_uji`.`pendaftaran`'))
+
+[7] Idempotensi migrasi & seed
+    03-migrasi.sql: 58 pernyataan dijalankan
+    03-migrasi.sql: 58 pernyataan dijalankan
+[LULUS] 03-migrasi.sql dua kali -> 03-migrasi.sql dua kali tanpa error
+    01-seed.sql: 19 pernyataan dijalankan
+    02-seed-lengkap.sql: 18 pernyataan dijalankan
+[LULUS] seed diimpor ulang tidak menggandakan data -> `event`=11, analytics=10, badge_keaktifan=4, kehadiran=4, notifikasi=11, pendaftaran=10, pengurus_ukm=12, sertifikat=4, survey_jawaban=6, ukm=10, users=14
+
+[8] Rekap isi basis data uji
+    Tabel : analytics=10, badge_keaktifan=4, event=11, kehadiran=4, mahasiswa=8, media_sosial=8, minat=8, minat_mahasiswa=15, notification_outbox=4, notifikasi=11, pendaftaran=10, pengurus_ukm=12, sertifikat=4, survey_jawaban=6, ukm=10, users=14
+    Trigger : ['trg_pendaftaran_baru']
+    Procedure : ['sp_verifikasi_pendaftaran']
+[LULUS] rekap objek -> 16 tabel, 1 trigger, 1 procedure
+
+========================================================================
+HASIL: SEMUA SKENARIO LULUS
+========================================================================

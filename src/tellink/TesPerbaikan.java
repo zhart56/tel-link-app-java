@@ -150,16 +150,28 @@ public final class TesPerbaikan {
             }
         });
 
-        Sesi budi = login("budi@student.ac.id", "rahasia_budi");
-        cekGalat("event belum selesai tidak dapat dikonfirmasi", "belum selesai",
-                new Runnable() {
-            @Override public void run() {
-                try {
-                    EventKelolaController.konfirmasiKehadiran(budi,
-                            4, new int[] {3});
-                } catch (Exception e) { lempar(e); }
-            }
-        });
+        // Skenario "belum selesai" hanya berlaku bila tanggal event masih
+        // di masa depan. Event 1 (UKM Basket) dipakai:	andi adalah pengurus
+        // Basket dan user 1 sudah berstatus Diterima pada UKM tersebut.
+        // Tanggal event digeser sementara lalu dikembalikan seperti semula.
+        String tanggalAsliEvent1 = DataEvent.detail(1).tanggal;
+        String tanggalDepan = java.time.LocalDate.now().plusDays(30).toString();
+        Database.eksekusi("UPDATE `event` SET tanggal = :tanggal WHERE event_id = 1",
+                Database.p("tanggal", tanggalDepan));
+        try {
+            cekGalat("event belum selesai tidak dapat dikonfirmasi", "belum selesai",
+                    new Runnable() {
+                @Override public void run() {
+                    try {
+                        EventKelolaController.konfirmasiKehadiran(andi,
+                                1, new int[] {1});
+                    } catch (Exception e) { lempar(e); }
+                }
+            });
+        } finally {
+            Database.eksekusi("UPDATE `event` SET tanggal = :tanggal WHERE event_id = 1",
+                    Database.p("tanggal", tanggalAsliEvent1));
+        }
 
         // Kehadiran valid pada event lampau milik UKM aktif.
         String pesan = EventKelolaController.konfirmasiKehadiran(andi,

@@ -83,7 +83,7 @@ public final class EventKelolaController {
         for (Pendaftar peserta : anggota) {
             DataNotifikasi.simpan(peserta.userId, "Event Baru",
                     aktif.namaUKM + " mengadakan " + nama.trim() + " pada " + tanggal
-                    + " di " + lokasi.trim() + ".");
+                    + " di " + lokasi.trim() + ".", "Event");
         }
         return "Event \"" + nama.trim() + "\" tersimpan"
                 + (anggota.isEmpty() ? "" : " + notifikasi terkirim ke " + anggota.size()

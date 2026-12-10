@@ -27,7 +27,7 @@ public final class TelLinkApp {
             MigrasiBasisData.terapkan();
         } catch (Exception e) {
             javax.swing.JOptionPane.showMessageDialog(null,
-                    "Basis data belum siap. Jalankan XAMPP/MySQL dan impor sql/tel-link.sql.\n"
+                    "Basis data belum siap. Jalankan XAMPP/MySQL lalu impor sql/00-schema.sql dan sql/01-seed.sql (lihat sql/README.md).\n"
                     + e.getMessage(), "Tel-Link", javax.swing.JOptionPane.ERROR_MESSAGE);
             return;
         }

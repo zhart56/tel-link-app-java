@@ -9,9 +9,12 @@ public class Pendaftaran {
     public final String status;
     public final Integer verifiedBy;
     public final String namaVerifikator;
+    public final String alasanPenolakan;
+    public final String riwayatStatus;
 
     public Pendaftaran(int pendaftaranId, int ukmId, String namaUKM, String tanggalDaftar,
-                       String status, Integer verifiedBy, String namaVerifikator) {
+                       String status, Integer verifiedBy, String namaVerifikator,
+                       String alasanPenolakan, String riwayatStatus) {
         this.pendaftaranId = pendaftaranId;
         this.ukmId = ukmId;
         this.namaUKM = namaUKM;
@@ -19,5 +22,7 @@ public class Pendaftaran {
         this.status = status;
         this.verifiedBy = verifiedBy;
         this.namaVerifikator = namaVerifikator;
+        this.alasanPenolakan = alasanPenolakan;
+        this.riwayatStatus = riwayatStatus;
     }
 }

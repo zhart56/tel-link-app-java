@@ -125,6 +125,15 @@ public class HalamanStatusPendaftaran extends Layar {
             ver.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
             isi.add(ver);
         }
+        if ("Ditolak".equals(p.status) && p.alasanPenolakan != null
+                && !p.alasanPenolakan.isEmpty()) {
+            JLabel alasan = Ui.teksBungkus(
+                    "Alasan penolakan: " + escapeHtml(p.alasanPenolakan), 430);
+            alasan.setFont(Ui.font(11f));
+            alasan.setForeground(Ui.ABU_TEKS);
+            alasan.setBorder(BorderFactory.createEmptyBorder(3, 0, 0, 4));
+            isi.add(alasan);
+        }
 
         kartu.add(isi);
         kartu.add(Ui.glueHorizontal());
@@ -133,6 +142,15 @@ public class HalamanStatusPendaftaran extends Layar {
         JLabel status = Ui.chip(p.status, Ui.warnaStatus(p.status));
         status.setFont(Ui.font(11.5f, Font.BOLD));
         kanan.add(status);
+        if ("Ditolak".equals(p.status)) {
+            JButton daftarUlang = Ui.tombolSekunder("Daftar Ulang");
+            daftarUlang.addActionListener(new java.awt.event.ActionListener() {
+                @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                    app.tampilkan("P004", Integer.valueOf(p.ukmId));
+                }
+            });
+            kanan.add(daftarUlang);
+        }
         kartu.add(kanan);
 
         // Jangan biarkan BoxLayout meregangkan kartu setinggi viewport.
@@ -140,5 +158,13 @@ public class HalamanStatusPendaftaran extends Layar {
         kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, alami.height));
         kartu.setMinimumSize(new Dimension(240, alami.height));
         return kartu;
+    }
+
+    /** Cegah teks alasan pengguna diperlakukan sebagai markup Swing. */
+    private static String escapeHtml(String teks) {
+        String amp = String.valueOf((char) 38);
+        return teks.replace("&", amp + "amp;")
+                .replace("<", amp + "lt;")
+                .replace(">", amp + "gt;");
     }
 }

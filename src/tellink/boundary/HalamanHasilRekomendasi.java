@@ -178,13 +178,41 @@ public class HalamanHasilRekomendasi extends Layar {
         deskripsi.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
         isi.add(deskripsi);
 
+        final JButton lihatDetail = Ui.tombolSekunder("Lihat Detail");
+        lihatDetail.setAlignmentX(Component.LEFT_ALIGNMENT);
+        lihatDetail.setCursor(java.awt.Cursor.getPredefinedCursor(
+                java.awt.Cursor.HAND_CURSOR));
+        lihatDetail.setToolTipText("Buka detail UKM " + r.ukm.namaUKM);
+        lihatDetail.addActionListener(new java.awt.event.ActionListener() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                bukaDetailUKM(r.ukm.ukmId);
+            }
+        });
+        // Mouse event pada tombol jangan diteruskan ke listener kartu agar
+        // satu klik tidak menghasilkan dua navigasi.
+        lihatDetail.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override public void mouseClicked(java.awt.event.MouseEvent e) {
+                e.consume();
+            }
+        });
+        isi.add(Box.createVerticalStrut(8));
+        isi.add(lihatDetail);
+
         kartu.add(mono);
         kartu.add(isi);
         kartu.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override public void mouseClicked(java.awt.event.MouseEvent e) {
-                app.tampilkan("P003", Integer.valueOf(r.ukm.ukmId));
+                if (javax.swing.SwingUtilities.isDescendingFrom(
+                        (java.awt.Component) e.getSource(), lihatDetail)) return;
+                bukaDetailUKM(r.ukm.ukmId);
             }
         });
         return kartu;
+    }
+
+    /** Navigasi P003 hanya dilakukan untuk UKM yang memiliki id valid. */
+    private void bukaDetailUKM(int ukmId) {
+        if (ukmId <= 0) return;
+        app.tampilkan("P003", Integer.valueOf(ukmId));
     }
 }
