@@ -21,14 +21,16 @@ public final class DataUser {
     private static final Database.Pemeta<User> PEMETA_USER = new Database.Pemeta<User>() {
         @Override public User dari(ResultSet rs) throws SQLException {
             return new User(rs.getInt("user_id"), rs.getString("email"),
-                    rs.getString("password"), rs.getString("name"), rs.getString("role"));
+                    rs.getString("password"), rs.getString("name"), rs.getString("role"),
+                    rs.getString("totp_secret"));
         }
     };
 
     /** Cari user berdasarkan email untuk login (sandi dibandingkan di controller). */
     public static User login(String email) throws SQLException {
         return Database.satu(
-            "SELECT user_id, email, password, name, role FROM users WHERE email = :email",
+            "SELECT user_id, email, password, name, role, totp_secret "
+                    + "FROM users WHERE email = :email",
             p("email", email == null ? "" : email.trim().toLowerCase()), PEMETA_USER);
     }
 
@@ -40,7 +42,8 @@ public final class DataUser {
     public static User loginByIdentitas(String identitas) throws SQLException {
         String id = identitas == null ? "" : identitas.trim().toLowerCase();
         return Database.satu(
-            "SELECT DISTINCT u.user_id, u.email, u.password, u.name, u.role\n"
+            "SELECT DISTINCT u.user_id, u.email, u.password, u.name, u.role, "
+                    + "u.totp_secret\n"
           + "  FROM users u LEFT JOIN mahasiswa m ON m.user_id = u.user_id\n"
           + " WHERE LOWER(u.email) = :email OR m.NIM = :nim\n"
           + " LIMIT 1",
@@ -50,8 +53,17 @@ public final class DataUser {
     /** Profil terbaru berdasarkan user_id (dipakai muat ulang sesi). */
     public static User profil(int userId) throws SQLException {
         return Database.satu(
-            "SELECT user_id, email, password, name, role FROM users WHERE user_id = :id",
+            "SELECT user_id, email, password, name, role, totp_secret "
+                    + "FROM users WHERE user_id = :id",
             p("id", userId), PEMETA_USER);
+    }
+
+    /** Simpan rahasia TOTP setelah enrolmen authenticator berhasil. */
+    public static void simpanTotpSecret(int userId, String rahasia)
+            throws SQLException {
+        Database.eksekusi(
+                "UPDATE users SET totp_secret = :rahasia WHERE user_id = :id",
+                p("rahasia", rahasia, "id", userId));
     }
 
     public static Mahasiswa profilMahasiswa(int userId) throws SQLException {

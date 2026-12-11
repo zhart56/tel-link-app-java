@@ -29,15 +29,27 @@ public class Sesi {
         public final String email;
         /** Kode OTP sementara; hanya hidup di memori proses. */
         public final String kode;
+        /** Rahasia TOTP (Base32); null pada challenge lama/kode tetap. */
+        public final String rahasia;
+        /** True bila akun belum enroll authenticator (rahasia baru dibuat). */
+        public final boolean perluEnroll;
         /** Waktu kedaluwarsa challenge dalam milidetik epoch. */
         public final long kedaluwarsaPada;
         /** Jumlah percobaan kode yang salah. */
         private int percobaan;
 
         public Tantangan(String identitas, String email, String kode, long kedaluwarsaPada) {
+            this(identitas, email, kode, null, false, kedaluwarsaPada);
+        }
+
+        public Tantangan(String identitas, String email, String kode,
+                         String rahasia, boolean perluEnroll,
+                         long kedaluwarsaPada) {
             this.identitas = identitas;
             this.email = email;
             this.kode = kode;
+            this.rahasia = rahasia;
+            this.perluEnroll = perluEnroll;
             this.kedaluwarsaPada = kedaluwarsaPada;
         }
 

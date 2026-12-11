@@ -45,6 +45,7 @@ CREATE TABLE users (
     name       VARCHAR(100) NOT NULL,
     role       ENUM('mahasiswa', 'pengurus_ukm')
                           NOT NULL DEFAULT 'mahasiswa',
+    totp_secret VARCHAR(32) NULL,
     created_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (user_id),
     UNIQUE KEY uq_users_email (email),

@@ -173,6 +173,13 @@ public final class MigrasiBasisData {
               + "  REFERENCES users (user_id) ON DELETE CASCADE"
               + ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", null);
 
+        // Authenticator: rahasia TOTP per pengguna (NULL = belum enroll).
+        if (!kolomAda(c, "users", "totp_secret")) {
+            Database.eksekusi(
+                    "ALTER TABLE users ADD COLUMN totp_secret VARCHAR(32) NULL",
+                    null);
+        }
+
         // Dead-letter 9999-12-31 memerlukan DATETIME, bukan TIMESTAMP 2038.
         pastikanNextRetryDatetime(c);
 

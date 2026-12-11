@@ -13,7 +13,7 @@ if not exist out mkdir out
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$files = Get-ChildItem -Path 'src' -Recurse -Filter '*.java' | ForEach-Object { $_.FullName }; " ^
   "if (-not $files) { Write-Host 'Tidak ada sumber .java'; exit 1 }; " ^
-  "& javac -encoding UTF-8 -cp 'lib\mysql-connector-j-8.0.33.jar' -d 'out' @files; " ^
+  "& javac -encoding UTF-8 -cp 'lib\mysql-connector-j-8.0.33.jar;lib\zxing-core.jar' -d 'out' @files; " ^
   "if ($LASTEXITCODE -ne 0) { Write-Host ''; Write-Host 'KOMPILASI GAGAL.'; exit 1 }; " ^
   "Write-Host ('Kompilasi selesai: ' + $files.Count + ' berkas. Jalankan dengan: run.bat')"
 if errorlevel 1 exit /b 1

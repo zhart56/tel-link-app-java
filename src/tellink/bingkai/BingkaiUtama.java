@@ -22,6 +22,7 @@ import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.SwingConstants;
 
 import tellink.boundary.Aplikasi;
@@ -421,6 +422,20 @@ public class BingkaiUtama extends JFrame implements Aplikasi {
         return sesi;
     }
 
+    /** Reset gulir seluruh JScrollPane pada layar agar selalu mulai dari atas. */
+    private static void scrollKeAtas(java.awt.Container akar) {
+        if (akar == null) return;
+        for (java.awt.Component c : akar.getComponents()) {
+            if (c instanceof JScrollPane) {
+                javax.swing.JScrollBar bar = ((JScrollPane) c).getVerticalScrollBar();
+                if (bar != null) bar.setValue(bar.getMinimum());
+            }
+            if (c instanceof java.awt.Container) {
+                scrollKeAtas((java.awt.Container) c);
+            }
+        }
+    }
+
     @Override
     public void tampilkan(String kodeLayar) {
         tampilkan(kodeLayar, null);
@@ -441,6 +456,8 @@ public class BingkaiUtama extends JFrame implements Aplikasi {
         }
         Ui.PanelTransisi transisi = transisiDaftar.get(kodeLayar);
         if (transisi != null) transisi.mulaiAnimasi();
+        // Setiap pindah layar mulai dari atas (scroll direset).
+        scrollKeAtas(l);
         // Badge notifikasi harus ikutsinkron setiap kali pengguna berpindah
         // layar, bukan hanya ketika P008opened secara manual.
         perbaruiNav();

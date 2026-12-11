@@ -113,16 +113,19 @@ public final class TesOtorisasi {
                     }
                 });
         // Media sosial dikelola Ketua DAN Pengurus (FR-07, 11-12-2026).
-        DashboardController.simpanMedsos(pengurus, "Instagram",
-                "ukmbasket", "https://instagram.com/ukmbasket");
+        // Pakai platform TikTok yang belum dimiliki UKM 1 agar baris seed
+        // Instagram tidak tersentuh (simpanMediaSosial bersifat upsert).
+        DashboardController.simpanMedsos(pengurus, "TikTok",
+                "ukmbasket_tes", "https://www.tiktok.com/@ukmbasket");
         boolean medsosTersimpan = Database.angka(
                 "SELECT COUNT(*) FROM media_sosial WHERE ukm_id = 1 "
-                        + "AND username = 'ukmbasket'", p()) == 1;
+                        + "AND username = 'ukmbasket_tes'", p()) == 1;
         cek("No.70 Pengurus: menyimpan media sosial UKM berhasil",
                 medsosTersimpan);
         Database.eksekusi(
                 "DELETE FROM media_sosial WHERE ukm_id = 1 "
-                        + "AND username = 'ukmbasket'", p());
+                        + "AND platform = 'TikTok' "
+                        + "AND username = 'ukmbasket_tes'", p());
 
         // ---- Anggota / mahasiswa anggota UKM (No. 68-69) ----
         Sesi anggota = anggotaMusikJazz();
@@ -319,8 +322,11 @@ public final class TesOtorisasi {
         // No. 86 (REQ-32): daftar akun baru pada P001 lalu dapat login.
         final String nim = "9900000001";
         final String email = "calon.mahasiswa@student.ac.id";
+        final String rahasia = AuthController.buatRahasiaTotp();
+        final String kodeRahasia = AuthController.kodeTotp(rahasia);
         AuthController.daftarAkun("Calon Mahasiswa Uji", nim, email,
-                "ujicoba123", "ujicoba123", "Fakultas Informatika", 2024);
+                "ujicoba123", "ujicoba123", "Fakultas Informatika", 2024,
+                rahasia, kodeRahasia);
         cek("No.86 daftar akun baru tersimpan",
                 Database.angka("SELECT COUNT(*) FROM users "
                         + "WHERE email = :e", p("e", email)) == 1);
@@ -335,9 +341,11 @@ public final class TesOtorisasi {
                 new Runnable() {
                     @Override public void run() {
                         try {
+                            String r = AuthController.buatRahasiaTotp();
                             AuthController.daftarAkun("Orang Lain", "9900000009",
                                     email, "ujicoba123", "ujicoba123",
-                                    "Fakultas Informatika", 2024);
+                                    "Fakultas Informatika", 2024,
+                                    r, AuthController.kodeTotp(r));
                         } catch (Exception e) { lempar(e); }
                     }
                 });
@@ -345,10 +353,12 @@ public final class TesOtorisasi {
                 new Runnable() {
                     @Override public void run() {
                         try {
+                            String r = AuthController.buatRahasiaTotp();
                             AuthController.daftarAkun("Orang Lain", nim,
                                     "lain.mahasiswa@student.ac.id",
                                     "ujicoba123", "ujicoba123",
-                                    "Fakultas Informatika", 2024);
+                                    "Fakultas Informatika", 2024,
+                                    r, AuthController.kodeTotp(r));
                         } catch (Exception e) { lempar(e); }
                     }
                 });
@@ -356,9 +366,11 @@ public final class TesOtorisasi {
                 "minimal 6", new Runnable() {
                     @Override public void run() {
                         try {
+                            String r = AuthController.buatRahasiaTotp();
                             AuthController.daftarAkun("Orang Lain", "9900000008",
                                     "pendek.mahasiswa@student.ac.id",
-                                    "abc", "abc", "Fakultas Informatika", 2024);
+                                    "abc", "abc", "Fakultas Informatika", 2024,
+                                    r, AuthController.kodeTotp(r));
                         } catch (Exception e) { lempar(e); }
                     }
                 });
@@ -366,10 +378,24 @@ public final class TesOtorisasi {
                 "tidak cocok", new Runnable() {
                     @Override public void run() {
                         try {
+                            String r = AuthController.buatRahasiaTotp();
                             AuthController.daftarAkun("Orang Lain", "9900000007",
                                     "beda.mahasiswa@student.ac.id",
                                     "ujicoba123", "ujicoba456",
-                                    "Fakultas Informatika", 2024);
+                                    "Fakultas Informatika", 2024,
+                                    r, AuthController.kodeTotp(r));
+                        } catch (Exception e) { lempar(e); }
+                    }
+                });
+        cekGalat("No.87 kode authenticator salah ditolak",
+                "Kode authenticator tidak cocok", new Runnable() {
+                    @Override public void run() {
+                        try {
+                            AuthController.daftarAkun("Orang Lain", "9900000006",
+                                    "salahkode.mahasiswa@student.ac.id",
+                                    "ujicoba123", "ujicoba123",
+                                    "Fakultas Informatika", 2024,
+                                    AuthController.buatRahasiaTotp(), "000000");
                         } catch (Exception e) { lempar(e); }
                     }
                 });

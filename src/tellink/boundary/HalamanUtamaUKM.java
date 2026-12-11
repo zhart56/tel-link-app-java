@@ -374,13 +374,17 @@ public class HalamanUtamaUKM extends Layar {
 
             LabelPil kategori = new LabelPil(u.bidangKegiatan == null
                     ? "UKM" : u.bidangKegiatan, Ui.PUTIH, gelap(dasar),
-                    10f, 4, 10, 11);
+                    10.5f, 5, 10, 11);
             kategori.setMaximumSize(kategori.getPreferredSize());
             barisAtas.add(kategori);
             barisAtas.add(Box.createHorizontalGlue());
 
+            // Status memakai pil solid seperti kategori agar terbaca jelas:
+            // Buka = putih tegas, Tutup = gelap tegas.
+            boolean buka = "Aktif".equals(u.status);
             LabelPil status = new LabelPil("Rekrutmen " + u.statusRekrutmen(),
-                    new Color(0xFF, 0xFF, 0xFF, 50), Ui.PUTIH, 9.5f, 4, 9, 11);
+                    buka ? Ui.PUTIH : new Color(0x00, 0x00, 0x00, 150),
+                    buka ? Ui.MERAH_GELAP : Ui.PUTIH, 10.5f, 5, 10, 11);
             status.setMaximumSize(status.getPreferredSize());
             barisAtas.add(status);
             add(barisAtas);

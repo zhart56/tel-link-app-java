@@ -49,9 +49,17 @@ public final class AuthController {
             // Jangan membocorkan apakah email/NIM terdaftar.
             throw new GalatBisnis("Password/Username salah, tolong isi kredensial yang sesuai");
         }
-        String kode = buatKodeOtp();
+        // Authenticator: pakai rahasia tersimpan; bila akun belum enroll,
+        // buat rahasia baru untuk challenge (difinalisasi saat kode cocok).
+        String rahasia = u.totpSecret;
+        boolean enroll = rahasia == null || rahasia.isEmpty();
+        if (enroll) {
+            rahasia = tellink.util.Totp.buatRahasia();
+        }
+        String kode = tellink.util.Totp.kodeSaatIni(rahasia);
         long kedaluwarsa = System.currentTimeMillis() + TTL_OTP_MILLIS;
-        sesi.setTantanganOtp(new Sesi.Tantangan(id, u.email, kode, kedaluwarsa));
+        sesi.setTantanganOtp(
+                new Sesi.Tantangan(id, u.email, kode, rahasia, enroll, kedaluwarsa));
         return kode;
     }
 
@@ -93,7 +101,12 @@ public final class AuthController {
         }
 
         String kodeMasuk = kode == null ? "" : kode.trim();
-        if (!samaSecret(t.kode, kodeMasuk)) {
+        // Authenticator: cocokkan dengan TOTP dari rahasia challenge
+        // (challenge lama tanpa rahasia dibandingkan dengan kode tetap).
+        boolean cocok = t.rahasia != null
+                ? tellink.util.Totp.cocok(t.rahasia, kodeMasuk)
+                : samaSecret(t.kode, kodeMasuk);
+        if (!cocok) {
             int percobaan = t.tambahPercobaan();
             int tersisa = MAKS_PERCOBAAN_OTP - percobaan;
             if (tersisa <= 0) {
@@ -108,6 +121,10 @@ public final class AuthController {
             sesi.setTantanganOtp(null);
             throw new GalatBisnis("Akun tidak ditemukan.");
         }
+        // Enrolmen authenticator selesai: simpan rahasia TOTP untuk login berikut.
+        if (t.perluEnroll && t.rahasia != null) {
+            DataUser.simpanTotpSecret(u.userId, t.rahasia);
+        }
         // Challenge baru dibuang hanya setelah seluruh profil sesi berhasil
         // dimuat; bila koneksi gagal, pengguna dapat mencoba kode kembali.
         sesi.masuk(u);
@@ -121,7 +138,8 @@ public final class AuthController {
      */
     public static void daftarAkun(String nama, String nim, String email,
                                   String sandi, String konfirmasiSandi,
-                                  String fakultas, int angkatan)
+                                  String fakultas, int angkatan,
+                                  String rahasiaTotp, String kodeKonfirmasi)
             throws SQLException {
         String namaBersih = nama == null ? "" : nama.trim();
         String nimBersih = nim == null ? "" : nim.trim();
@@ -152,6 +170,12 @@ public final class AuthController {
         if (angkatan < 2000 || angkatan > 2100) {
             throw new GalatBisnis("Tahun angkatan tidak valid.");
         }
+        if (rahasiaTotp == null || rahasiaTotp.isEmpty()
+                || !tellink.util.Totp.cocok(rahasiaTotp, kodeKonfirmasi)) {
+            throw new GalatBisnis(
+                    "Kode authenticator tidak cocok. Pindai QR lalu "
+                            + "masukkan kode 6 digit yang tampil.");
+        }
         if (tellink.util.Database.angka(
                 "SELECT COUNT(*) FROM users WHERE email = :email",
                 tellink.util.Database.p("email", emailBersih)) > 0) {
@@ -163,12 +187,13 @@ public final class AuthController {
             throw new GalatBisnis("NIM sudah terdaftar.");
         }
         int idUser = tellink.util.Database.eksekusiKunci(
-                "INSERT INTO users (email, password, name, role) "
-                        + "VALUES (:email, :sandi, :nama, 'mahasiswa')",
+                "INSERT INTO users (email, password, name, role, totp_secret) "
+                        + "VALUES (:email, :sandi, :nama, 'mahasiswa', :rahasia)",
                 tellink.util.Database.p(
                         "email", emailBersih,
                         "sandi", sandiBersih,
-                        "nama", namaBersih));
+                        "nama", namaBersih,
+                        "rahasia", rahasiaTotp));
         if (idUser <= 0) {
             throw new GalatBisnis("Gagal membuat akun. Coba lagi.");
         }
@@ -180,6 +205,21 @@ public final class AuthController {
                         "nim", nimBersih,
                         "fakultas", fakultasBersih,
                         "angkatan", angkatan));
+    }
+
+    /** Buat rahasia TOTP baru (untuk enrolmen QR pada P001). */
+    public static String buatRahasiaTotp() {
+        return tellink.util.Totp.buatRahasia();
+    }
+
+    /** Kode TOTP saat ini dari rahasia (untuk simulasi & pengujian). */
+    public static String kodeTotp(String rahasia) {
+        return tellink.util.Totp.kodeSaatIni(rahasia);
+    }
+
+    /** URI otpauth untuk QR enrolmen authenticator. */
+    public static String uriOtp(String email, String rahasia) {
+        return tellink.util.Totp.uriOtp(email, rahasia);
     }
 
     /** Perbandingan waktu-tetap untuk rahasia pendek seperti OTP/sandi demo. */

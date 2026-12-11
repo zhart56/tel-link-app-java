@@ -79,6 +79,11 @@ public class HalamanLogin extends JFrame {
     private final JComboBox<String> comboFakultas = Ui.combo();
     private final JTextField kolomDaftarAngkatan =
             Ui.kolom(18, TINGGI_KOLOM, FONT_KOLOM);
+    private final javax.swing.JLabel labelQrDaftar = new javax.swing.JLabel();
+    private final JTextField kolomKodeDaftar =
+            Ui.kolom(18, TINGGI_KOLOM, FONT_KOLOM);
+    private final javax.swing.JLabel labelQrLogin = new javax.swing.JLabel();
+    private String rahasiaDaftar;
     private boolean modeDaftar;
 
     /** Panel-panel yang berganti isi. */
@@ -669,6 +674,13 @@ public class HalamanLogin extends JFrame {
         panelDaftar.add(jarak(12));
         panelDaftar.add(labelInput("Konfirmasi Kata Sandi"));
         panelDaftar.add(kolomDaftarKonfirmasi);
+        panelDaftar.add(jarak(16));
+        panelDaftar.add(labelInput("Pindai QR dengan aplikasi authenticator"));
+        labelQrDaftar.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panelDaftar.add(labelQrDaftar);
+        panelDaftar.add(jarak(10));
+        panelDaftar.add(labelInput("Kode Authenticator (6 digit)"));
+        panelDaftar.add(kolomKodeDaftar);
 
         // --- isi tahap 2 ---
         panelOtp.setLayout(new BoxLayout(panelOtp, BoxLayout.Y_AXIS));
@@ -679,6 +691,9 @@ public class HalamanLogin extends JFrame {
         info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
         info.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
         info.setAlignmentX(Component.LEFT_ALIGNMENT);
+        labelQrLogin.setAlignmentX(Component.LEFT_ALIGNMENT);
+        info.add(labelQrLogin);
+        info.add(Box.createVerticalStrut(8));
         labelOtp.setFont(Ui.font(14f));
         labelOtp.setForeground(Ui.HIJAU);
         labelOtp.setMaximumSize(new Dimension(Integer.MAX_VALUE, 130));
@@ -1050,12 +1065,23 @@ public class HalamanLogin extends JFrame {
                 throw new GalatBisnis("NIM/email dan password wajib diisi.");
             }
             final String kode = AuthController.tahapKredensial(sesi, email, sandi);
-            // simulasi SSO: kode ditampilkan di layar
+            // Authenticator: akun baru dipindai QR-nya dulu (enrolmen);
+            // kode yang sama tetap ditampilkan untuk simulasi/demo.
+            Sesi.Tantangan tantangan = sesi.tantanganOtp();
+            if (tantangan != null && tantangan.perluEnroll && tantangan.rahasia != null) {
+                labelQrLogin.setIcon(qrDariUri(AuthController.uriOtp(
+                        tantangan.email, tantangan.rahasia)));
+                labelQrLogin.setVisible(true);
+            } else {
+                labelQrLogin.setIcon(null);
+                labelQrLogin.setVisible(false);
+            }
             labelOtp.setText("<html><div style='width:430px'>"
                     + "<b>Kode verifikasi untuk " + sesi.tantanganOtp().email
-                    + " (simulasi SSO).</b><br/>"
+                    + " (authenticator).</b><br/>"
                     + "<span style='font-size:22px'><b>" + kode + "</b></span>"
-                    + "<br/><span style='color:#4B5563'>Kode berlaku 5 menit.</span></div></html>");
+                    + "<br/><span style='color:#4B5563'>Masukkan kode dari "
+                    + "aplikasi authenticator (berlaku 30 detik).</span></div></html>");
             tahap = 2;
             terapkanTahap();
             kolomKode.requestFocusInWindow();
@@ -1110,12 +1136,41 @@ public class HalamanLogin extends JFrame {
         kolomEmail.requestFocusInWindow();
     }
 
-    /** Beralih ke mode Daftar Akun pada P001. */
+    /** Beralih ke mode Daftar Akun pada P001 (sekaligus membuat QR enrolmen). */
     private void tampilkanDaftar() {
         modeDaftar = true;
+        rahasiaDaftar = AuthController.buatRahasiaTotp();
+        String emailSementara = kolomDaftarEmail.getText().trim();
+        if (emailSementara.isEmpty()) emailSementara = "pengguna";
+        labelQrDaftar.setIcon(qrDariUri(
+                AuthController.uriOtp(emailSementara, rahasiaDaftar)));
         tampilkanGalat(null);
         terapkanTahap();
         kolomDaftarNama.requestFocusInWindow();
+    }
+
+    /** Gambar QR enrolmen authenticator (ZXing) dari URI otpauth. */
+    private static javax.swing.ImageIcon qrDariUri(String uri) {
+        try {
+            com.google.zxing.Writer writer =
+                    new com.google.zxing.qrcode.QRCodeWriter();
+            int ukuran = 168;
+            com.google.zxing.common.BitMatrix matriks = writer.encode(
+                    uri, com.google.zxing.BarcodeFormat.QR_CODE,
+                    ukuran, ukuran);
+            java.awt.image.BufferedImage gambar =
+                    new java.awt.image.BufferedImage(ukuran, ukuran,
+                            java.awt.image.BufferedImage.TYPE_INT_RGB);
+            for (int y = 0; y < ukuran; y++) {
+                for (int x = 0; x < ukuran; x++) {
+                    gambar.setRGB(x, y,
+                            matriks.get(x, y) ? 0xFF202124 : 0xFFFFFFFF);
+                }
+            }
+            return new javax.swing.ImageIcon(gambar);
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     /** Daftar akun mahasiswa baru, lalu kembali ke mode login. */
@@ -1137,7 +1192,9 @@ public class HalamanLogin extends JFrame {
                     new String(kolomDaftarSandi.getPassword()),
                     new String(kolomDaftarKonfirmasi.getPassword()),
                     (String) comboFakultas.getSelectedItem(),
-                    angkatan);
+                    angkatan,
+                    rahasiaDaftar,
+                    kolomKodeDaftar.getText().trim());
             javax.swing.JOptionPane.showMessageDialog(this,
                     "Akun berhasil dibuat. Silakan masuk dengan NIM/email "
                             + "dan kata sandi yang baru dibuat.",
