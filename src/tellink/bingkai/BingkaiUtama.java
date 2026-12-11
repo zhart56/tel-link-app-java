@@ -427,6 +427,10 @@ public class BingkaiUtama extends JFrame implements Aplikasi {
         if (akar == null) return;
         for (java.awt.Component c : akar.getComponents()) {
             if (c instanceof JScrollPane) {
+                javax.swing.JViewport view = ((JScrollPane) c).getViewport();
+                if (view != null) {
+                    view.setViewPosition(new java.awt.Point(0, 0));
+                }
                 javax.swing.JScrollBar bar = ((JScrollPane) c).getVerticalScrollBar();
                 if (bar != null) bar.setValue(bar.getMinimum());
             }
@@ -456,8 +460,13 @@ public class BingkaiUtama extends JFrame implements Aplikasi {
         }
         Ui.PanelTransisi transisi = transisiDaftar.get(kodeLayar);
         if (transisi != null) transisi.mulaiAnimasi();
-        // Setiap pindah layar mulai dari atas (scroll direset).
-        scrollKeAtas(l);
+        // Setiap pindah layar mulai dari atas: reset setelah layout selesai
+        // (invokeLater) agar perubahan ukuran konten tidak menggesernya.
+        javax.swing.SwingUtilities.invokeLater(new Runnable() {
+            @Override public void run() {
+                scrollKeAtas(l);
+            }
+        });
         // Badge notifikasi harus ikutsinkron setiap kali pengguna berpindah
         // layar, bukan hanya ketika P008opened secara manual.
         perbaruiNav();

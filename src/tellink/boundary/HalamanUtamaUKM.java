@@ -362,7 +362,8 @@ public class HalamanUtamaUKM extends Layar {
             this.dasar = dasar;
             setOpaque(false);
             setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-            setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+            // Margin kiri header 0 agar pil kategori sejajar tepi teks isi.
+            setBorder(BorderFactory.createEmptyBorder(12, 0, 12, 14));
 
             JPanel barisAtas = new JPanel();
             barisAtas.setOpaque(false);
@@ -374,7 +375,7 @@ public class HalamanUtamaUKM extends Layar {
 
             LabelPil kategori = new LabelPil(u.bidangKegiatan == null
                     ? "UKM" : u.bidangKegiatan, Ui.PUTIH, gelap(dasar),
-                    10.5f, 5, 10, 11);
+                    10.5f, 5, 4, 11);
             kategori.setMaximumSize(kategori.getPreferredSize());
             barisAtas.add(kategori);
             barisAtas.add(Box.createHorizontalGlue());

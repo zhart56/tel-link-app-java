@@ -797,7 +797,10 @@ public class HalamanLogin extends JFrame {
         }
 
         @Override public Dimension getMaximumSize() {
-            return getPreferredSize();
+            // Lebar boleh mengikuti panel induk (kolom simetris selebar
+            // tombol); tinggi tetap sesuai isi agar tidak merenggang.
+            Dimension prefers = getPreferredSize();
+            return new Dimension(Integer.MAX_VALUE, prefers.height);
         }
     }
 
