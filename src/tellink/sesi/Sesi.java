@@ -103,6 +103,11 @@ public class Sesi {
         return "Ketua".equals(aktif.adminLevel) || "Pengurus".equals(aktif.adminLevel);
     }
 
+    /** Ketua dan Pengurus yang boleh mengelola tautan media sosial. */
+    public boolean bolehUbahMedsos() {
+        return bolehKelolaEvent();
+    }
+
     public int ukmAktif() {
         return ukmAktif;
     }

@@ -139,8 +139,11 @@ public class BingkaiUtama extends JFrame implements Aplikasi {
     }
 
     private String awalSesuaiPeran() {
-        // pengurus_ukm yang benar-benar mengurus UKM -> dashboard, selain itu katalog
-        if (sesi.bolehPengurus() && "pengurus_ukm".equals(sesi.user().role)) return "P011";
+        // Panel awal mengikuti kedudukan: Ketua/Pengurus -> dashboard P011,
+        // anggota (mahasiswa anggota) langsung ke Statistik P015.
+        if (sesi.bolehVerifikasiPendaftaran()
+                && "pengurus_ukm".equals(sesi.user().role)) return "P011";
+        if (sesi.bolehPengurus() && "pengurus_ukm".equals(sesi.user().role)) return "P015";
         return "P002";
     }
 
@@ -200,12 +203,21 @@ public class BingkaiUtama extends JFrame implements Aplikasi {
         panelPengurus.setLayout(new BoxLayout(panelPengurus, BoxLayout.Y_AXIS));
         panelPengurus.setAlignmentX(JLabel.CENTER_ALIGNMENT);
         panelPengurus.add(headingPengurus());
-        panelPengurus.add(menuItem("P011", "Dashboard UKM", "grid"));
-        panelPengurus.add(menuItem("P016", "Pendaftar", "orang"));
-        panelPengurus.add(menuItem("P017", "Kelola Event", "kelola"));
-        panelPengurus.add(menuItem("P015", "Statistik", "grafik"));
+        // Panel berbeda per kedudukan: Ketua/Pengurus -> menu penuh;
+        // anggota UKM hanya Statistik & Kehadiran (tanpa verifikasi/profil).
+        if (sesi.bolehVerifikasiPendaftaran()) {
+            panelPengurus.add(menuItem("P011", "Dashboard UKM", "grid"));
+            panelPengurus.add(menuItem("P016", "Pendaftar", "orang"));
+            panelPengurus.add(menuItem("P017", "Kelola Event", "kelola"));
+            panelPengurus.add(menuItem("P015", "Statistik", "grafik"));
+        } else if (sesi.bolehPengurus()) {
+            panelPengurus.add(menuItem("P017", "Kelola Event", "kelola"));
+            panelPengurus.add(menuItem("P015", "Statistik", "grafik"));
+        }
         penuhiLebar(panelPengurus);
-        sisi.add(panelPengurus);
+        if (sesi.bolehPengurus()) {
+            sisi.add(panelPengurus);
+        }
 
         sisi.add(Box.createVerticalGlue());
 

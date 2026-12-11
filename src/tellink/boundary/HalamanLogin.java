@@ -19,6 +19,7 @@ import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JComboBox;
 import javax.swing.JPasswordField;
 import javax.swing.JScrollPane;
 import javax.swing.SwingConstants;
@@ -59,6 +60,26 @@ public class HalamanLogin extends JFrame {
     private final JButton tombolVerifikasi = Ui.tombol("Verifikasi & Masuk");
     private final JButton tombolGanti = Ui.tombolSekunder("Ganti Akun");
     private final JButton tombolDemo = Ui.tombolSekunder("Gunakan akun demo");
+    // Mode Daftar Akun (P001): pendaftaran mandiri mahasiswa baru.
+    private final JButton tombolDaftar = Ui.tombol("Daftar Sekarang");
+    private final JButton tombolKembaliLogin = Ui.tombolSekunder("Kembali ke Login");
+    private final JButton tombolBukaDaftar =
+            Ui.tombolSekunder("Belum punya akun? Daftar di sini");
+    private final JPanel panelDaftar = new PanelIsi();
+    private final JTextField kolomDaftarNama =
+            Ui.kolom(18, TINGGI_KOLOM, FONT_KOLOM);
+    private final JTextField kolomDaftarNim =
+            Ui.kolom(18, TINGGI_KOLOM, FONT_KOLOM);
+    private final JTextField kolomDaftarEmail =
+            Ui.kolom(18, TINGGI_KOLOM, FONT_KOLOM);
+    private final JPasswordField kolomDaftarSandi =
+            Ui.sandi(18, TINGGI_KOLOM, FONT_KOLOM);
+    private final JPasswordField kolomDaftarKonfirmasi =
+            Ui.sandi(18, TINGGI_KOLOM, FONT_KOLOM);
+    private final JComboBox<String> comboFakultas = Ui.combo();
+    private final JTextField kolomDaftarAngkatan =
+            Ui.kolom(18, TINGGI_KOLOM, FONT_KOLOM);
+    private boolean modeDaftar;
 
     /** Panel-panel yang berganti isi. */
     private final JPanel panelKredensial = new PanelIsi();
@@ -142,6 +163,21 @@ public class HalamanLogin extends JFrame {
                 kembaliKredensial();
             }
         });
+        tombolBukaDaftar.addActionListener(new java.awt.event.ActionListener() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                tampilkanDaftar();
+            }
+        });
+        tombolDaftar.addActionListener(new java.awt.event.ActionListener() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                daftarAkun();
+            }
+        });
+        tombolKembaliLogin.addActionListener(new java.awt.event.ActionListener() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                kembaliKredensial();
+            }
+        });
         kolomEmail.addActionListener(new java.awt.event.ActionListener() {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
                 cekKredensial();
@@ -161,7 +197,8 @@ public class HalamanLogin extends JFrame {
         // tombol aksi melebar penuh seperti referensi; tinggi mengikuti
         // font agar teks tidak terpotong pada tampilan ber-DPI tinggi
         tinggiAksi = Math.max(54, tombolMasuk.getPreferredSize().height);
-        JButton[] aksi = { tombolMasuk, tombolVerifikasi, tombolGanti };
+        JButton[] aksi = { tombolMasuk, tombolVerifikasi, tombolGanti,
+                tombolDaftar, tombolKembaliLogin };
         for (JButton b : aksi) {
             b.setAlignmentX(Component.LEFT_ALIGNMENT);
             b.setFont(Ui.font(15f, Font.BOLD));
@@ -497,6 +534,28 @@ public class HalamanLogin extends JFrame {
 
     /** Terapkan tampilan sesuai tahap aktif. */
     private void terapkanTahap() {
+        if (modeDaftar) {
+            pilTahap.setTahap(1);
+            segmenWarna(segKredensial, false);
+            segmenWarna(segVerifikasi, false);
+            labelJudul.setText("Buat akun Tel-Link");
+            labelSubjudul.setText(
+                    "Daftar dengan NIM, email kampus, dan kata sandi.");
+            panelKredensial.setVisible(false);
+            panelOtp.setVisible(false);
+            panelDaftar.setVisible(true);
+            panelAksi.removeAll();
+            panelAksi.add(tombolDaftar);
+            panelAksi.add(jarak(9));
+            panelAksi.add(tombolKembaliLogin);
+            panelAksi.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                    tinggiAksi * 2 + 9));
+            panelAksi.revalidate();
+            getRootPane().setDefaultButton(tombolDaftar);
+            revalidate();
+            repaint();
+            return;
+        }
         boolean tahap1 = tahap == 1;
         pilTahap.setTahap(tahap);
         segmenWarna(segKredensial, tahap1);
@@ -510,6 +569,7 @@ public class HalamanLogin extends JFrame {
                 : "Masukkan kode 6 digit yang ditampilkan pada simulasi SSO.");
 
         panelKredensial.setVisible(tahap1);
+        panelDaftar.setVisible(false);
         panelOtp.setVisible(!tahap1);
 
         panelAksi.removeAll();
@@ -571,6 +631,45 @@ public class HalamanLogin extends JFrame {
         panelKredensial.add(jarak(10));
         panelKredensial.add(tombolDemo);
 
+        panelKredensial.add(jarak(8));
+        panelKredensial.add(tombolBukaDaftar);
+
+        // --- isi Daftar Akun ---
+        panelDaftar.setLayout(new BoxLayout(panelDaftar, BoxLayout.Y_AXIS));
+        panelDaftar.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panelDaftar.add(labelInput("Nama Lengkap"));
+        panelDaftar.add(kolomDaftarNama);
+        panelDaftar.add(jarak(12));
+        panelDaftar.add(labelInput("NIM"));
+        panelDaftar.add(kolomDaftarNim);
+        panelDaftar.add(jarak(12));
+        panelDaftar.add(labelInput("Email Kampus"));
+        panelDaftar.add(kolomDaftarEmail);
+        panelDaftar.add(jarak(12));
+        panelDaftar.add(labelInput("Fakultas"));
+        comboFakultas.addItem("Fakultas Informatika");
+        comboFakultas.addItem("Fakultas Rekayasa Industri");
+        comboFakultas.addItem("Fakultas Teknik Elektro");
+        comboFakultas.addItem("Fakultas Ekonomi dan Bisnis");
+        comboFakultas.addItem("Fakultas Ilmu Komunikasi");
+        comboFakultas.addItem("Fakultas Desain Kreatif dan Bisnis Digital");
+        comboFakultas.addItem("Fakultas Industri Kreatif");
+        comboFakultas.setAlignmentX(Component.LEFT_ALIGNMENT);
+        comboFakultas.setFont(Ui.font(14.5f));
+        comboFakultas.setPreferredSize(new Dimension(0, TINGGI_KOLOM));
+        comboFakultas.setMinimumSize(new Dimension(0, TINGGI_KOLOM));
+        comboFakultas.setMaximumSize(new Dimension(Integer.MAX_VALUE, TINGGI_KOLOM));
+        panelDaftar.add(comboFakultas);
+        panelDaftar.add(jarak(12));
+        panelDaftar.add(labelInput("Tahun Angkatan"));
+        panelDaftar.add(kolomDaftarAngkatan);
+        panelDaftar.add(jarak(12));
+        panelDaftar.add(labelInput("Kata Sandi (minimal 6 karakter)"));
+        panelDaftar.add(kolomDaftarSandi);
+        panelDaftar.add(jarak(12));
+        panelDaftar.add(labelInput("Konfirmasi Kata Sandi"));
+        panelDaftar.add(kolomDaftarKonfirmasi);
+
         // --- isi tahap 2 ---
         panelOtp.setLayout(new BoxLayout(panelOtp, BoxLayout.Y_AXIS));
         panelOtp.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -590,6 +689,7 @@ public class HalamanLogin extends JFrame {
         panelOtp.add(kolomKode);
 
         kartu.add(panelKredensial);
+        kartu.add(panelDaftar);
         kartu.add(panelOtp);
         kartu.add(jarak(6));
         kartu.add(labelGalat);
@@ -1001,11 +1101,61 @@ public class HalamanLogin extends JFrame {
 
     /** Kembali ke tahap kredensial. */
     private void kembaliKredensial() {
+        modeDaftar = false;
         tahap = 1;
         sesi.setTantanganOtp(null);
         kolomKode.setText("");
         tampilkanGalat(null);
         terapkanTahap();
         kolomEmail.requestFocusInWindow();
+    }
+
+    /** Beralih ke mode Daftar Akun pada P001. */
+    private void tampilkanDaftar() {
+        modeDaftar = true;
+        tampilkanGalat(null);
+        terapkanTahap();
+        kolomDaftarNama.requestFocusInWindow();
+    }
+
+    /** Daftar akun mahasiswa baru, lalu kembali ke mode login. */
+    private void daftarAkun() {
+        tampilkanGalat(null);
+        try {
+            int angkatan;
+            try {
+                angkatan = Integer.parseInt(
+                        kolomDaftarAngkatan.getText().trim());
+            } catch (NumberFormatException nfe) {
+                throw new GalatBisnis(
+                        "Tahun angkatan harus angka (mis. 2024).");
+            }
+            AuthController.daftarAkun(
+                    kolomDaftarNama.getText(),
+                    kolomDaftarNim.getText(),
+                    kolomDaftarEmail.getText(),
+                    new String(kolomDaftarSandi.getPassword()),
+                    new String(kolomDaftarKonfirmasi.getPassword()),
+                    (String) comboFakultas.getSelectedItem(),
+                    angkatan);
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Akun berhasil dibuat. Silakan masuk dengan NIM/email "
+                            + "dan kata sandi yang baru dibuat.",
+                    "Pendaftaran Berhasil",
+                    javax.swing.JOptionPane.INFORMATION_MESSAGE);
+            modeDaftar = false;
+            tahap = 1;
+            sesi.setTantanganOtp(null);
+            kolomKode.setText("");
+            kolomEmail.setText(kolomDaftarEmail.getText().trim());
+            tampilkanGalat(null);
+            terapkanTahap();
+            kolomSandi.requestFocusInWindow();
+        } catch (GalatBisnis e) {
+            tampilkanGalat(e.getMessage());
+        } catch (Exception e) {
+            tampilkanGalat("Gagal membuat akun. Mohon periksa koneksi Anda. ("
+                    + e.getMessage() + ")");
+        }
     }
 }

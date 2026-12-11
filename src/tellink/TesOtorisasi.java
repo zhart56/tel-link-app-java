@@ -60,6 +60,7 @@ public final class TesOtorisasi {
             notifikasiDanBadge();
             wizardSurvey();
             rekomendasiKeDetail();
+            registrasiAkun();
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("TES BERHENTI: " + e.getMessage());
@@ -111,15 +112,17 @@ public final class TesOtorisasi {
                         } catch (Exception e) { lempar(e); }
                     }
                 });
-        cekGalat("No.70 Pengurus: simpan media sosial ditolak controller",
-                "Hanya Ketua", new Runnable() {
-                    @Override public void run() {
-                        try {
-                            DashboardController.simpanMedsos(pengurus, "Instagram",
-                                    "ukmbasket", "https://instagram.com/ukmbasket");
-                        } catch (Exception e) { lempar(e); }
-                    }
-                });
+        // Media sosial dikelola Ketua DAN Pengurus (FR-07, 11-12-2026).
+        DashboardController.simpanMedsos(pengurus, "Instagram",
+                "ukmbasket", "https://instagram.com/ukmbasket");
+        boolean medsosTersimpan = Database.angka(
+                "SELECT COUNT(*) FROM media_sosial WHERE ukm_id = 1 "
+                        + "AND username = 'ukmbasket'", p()) == 1;
+        cek("No.70 Pengurus: menyimpan media sosial UKM berhasil",
+                medsosTersimpan);
+        Database.eksekusi(
+                "DELETE FROM media_sosial WHERE ukm_id = 1 "
+                        + "AND username = 'ukmbasket'", p());
 
         // ---- Anggota / mahasiswa anggota UKM (No. 68-69) ----
         Sesi anggota = anggotaMusikJazz();
@@ -152,6 +155,16 @@ public final class TesOtorisasi {
                     @Override public void run() {
                         try {
                             EventKelolaController.hapusEvent(anggota, 1);
+                        } catch (Exception e) { lempar(e); }
+                    }
+                });
+        cekGalat("No.69 Anggota: mengubah media sosial ditolak controller",
+                "Hanya Ketua atau Pengurus", new Runnable() {
+                    @Override public void run() {
+                        try {
+                            DashboardController.simpanMedsos(anggota,
+                                    "Instagram", "musikjazz",
+                                    "https://instagram.com/musikjazz");
                         } catch (Exception e) { lempar(e); }
                     }
                 });
@@ -299,6 +312,72 @@ public final class TesOtorisasi {
         }
         cek("No.79 setiap kartu rekomendasi memiliki data detail UKM (P003)",
                 detailTersedia);
+    }
+
+    // ------------------------------------------------- daftar akun (P001)
+    private static void registrasiAkun() throws Exception {
+        // No. 86 (REQ-32): daftar akun baru pada P001 lalu dapat login.
+        final String nim = "9900000001";
+        final String email = "calon.mahasiswa@student.ac.id";
+        AuthController.daftarAkun("Calon Mahasiswa Uji", nim, email,
+                "ujicoba123", "ujicoba123", "Fakultas Informatika", 2024);
+        cek("No.86 daftar akun baru tersimpan",
+                Database.angka("SELECT COUNT(*) FROM users "
+                        + "WHERE email = :e", p("e", email)) == 1);
+        Sesi baru = login(email, "ujicoba123");
+        cek("No.86 akun baru dapat login sebagai mahasiswa",
+                baru.sudahMasuk() && "mahasiswa".equals(baru.user().role)
+                        && baru.mahasiswa() != null
+                        && nim.equals(baru.mahasiswa().nim));
+
+        // No. 87 (REQ-33): e-mail/NIM duplikat dan sandi pendek ditolak.
+        cekGalat("No.87 e-mail duplikat ditolak", "sudah terdaftar",
+                new Runnable() {
+                    @Override public void run() {
+                        try {
+                            AuthController.daftarAkun("Orang Lain", "9900000009",
+                                    email, "ujicoba123", "ujicoba123",
+                                    "Fakultas Informatika", 2024);
+                        } catch (Exception e) { lempar(e); }
+                    }
+                });
+        cekGalat("No.87 NIM duplikat ditolak", "NIM sudah terdaftar",
+                new Runnable() {
+                    @Override public void run() {
+                        try {
+                            AuthController.daftarAkun("Orang Lain", nim,
+                                    "lain.mahasiswa@student.ac.id",
+                                    "ujicoba123", "ujicoba123",
+                                    "Fakultas Informatika", 2024);
+                        } catch (Exception e) { lempar(e); }
+                    }
+                });
+        cekGalat("No.87 kata sandi kurang dari 6 karakter ditolak",
+                "minimal 6", new Runnable() {
+                    @Override public void run() {
+                        try {
+                            AuthController.daftarAkun("Orang Lain", "9900000008",
+                                    "pendek.mahasiswa@student.ac.id",
+                                    "abc", "abc", "Fakultas Informatika", 2024);
+                        } catch (Exception e) { lempar(e); }
+                    }
+                });
+        cekGalat("No.87 konfirmasi kata sandi tidak cocok ditolak",
+                "tidak cocok", new Runnable() {
+                    @Override public void run() {
+                        try {
+                            AuthController.daftarAkun("Orang Lain", "9900000007",
+                                    "beda.mahasiswa@student.ac.id",
+                                    "ujicoba123", "ujicoba456",
+                                    "Fakultas Informatika", 2024);
+                        } catch (Exception e) { lempar(e); }
+                    }
+                });
+
+        Database.eksekusi("DELETE FROM mahasiswa WHERE NIM = :nim",
+                p("nim", nim));
+        Database.eksekusi("DELETE FROM users WHERE email = :e",
+                p("e", email));
     }
 
     // ----------------------------------------------------------- utilitas

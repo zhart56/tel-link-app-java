@@ -121,10 +121,10 @@ public final class DashboardController {
      */
     public static void simpanMedsos(Sesi sesi, String platform, String username, String url)
             throws SQLException {
-        // FR-07: media sosial bagian dari profil — hanya Ketua UKM.
-        if (!sesi.bolehUbahProfil()) {
+        // FR-07: media sosial dikelola Ketua dan Pengurus UKM aktif.
+        if (!sesi.bolehUbahMedsos()) {
             throw new GalatBisnis(
-                    "Hanya Ketua UKM aktif yang dapat mengubah media sosial.");
+                    "Hanya Ketua atau Pengurus UKM aktif yang dapat mengubah media sosial.");
         }
         PengurusUKM aktif = ukmAktif(sesi);
         String u = url == null ? "" : url.trim();
@@ -156,6 +156,11 @@ public final class DashboardController {
     }
 
     public static void hapusMedsos(Sesi sesi, int mediaSosialId) throws SQLException {
+        // FR-07: media sosial dikelola Ketua dan Pengurus UKM aktif.
+        if (!sesi.bolehUbahMedsos()) {
+            throw new GalatBisnis(
+                    "Hanya Ketua atau Pengurus UKM aktif yang dapat mengubah media sosial.");
+        }
         PengurusUKM aktif = ukmAktif(sesi);
         DataUKM.hapusMediaSosial(aktif.ukmId, mediaSosialId);
     }

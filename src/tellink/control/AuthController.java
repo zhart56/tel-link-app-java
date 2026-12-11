@@ -114,6 +114,74 @@ public final class AuthController {
         sesi.setTantanganOtp(null);
     }
 
+    /**
+     * Daftar akun mahasiswa baru pada mode Daftar Akun P001.
+     * E-mail dan NIM harus unik; sandi minimal 6 karakter. Akun dibuat
+     * dengan peran {@code mahasiswa} beserta profil mahasiswa.
+     */
+    public static void daftarAkun(String nama, String nim, String email,
+                                  String sandi, String konfirmasiSandi,
+                                  String fakultas, int angkatan)
+            throws SQLException {
+        String namaBersih = nama == null ? "" : nama.trim();
+        String nimBersih = nim == null ? "" : nim.trim();
+        String emailBersih =
+                (email == null ? "" : email.trim()).toLowerCase();
+        String fakultasBersih =
+                fakultas == null ? "" : fakultas.trim();
+        String sandiBersih = sandi == null ? "" : sandi;
+        if (namaBersih.isEmpty() || namaBersih.length() > 100) {
+            throw new GalatBisnis("Nama wajib diisi (maksimal 100 karakter).");
+        }
+        if (!nimBersih.matches("\\d{8,15}")) {
+            throw new GalatBisnis("NIM harus berisi 8 sampai 15 angka.");
+        }
+        if (!emailBersih.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")
+                || emailBersih.length() > 100) {
+            throw new GalatBisnis("Alamat e-mail tidak valid.");
+        }
+        if (sandiBersih.length() < 6) {
+            throw new GalatBisnis("Kata sandi minimal 6 karakter.");
+        }
+        if (konfirmasiSandi == null || !sandiBersih.equals(konfirmasiSandi)) {
+            throw new GalatBisnis("Konfirmasi kata sandi tidak cocok.");
+        }
+        if (fakultasBersih.isEmpty() || fakultasBersih.length() > 80) {
+            throw new GalatBisnis("Fakultas wajib dipilih.");
+        }
+        if (angkatan < 2000 || angkatan > 2100) {
+            throw new GalatBisnis("Tahun angkatan tidak valid.");
+        }
+        if (tellink.util.Database.angka(
+                "SELECT COUNT(*) FROM users WHERE email = :email",
+                tellink.util.Database.p("email", emailBersih)) > 0) {
+            throw new GalatBisnis("Alamat e-mail sudah terdaftar.");
+        }
+        if (tellink.util.Database.angka(
+                "SELECT COUNT(*) FROM mahasiswa WHERE NIM = :nim",
+                tellink.util.Database.p("nim", nimBersih)) > 0) {
+            throw new GalatBisnis("NIM sudah terdaftar.");
+        }
+        int idUser = tellink.util.Database.eksekusiKunci(
+                "INSERT INTO users (email, password, name, role) "
+                        + "VALUES (:email, :sandi, :nama, 'mahasiswa')",
+                tellink.util.Database.p(
+                        "email", emailBersih,
+                        "sandi", sandiBersih,
+                        "nama", namaBersih));
+        if (idUser <= 0) {
+            throw new GalatBisnis("Gagal membuat akun. Coba lagi.");
+        }
+        tellink.util.Database.eksekusi(
+                "INSERT INTO mahasiswa (user_id, NIM, fakultas, angkatan) "
+                        + "VALUES (:uid, :nim, :fakultas, :angkatan)",
+                tellink.util.Database.p(
+                        "uid", idUser,
+                        "nim", nimBersih,
+                        "fakultas", fakultasBersih,
+                        "angkatan", angkatan));
+    }
+
     /** Perbandingan waktu-tetap untuk rahasia pendek seperti OTP/sandi demo. */
     private static boolean samaSecret(String a, String b) {
         byte[] kiri = (a == null ? "" : a).getBytes(StandardCharsets.UTF_8);
