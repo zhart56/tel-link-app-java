@@ -47,6 +47,11 @@ public class HalamanKelolaProfil extends Layar {
     private final JComboBox<String> comboPlatform = Ui.<String>combo();
     private final JTextField kolomUsername = Ui.kolom(14);
     private final JTextField kolomUrl = Ui.kolom(20);
+    // FR-04/FR-07: profil & media sosial hanya dapat diubah Ketua UKM.
+    private final JButton tombolSimpanProfil = Ui.tombol("Save Changes");
+    private final JButton tombolTambahMedsos = Ui.tombol("Tambah Tautan");
+    private final javax.swing.JLabel labelHak =
+            new javax.swing.JLabel(" ");
     private final java.util.List<Integer> idMedsos = new java.util.ArrayList<Integer>();
 
     public HalamanKelolaProfil(Aplikasi app) {
@@ -193,7 +198,7 @@ public class HalamanKelolaProfil extends Layar {
         g.gridx = 1; g.gridy = 5; g.weightx = 1;
         form.add(comboStatus, g);
 
-        JButton simpan = Ui.tombol("Save Changes");
+        JButton simpan = tombolSimpanProfil;
         g.gridx = 1; g.gridy = 6; g.weightx = 0;
         g.fill = GridBagConstraints.NONE;
         g.insets = new Insets(12, 0, 0, 0);
@@ -226,6 +231,9 @@ public class HalamanKelolaProfil extends Layar {
         ket.setFont(Ui.font(12f));
         ket.setForeground(Ui.ABU_TEKS);
         bungkus.add(ket);
+        labelHak.setFont(Ui.font(11.5f));
+        labelHak.setForeground(Ui.ABU_TEKS);
+        bungkus.add(labelHak);
         bungkus.add(Box.createVerticalStrut(16));
         form.setAlignmentX(Component.LEFT_ALIGNMENT);
         bungkus.add(form);
@@ -273,7 +281,7 @@ public class HalamanKelolaProfil extends Layar {
         form.add(kolomUrl);
         form.add(Box.createVerticalStrut(12));
 
-        JButton tambah = Ui.tombol("Tambah Tautan");
+        JButton tambah = tombolTambahMedsos;
         tambah.addActionListener(new java.awt.event.ActionListener() {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
                 jalankan("menambah media sosial", new Tugas() {
@@ -337,6 +345,13 @@ public class HalamanKelolaProfil extends Layar {
                 kolomDeskripsi.setText(ukm == null || ukm.deskripsi == null ? "" : ukm.deskripsi);
                 kolomKontak.setText(ukm == null || ukm.kontakPengurus == null ? "" : ukm.kontakPengurus);
                 comboStatus.setSelectedItem(ukm == null ? "Buka" : ukm.statusRekrutmen());
+                // FR-04/FR-07: form aktif hanya bagi Ketua UKM (admin utama).
+                boolean bolehUbah = app.sesi().bolehUbahProfil();
+                tombolSimpanProfil.setEnabled(bolehUbah);
+                tombolTambahMedsos.setEnabled(bolehUbah);
+                labelHak.setText(bolehUbah ? " "
+                        : "Profil dan media sosial hanya dapat diubah oleh "
+                          + "Ketua UKM (admin utama).");
             }
         });
     }
@@ -394,6 +409,7 @@ public class HalamanKelolaProfil extends Layar {
         kartu.add(isi);
         kartu.add(Ui.glueHorizontal());
         JButton hapus = Ui.tombolSekunder("Hapus");
+        hapus.setEnabled(app.sesi().bolehUbahProfil());
         hapus.setFont(Ui.font(11f, Font.BOLD));
         hapus.addActionListener(new java.awt.event.ActionListener() {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {

@@ -39,6 +39,13 @@ public class HalamanKelolaEvent extends Layar {
     private final JTextField kolomLokasi = Ui.kolom(16);
     private final JTextField kolomKapasitas = Ui.kolom(6);
     private final JLabel labelEdit = Ui.teks("Mode: tambah event baru");
+    // FR-14: buat/ubah/hapus event hanya untuk Ketua & Pengurus UKM aktif.
+    private final JButton tombolHapusEvent = Ui.tombolSekunder("Hapus Terpilih");
+    private final JButton tombolSimpanEvent = Ui.tombol("Simpan Event");
+    private final JButton tombolBaruEvent = Ui.tombolSekunder("Baru");
+    private final JButton tombolBadge = Ui.tombolSekunder("Terbitkan Badge Keaktifan");
+    private final JLabel labelHak = new javax.swing.JLabel(" ");
+    private boolean bolehKelola;
 
     private final JComboBox<EventPilihan> comboKehadiran = Ui.<EventPilihan>combo();
     private final JPanel panelAnggota = new JPanel();
@@ -72,7 +79,7 @@ public class HalamanKelolaEvent extends Layar {
         final JPanel kiri = Ui.kartu();
         kiri.setLayout(new BoxLayout(kiri, BoxLayout.Y_AXIS));
 
-        final JButton hapus = Ui.tombolSekunder("Hapus Terpilih");
+        final JButton hapus = tombolHapusEvent;
         hapus.setFont(Ui.font(11.5f, Font.BOLD));
         hapus.setPreferredSize(new Dimension(132, 34));
         JPanel kepalaDaftar = new JPanel();
@@ -93,6 +100,9 @@ public class HalamanKelolaEvent extends Layar {
         JPanel form = Ui.kartu();
         form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
         form.add(Ui.judul("Formulir Event", 14f));
+        labelHak.setFont(Ui.font(11.5f));
+        labelHak.setForeground(Ui.ABU_TEKS);
+        form.add(labelHak);
         form.add(Box.createVerticalStrut(10));
         form.add(Ui.labelKecil("Nama Event *"));
         form.add(Box.createVerticalStrut(3));
@@ -117,8 +127,8 @@ public class HalamanKelolaEvent extends Layar {
         form.add(labelEdit);
         form.add(Box.createVerticalStrut(10));
 
-        JButton simpan = Ui.tombol("Simpan Event");
-        JButton baru = Ui.tombolSekunder("Baru");
+        JButton simpan = tombolSimpanEvent;
+        JButton baru = tombolBaruEvent;
         simpan.setPreferredSize(new Dimension(150, 40));
         baru.setPreferredSize(new Dimension(96, 40));
         JPanel barisTombol = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
@@ -150,7 +160,7 @@ public class HalamanKelolaEvent extends Layar {
         hadir.add(Box.createVerticalStrut(10));
 
         JButton tombolHadir = Ui.tombol("Konfirmasi Kehadiran");
-        JButton tombolBadge = Ui.tombolSekunder("Terbitkan Badge Keaktifan");
+        JButton tombolBadge = this.tombolBadge;
         tombolHadir.setAlignmentX(Component.LEFT_ALIGNMENT);
         tombolHadir.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
         tombolBadge.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -210,13 +220,29 @@ public class HalamanKelolaEvent extends Layar {
 
     private Integer editId = null;
 
+    /** Aktifkan/matikan tombol kelola event menurut hak sesi (FR-14). */
+    private void aturHakAkses() {
+        tombolSimpanEvent.setEnabled(bolehKelola);
+        tombolBaruEvent.setEnabled(bolehKelola);
+        tombolHapusEvent.setEnabled(bolehKelola);
+        tombolBadge.setEnabled(bolehKelola);
+        labelHak.setText(bolehKelola ? " "
+                : "Membuat/mengubah/menghapus event hanya untuk Ketua dan "
+                  + "Pengurus UKM. Anggota dapat melihat event, mengonfirmasi "
+                  + "kehadiran, dan melihat statistik.");
+    }
+
     private void muat() {
         jalankan("memuat kelola event", new Tugas() {
             @Override public void jalankan() throws Exception {
                 if (!app.sesi().bolehPengurus()) {
                     labelEdit.setText("Halaman ini hanya untuk Pengurus UKM.");
+                    bolehKelola = false;
+                    aturHakAkses();
                     return;
                 }
+                bolehKelola = app.sesi().bolehKelolaEvent();
+                aturHakAkses();
                 EventKelolaController.HasilKelola hasil =
                         EventKelolaController.bukaKelola(app.sesi());
                 barisData.clear();
@@ -333,6 +359,7 @@ public class HalamanKelolaEvent extends Layar {
         String status = evt.tanggal.compareTo(Format.hariIni()) < 0 ? "Selesai" : "Terjadwal";
         baris.add(Ui.chip(status, Ui.warnaStatus(status)));
         JButton edit = Ui.tombolSekunder("Edit");
+        edit.setEnabled(bolehKelola);
         edit.setFont(Ui.font(11f, Font.BOLD));
         edit.addActionListener(new java.awt.event.ActionListener() {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {

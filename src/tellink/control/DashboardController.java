@@ -89,6 +89,11 @@ public final class DashboardController {
      */
     public static void simpanProfil(Sesi sesi, String bidangKegiatan, String deskripsi,
                                     String kontak, String statusRekrutmen) throws SQLException {
+        // FR-04: hanya Ketua UKM (admin utama) yang boleh mengubah profil.
+        if (!sesi.bolehUbahProfil()) {
+            throw new GalatBisnis(
+                    "Hanya Ketua UKM aktif yang dapat mengubah profil UKM.");
+        }
         PengurusUKM aktif = ukmAktif(sesi);
         String bidang = bidangKegiatan == null ? "" : bidangKegiatan.trim();
         if (bidang.isEmpty()) {
@@ -116,6 +121,11 @@ public final class DashboardController {
      */
     public static void simpanMedsos(Sesi sesi, String platform, String username, String url)
             throws SQLException {
+        // FR-07: media sosial bagian dari profil — hanya Ketua UKM.
+        if (!sesi.bolehUbahProfil()) {
+            throw new GalatBisnis(
+                    "Hanya Ketua UKM aktif yang dapat mengubah media sosial.");
+        }
         PengurusUKM aktif = ukmAktif(sesi);
         String u = url == null ? "" : url.trim();
         String nama = username == null ? "" : username.trim();

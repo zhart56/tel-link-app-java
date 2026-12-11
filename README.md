@@ -270,6 +270,7 @@ tel-link-app-java/
     --- TelLinkApp.java         # main
     --- TesKoneksi.java         # uji mandiri koneksi + kueri baca
     --- TesPendaftaran.java     # uji alur pendaftaran UKM end-to-end (UC #2 + FR-13)
+    --- TesOtorisasi.java       # kasus UAT revisi 1.1: matriks 3 aktor + notifikasi + wizard
     --- boundary/               # "boundary" - 17 layar Swing P001-P017
     --- control/                # "control"  - logika use case
     --- entity/                 # "entity"   - akses basis data + Query #1-#10
@@ -352,11 +353,17 @@ Lima tes dijalankan berurutan:
    notifikasi, anti-duplikat outbox (`ON DUPLICATE KEY UPDATE`), retry
    dengan `SELECT ... FOR UPDATE`, dead-letter tanpa galat, serta trigger
    notifikasi pendaftaran.
+6. `tellink.TesOtorisasi` - kasus UAT revisi 1.1 (33 pemeriksaan): matriks
+   otorisasi 3 aktor (Ketua penuh, Pengurus tanpa edit profil, Anggota
+   tanpa verifikasi/kelola event), penolakan wajib beralasan, notifikasi
+   diterima/ditolak, tandai terbaca + badge, wizard survey 3 bagian, dan
+   rekomendasi P014 -> detail P003. Memerlukan seed lengkap
+   (`sql/02-seed-lengkap.sql`).
 
 Bila semua `[OK]`, aplikasi pasti siap dijalankan.
 
-Hasil uji terakhir (10 Desember 2026): **17/17 + 31/31 + 20/20 + 39/39 +
-22/22 pemeriksaan lulus**. Laporan lengkap: `sql/VERIFIKASI-SQL.txt`.
+Hasil uji terakhir (11 Desember 2026): **17/17 + 31/31 + 20/20 + 39/39 +
+22/22 + 33/33 pemeriksaan lulus**. Laporan lengkap: `sql/VERIFIKASI-SQL.txt`.
 
 > Suite `TesPerbaikan` memakai fixture event yang tanggalnya digeser
 > sementara ke masa depan saat menguji skenario "event belum selesai",

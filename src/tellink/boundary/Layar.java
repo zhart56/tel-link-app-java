@@ -75,6 +75,7 @@ public abstract class Layar extends JPanel {
      * koneksi Anda.").
      */
     public void tangani(String aksi, Exception e) {
+        System.err.println("[DIALOG] " + aksi + " -> " + e);
         if (e instanceof GalatBisnis) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Tel-Link",
                     JOptionPane.WARNING_MESSAGE);

@@ -54,6 +54,11 @@ public final class EventKelolaController {
      */
     public static String simpanEvent(Sesi sesi, Integer editId, String nama, String tanggal,
                                      String lokasi, int kapasitas) throws SQLException {
+        // FR-14: kelola event hanya untuk Ketua dan Pengurus UKM aktif.
+        if (!sesi.bolehKelolaEvent()) {
+            throw new GalatBisnis(
+                    "Hanya Ketua atau Pengurus UKM aktif yang dapat mengelola event.");
+        }
         PengurusUKM aktif = DashboardController.ukmAktif(sesi);
         if (nama == null || nama.trim().isEmpty() || tanggal == null || tanggal.isEmpty()
                 || lokasi == null || lokasi.trim().isEmpty() || kapasitas <= 0) {
@@ -91,6 +96,11 @@ public final class EventKelolaController {
     }
 
     public static void hapusEvent(Sesi sesi, int eventId) throws SQLException {
+        // FR-14: hapus event hanya untuk Ketua dan Pengurus UKM aktif.
+        if (!sesi.bolehKelolaEvent()) {
+            throw new GalatBisnis(
+                    "Hanya Ketua atau Pengurus UKM aktif yang dapat mengelola event.");
+        }
         PengurusUKM aktif = DashboardController.ukmAktif(sesi);
         EventDetail event = DataEvent.detailUntukUKM(eventId, aktif.ukmId);
         if (event == null) {
@@ -201,6 +211,11 @@ public final class EventKelolaController {
      * idempoten melalui unique key {@code badge_keaktifan}.
      */
     public static String terbitkanBadge(Sesi sesi) throws SQLException {
+        // FR-10: menerbitkan badge hanya untuk Ketua dan Pengurus UKM aktif.
+        if (!sesi.bolehKelolaEvent()) {
+            throw new GalatBisnis(
+                    "Hanya Ketua atau Pengurus UKM aktif yang dapat menerbitkan badge.");
+        }
         PengurusUKM aktif = DashboardController.ukmAktif(sesi);
         java.time.LocalDate hari = java.time.LocalDate.now();
         final int tahun = hari.getMonthValue() >= 8
