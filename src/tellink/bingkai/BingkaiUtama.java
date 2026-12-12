@@ -3,6 +3,7 @@ package tellink.bingkai;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -375,11 +376,18 @@ public class BingkaiUtama extends JFrame implements Aplikasi {
         kiriJudul.setLayout(new BoxLayout(kiriJudul, BoxLayout.Y_AXIS));
         labelJudul.setFont(Ui.font(20f, Font.BOLD));
         labelJudul.setForeground(Ui.TEKS);
+        labelJudul.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                labelJudul.getPreferredSize().height));
+        labelJudul.setAlignmentX(Component.LEFT_ALIGNMENT);
         kiriJudul.add(labelJudul);
         labelSubjudul.setFont(Ui.font(12f));
         labelSubjudul.setForeground(Ui.ABU_TEKS);
+        labelSubjudul.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                labelSubjudul.getPreferredSize().height));
+        labelSubjudul.setAlignmentX(Component.LEFT_ALIGNMENT);
         kiriJudul.add(labelSubjudul);
-        atas.add(kiriJudul, BorderLayout.WEST);
+        // CENTER agar judul tidak terpotong oleh lebar preferred.
+        atas.add(kiriJudul, BorderLayout.CENTER);
 
         JPanel kanan = new JPanel();
         kanan.setOpaque(false);

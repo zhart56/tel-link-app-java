@@ -173,6 +173,7 @@ public final class TesOtorisasi {
                 });
 
         // ---- alasan penolakan wajib (No. 67, REQ-27) ----
+        java.util.Set<Integer> notifBudiAwal = idNotifikasi(1);
         final int id = DataPendaftaran.simpan(1, 2,
                 "0812-7777-0001", "Motivasi uji otorisasi.");
         try {
@@ -203,6 +204,7 @@ public final class TesOtorisasi {
                     statusDitolak);
         } finally {
             bersihkanPendaftaran(id, 1);
+            hapusNotifikasiBaru(1, notifBudiAwal);
         }
     }
 

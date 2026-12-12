@@ -43,30 +43,53 @@ public final class AmbangScreenshot {
             final Sesi sesiFinal = sesi;
             final File folderFinal = new File(folder);
             final String peranFinal = peran[a];
+            // Buat bingkai + daftar layar di EDT, lalu tampilkan/tangkap satu
+            // per satu dengan jeda DI LUAR EDT agar animasi transisi selesai
+            // (sleep di EDT membekukan animasi di tengah fade).
+            final tellink.bingkai.BingkaiUtama[] wadah =
+                    new tellink.bingkai.BingkaiUtama[1];
+            final java.util.List<Layar>[] daftar =
+                    new java.util.List[1];
             SwingUtilities.invokeAndWait(new Runnable() {
                 @Override public void run() {
                     try {
                         tellink.bingkai.BingkaiUtama b =
                                 new tellink.bingkai.BingkaiUtama(sesiFinal);
                         b.setVisible(true);
-                        for (Layar l : kumpulkan(b.getContentPane())) {
-                            try {
-                                l.refresh(argumenUntuk(l.kodeLayar()));
-                            } catch (Throwable diabaikan) {
-                                // layar tetap ditangkap walau refresh bermasalah
-                            }
-                            b.tampilkan(l.kodeLayar(), argumenUntuk(l.kodeLayar()));
-                            // P016: pilih pendaftar pertama agar panel detail terisi
-                            if ("P016".equals(l.kodeLayar())) {
-                                klikKartuPertama(b.getContentPane());
-                            }
-                            Thread.sleep(300);
-                            simpan(b, l.kodeLayar() + "-" + peranFinal, folderFinal);
-                        }
-                        b.dispose();
+                        wadah[0] = b;
+                        daftar[0] = kumpulkan(b.getContentPane());
                     } catch (Throwable t) {
                         t.printStackTrace();
                     }
+                }
+            });
+            if (wadah[0] == null) continue;
+            final tellink.bingkai.BingkaiUtama b = wadah[0];
+            for (final Layar l : daftar[0]) {
+                SwingUtilities.invokeAndWait(new Runnable() {
+                    @Override public void run() {
+                        try {
+                            l.refresh(argumenUntuk(l.kodeLayar()));
+                        } catch (Throwable diabaikan) {
+                            // layar tetap ditangkap walau refresh bermasalah
+                        }
+                        b.tampilkan(l.kodeLayar(), argumenUntuk(l.kodeLayar()));
+                        // P016: pilih pendaftar pertama agar panel detail terisi
+                        if ("P016".equals(l.kodeLayar())) {
+                            klikKartuPertama(b.getContentPane());
+                        }
+                    }
+                });
+                Thread.sleep(2000);
+                SwingUtilities.invokeAndWait(new Runnable() {
+                    @Override public void run() {
+                        simpan(b, l.kodeLayar() + "-" + peranFinal, folderFinal);
+                    }
+                });
+            }
+            SwingUtilities.invokeAndWait(new Runnable() {
+                @Override public void run() {
+                    b.dispose();
                 }
             });
         }

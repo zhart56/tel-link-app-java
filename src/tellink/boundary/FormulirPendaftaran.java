@@ -119,9 +119,13 @@ public class FormulirPendaftaran extends Layar {
                 + "<br>menerima notifikasi."));
         panelLangkah.add(tiga, "3");
 
-        // bungkus dalam wadah FlowLayout agar lebar kartu mengikuti kartu
-        // terlebar (isi langkah 1), tidak direntang selebar area konten
-        JPanel wadah = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        // Kartu langkah diperlebar (760px) dan ditengahkan agar formulir
+        // tidak sempit di kiri; wadah FlowLayout CENTER.
+        for (JPanel kartu : new JPanel[] { satu, dua, tiga }) {
+            kartu.setPreferredSize(new Dimension(760,
+                    kartu.getPreferredSize().height));
+        }
+        JPanel wadah = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
         wadah.setOpaque(false);
         wadah.add(panelLangkah);
 

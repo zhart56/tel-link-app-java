@@ -2,6 +2,7 @@ package tellink.boundary;
 
 import java.awt.BorderLayout;
 import java.awt.Component;
+import java.awt.Dimension;
 import java.awt.Font;
 
 import javax.swing.BorderFactory;
@@ -73,12 +74,18 @@ public class HalamanDetailEvent extends Layar {
         kartu.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel nama = Ui.judul(ev.namaEvent, 20f);
+        nama.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                nama.getPreferredSize().height));
+        nama.setAlignmentX(Component.LEFT_ALIGNMENT);
         kartu.add(nama);
         kartu.add(Box.createVerticalStrut(4));
 
         JLabel sponsoring = Ui.teks(ev.namaUKM + "  ·  " + ev.bidangKegiatan);
         sponsoring.setFont(Ui.font(12.5f, Font.BOLD));
         sponsoring.setForeground(Ui.MERAH_MUDA);
+        sponsoring.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                sponsoring.getPreferredSize().height));
+        sponsoring.setAlignmentX(Component.LEFT_ALIGNMENT);
         kartu.add(sponsoring);
         kartu.add(Box.createVerticalStrut(16));
 
@@ -86,6 +93,7 @@ public class HalamanDetailEvent extends Layar {
         JPanel info = new JPanel(new java.awt.GridLayout(0, 2, 14, 14));
         info.setOpaque(false);
         info.setAlignmentX(Component.LEFT_ALIGNMENT);
+        info.setMaximumSize(new Dimension(Integer.MAX_VALUE, 190));
         info.add(kotakInfo("Tanggal", Format.tanggal(ev.tanggal)));
         info.add(kotakInfo("Lokasi", ev.lokasi == null ? "-" : ev.lokasi));
         info.add(kotakInfo("Kapasitas", ev.kapasitas + " peserta"));

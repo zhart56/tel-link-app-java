@@ -30,9 +30,10 @@ public class HalamanNotifikasi extends Layar {
     private final JPanel daftarPanel = new JPanel();
     private final JLabel labelInfo = Ui.teks(" ");
     {
-        // Beri ruang 4px di kanan agar glyph terakhir tidak terpotong
-        // (metrik font HiDPI kadang kurang lebar).
-        labelInfo.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
+        // Lebar penuh agar teks tidak terpotong (metrik font HiDPI).
+        labelInfo.setMaximumSize(new java.awt.Dimension(Integer.MAX_VALUE,
+                labelInfo.getPreferredSize().height));
+        labelInfo.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
     }
 
     public HalamanNotifikasi(Aplikasi app) {
@@ -253,6 +254,9 @@ public class HalamanNotifikasi extends Layar {
                 + (n.dibaca ? "  ·  Sudah dibaca" : "  ·  Belum dibaca"));
         waktu.setFont(Ui.font(11f));
         waktu.setForeground(Ui.ABU_LEMBUT);
+        waktu.setMaximumSize(new java.awt.Dimension(Integer.MAX_VALUE,
+                waktu.getPreferredSize().height));
+        waktu.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
         isi.add(waktu);
 
         kartu.add(kotakIkon);

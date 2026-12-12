@@ -41,6 +41,12 @@ public class HalamanDaftarPendaftar extends Layar {
     private final JPanel panelAksi = new JPanel();
 
     private final JLabel labelInfo = Ui.teks(" ");
+    {
+        // Lebar penuh agar teks tidak terpotong (metrik font HiDPI).
+        labelInfo.setMaximumSize(new java.awt.Dimension(Integer.MAX_VALUE,
+                labelInfo.getPreferredSize().height));
+        labelInfo.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
+    }
     private final JButton tombolTerima = Ui.tombol("Terima");
     private final JButton tombolTolak = Ui.tombolSekunder("Tolak");
 

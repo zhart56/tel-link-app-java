@@ -33,6 +33,12 @@ public class HalamanStatistik extends Layar {
             Ui.<HalamanKelolaProfil.UkPilihan>combo();
     private final JPanel panelAngka = new JPanel(new GridBagLayout());
     private final JLabel labelCatatan = Ui.teks(" ");
+    {
+        // Lebar penuh agar catatan tidak terpotong (metrik font HiDPI).
+        labelCatatan.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                labelCatatan.getPreferredSize().height));
+        labelCatatan.setAlignmentX(Component.LEFT_ALIGNMENT);
+    }
 
     public HalamanStatistik(Aplikasi app) {
         super(app, "P015", "Statistik Aktivitas UKM");

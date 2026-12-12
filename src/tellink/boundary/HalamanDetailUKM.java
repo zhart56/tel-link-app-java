@@ -132,8 +132,12 @@ public class HalamanDetailUKM extends Layar {
                 JPanel baris = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
                 baris.setOpaque(false);
                 baris.add(Ui.chip(m.platform, new Color(0x55, 0x5F, 0x6B)));
+                String urlTampil = m.url == null ? "" : m.url;
+                if (urlTampil.length() > 48) {
+                    urlTampil = urlTampil.substring(0, 45) + "...";
+                }
                 JLabel t = Ui.teks((m.username == null ? "" : m.username)
-                        + (m.url == null ? "" : "  —  " + m.url));
+                        + (urlTampil.isEmpty() ? "" : "  —  " + urlTampil));
                 t.setForeground(Ui.ABU_TEKS);
                 t.setFont(Ui.font(12f));
                 baris.add(t);
