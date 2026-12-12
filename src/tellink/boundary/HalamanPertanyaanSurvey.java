@@ -130,8 +130,14 @@ public class HalamanPertanyaanSurvey extends Layar {
         // --- kepala: judul bagian + bilah progres ---
         labelJudulBagian.setFont(Ui.font(16f, Font.BOLD));
         labelJudulBagian.setForeground(Ui.TEKS);
+        labelJudulBagian.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                labelJudulBagian.getPreferredSize().height));
+        labelJudulBagian.setAlignmentX(Component.LEFT_ALIGNMENT);
         labelHint.setFont(Ui.font(12.5f));
         labelHint.setForeground(Ui.ABU_TEKS);
+        labelHint.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                labelHint.getPreferredSize().height));
+        labelHint.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JPanel kepala = new JPanel();
         kepala.setOpaque(false);
@@ -143,8 +149,8 @@ public class HalamanPertanyaanSurvey extends Layar {
         kepala.add(Box.createVerticalStrut(10));
 
         // --- isi tengah bergulir ---
-        JScrollPane gulir = new JScrollPane(tumpukLangkah);
-        gulir.setBorder(BorderFactory.createEmptyBorder());
+        JScrollPane gulir = Ui.gulungBebas(tumpukLangkah);
+        gulir.getViewport().setOpaque(true);
         gulir.getViewport().setBackground(Ui.ABU_LATAR);
         gulir.setHorizontalScrollBarPolicy(
                 javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
@@ -184,15 +190,19 @@ public class HalamanPertanyaanSurvey extends Layar {
                 tombolBatal, tombolKembali, tombolLanjut, tombolSimpan);
         bawah.setOpaque(false);
 
-        JPanel isi = new JPanel(new BorderLayout(0, 12));
+        // PanelSelebar: lebar panel luar selalu mengikuti viewport
+        // scroll luar, sehingga kepala & tombol bawah tidak terpotong.
+        JPanel isi = new PanelSelebar();
+        isi.setLayout(new BorderLayout(0, 12));
+        isi.setOpaque(true);
         isi.setBackground(Ui.ABU_LATAR);
         isi.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
         isi.add(kepala, BorderLayout.NORTH);
         isi.add(gulir, BorderLayout.CENTER);
         isi.add(bawah, BorderLayout.SOUTH);
 
-        JScrollPane luar = new JScrollPane(isi);
-        luar.setBorder(BorderFactory.createEmptyBorder());
+        JScrollPane luar = Ui.gulungBebas(isi);
+        luar.getViewport().setOpaque(true);
         luar.getViewport().setBackground(Ui.ABU_LATAR);
         luar.setHorizontalScrollBarPolicy(
                 javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
@@ -546,6 +556,8 @@ public class HalamanPertanyaanSurvey extends Layar {
         JLabel d = Ui.teks(deskripsi);
         d.setFont(Ui.font(12.5f));
         d.setForeground(Ui.ABU_TEKS);
+        d.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                d.getPreferredSize().height));
         d.setAlignmentX(Component.LEFT_ALIGNMENT);
         p.add(d);
         p.add(Box.createVerticalStrut(6));

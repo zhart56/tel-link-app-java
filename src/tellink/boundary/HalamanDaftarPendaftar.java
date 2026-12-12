@@ -250,6 +250,9 @@ public class HalamanDaftarPendaftar extends Layar {
             JLabel kosong = Ui.teks("Pilih pendaftar untuk melihat detail.");
             kosong.setForeground(Ui.ABU_TEKS);
             kosong.setFont(Ui.font(12.5f));
+            kosong.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                    kosong.getPreferredSize().height));
+            kosong.setAlignmentX(Component.LEFT_ALIGNMENT);
             detailIsi.add(kosong);
             tombolTerima.setEnabled(false);
             tombolTolak.setEnabled(false);

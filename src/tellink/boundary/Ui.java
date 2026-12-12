@@ -671,6 +671,19 @@ public final class Ui {
             });
         }
 
+        /**
+         * Tinggi maksimum kartu selalu mengikuti tinggi isinya.
+         * Tanpa ini, kartu dalam daftar BoxLayout vertikal tertarik
+         * mengisi seluruh viewport saat itemnya sedikit (mis. satu
+         * notifikasi menjadi kartu raksasa setinggi layar).
+         * Lebar maksimum dibiarkan mengikuti pengaturan pemanggil.
+         */
+        @Override public Dimension getMaximumSize() {
+            Dimension maks = super.getMaximumSize();
+            Dimension pref = getPreferredSize();
+            return new Dimension(maks.width, Math.max(pref.height, 1));
+        }
+
         /** Aktifkan kartu dan pasang pengaman hover pada keturunannya. */
         @Override public Component add(Component komponen) {
             super.add(komponen);

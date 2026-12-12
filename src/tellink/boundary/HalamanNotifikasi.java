@@ -235,11 +235,13 @@ public class HalamanNotifikasi extends Layar {
 
         JLabel judul = Ui.teks(n.judul);
         judul.setFont(Ui.font(13.5f, Font.BOLD));
+        judul.setAlignmentX(Component.LEFT_ALIGNMENT);
         isi.add(judul);
         isi.add(Box.createVerticalStrut(3));
 
         JPanel barisKategori = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         barisKategori.setOpaque(false);
+        barisKategori.setAlignmentX(Component.LEFT_ALIGNMENT);
         String kategori = n.kategori == null ? "Sistem" : n.kategori;
         barisKategori.add(Ui.chip(kategori, warnaKategori(kategori)));
         isi.add(barisKategori);
@@ -248,6 +250,7 @@ public class HalamanNotifikasi extends Layar {
         JLabel pesan = Ui.teksBungkus(n.pesan == null ? "" : n.pesan, 600);
         pesan.setFont(Ui.font(12f));
         pesan.setForeground(Ui.ABU_TEKS);
+        pesan.setAlignmentX(Component.LEFT_ALIGNMENT);
         isi.add(pesan);
         isi.add(Box.createVerticalStrut(6));
         JLabel waktu = Ui.teks(Format.waktu(n.tanggal)
@@ -259,8 +262,12 @@ public class HalamanNotifikasi extends Layar {
         waktu.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
         isi.add(waktu);
 
+        kotakIkon.setAlignmentY(Component.TOP_ALIGNMENT);
+        isi.setAlignmentY(Component.TOP_ALIGNMENT);
+        titik.setAlignmentY(Component.TOP_ALIGNMENT);
         kartu.add(kotakIkon);
         kartu.add(isi);
+        kartu.add(titik);
         kartu.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override public void mouseClicked(java.awt.event.MouseEvent e) {
                 terpilih = n;

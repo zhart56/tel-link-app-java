@@ -80,7 +80,7 @@ public class HalamanDetailSertifikat extends Layar {
         kop.setAlignmentX(Component.CENTER_ALIGNMENT);
         kartu.add(kop);
 
-        JLabel sub = Ui.teks("Keaktifan Units Kegiatan Mahasiswa");
+        JLabel sub = Ui.teks("Keaktifan Unit Kegiatan Mahasiswa");
         sub.setFont(Ui.font(11.5f));
         sub.setForeground(Ui.ABU_LEMBUT);
         sub.setAlignmentX(Component.CENTER_ALIGNMENT);
