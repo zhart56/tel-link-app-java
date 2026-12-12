@@ -362,23 +362,21 @@ public class HalamanUtamaUKM extends Layar {
             this.dasar = dasar;
             setOpaque(false);
             setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-            // Margin kiri header 0 agar pil kategori sejajar tepi teks isi.
-            setBorder(BorderFactory.createEmptyBorder(12, 0, 12, 14));
+            // Margin kiri header sama dengan isi kartu (15) agar pil sejajar.
+            setBorder(BorderFactory.createEmptyBorder(12, 15, 12, 15));
 
-            JPanel barisAtas = new JPanel();
+            // BorderLayout: kategori pasti menempel tepi kiri isi header,
+            // status menempel tepi kanan (tidak bergantung hitungan glue).
+            JPanel barisAtas = new JPanel(new BorderLayout(8, 0));
             barisAtas.setOpaque(false);
-            barisAtas.setLayout(new BoxLayout(barisAtas, BoxLayout.X_AXIS));
             barisAtas.setAlignmentX(Component.LEFT_ALIGNMENT);
-            // sebelumnya dijepit 26px — pada font besar pil kategori/status
-            // terpotong; beri ruang longgar
             barisAtas.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
 
             LabelPil kategori = new LabelPil(u.bidangKegiatan == null
                     ? "UKM" : u.bidangKegiatan, Ui.PUTIH, gelap(dasar),
                     10.5f, 5, 4, 11);
             kategori.setMaximumSize(kategori.getPreferredSize());
-            barisAtas.add(kategori);
-            barisAtas.add(Box.createHorizontalGlue());
+            barisAtas.add(kategori, BorderLayout.WEST);
 
             // Status memakai pil solid seperti kategori agar terbaca jelas:
             // Buka = putih tegas, Tutup = gelap tegas.
@@ -387,7 +385,7 @@ public class HalamanUtamaUKM extends Layar {
                     buka ? Ui.PUTIH : new Color(0x00, 0x00, 0x00, 150),
                     buka ? Ui.MERAH_GELAP : Ui.PUTIH, 10.5f, 5, 10, 11);
             status.setMaximumSize(status.getPreferredSize());
-            barisAtas.add(status);
+            barisAtas.add(status, BorderLayout.EAST);
             add(barisAtas);
 
             add(Box.createVerticalGlue());
