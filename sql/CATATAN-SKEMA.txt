@@ -1,1 +1,0 @@
-REQ: tambah kolom pendaftaran.riwayat_status VARCHAR(255) NULL

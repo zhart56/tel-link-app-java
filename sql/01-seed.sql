@@ -7,17 +7,20 @@
 USE tel_link;
 
 -- ---------- 1. Pengguna 1-6 ----------
--- Password demo sengaja plaintext untuk prototipe; lihat README.md.
-INSERT INTO users (user_id, email, password, name, role) VALUES
-(1, 'budi@student.ac.id',  'rahasia_budi',  'Budi Santoso',  'mahasiswa'),
-(2, 'siti@student.ac.id',  'rahasia_siti',  'Siti Rahma',    'mahasiswa'),
-(3, 'andi@student.ac.id',  'rahasia_andi',  'Andi Wijaya',   'pengurus_ukm'),
-(4, 'dewi@student.ac.id',  'rahasia_dewi',  'Dewi Lestari',  'pengurus_ukm'),
-(5, 'rizky@student.ac.id', 'rahasia_rizky', 'Rizky Pratama', 'pengurus_ukm'),
-(6, 'farah@student.ac.id', 'rahasia_farah', 'Farah Amalia',  'pengurus_ukm')
+-- Sandi demo plaintext untuk prototipe akademik (lihat README.md).
+-- totp_secret: rahasia TOTP demo agar login simulasi dapat
+-- langsung memakai kode authenticator (Google/Microsoft Authenticator).
+INSERT INTO users (user_id, email, password, name, role, totp_secret) VALUES
+(1, 'budi@student.ac.id',  'rahasia_budi',  'Budi Santoso',  'mahasiswa', 'JBSWY3DPEHPK3PXP'),
+(2, 'siti@student.ac.id',  'rahasia_siti',  'Siti Rahma',    'mahasiswa', 'JBSWY3DPEHPK3PXQ'),
+(3, 'andi@student.ac.id',  'rahasia_andi',  'Andi Wijaya',   'pengurus_ukm', 'JBSWY3DPEHPK3PXR'),
+(4, 'dewi@student.ac.id',  'rahasia_dewi',  'Dewi Lestari',  'pengurus_ukm', 'JBSWY3DPEHPK3PXS'),
+(5, 'rizky@student.ac.id', 'rahasia_rizky', 'Rizky Pratama', 'pengurus_ukm', 'JBSWY3DPEHPK3PXT'),
+(6, 'farah@student.ac.id', 'rahasia_farah', 'Farah Amalia',  'pengurus_ukm', 'JBSWY3DPEHPK3PXU')
 ON DUPLICATE KEY UPDATE
     email = VALUES(email), password = VALUES(password),
-    name = VALUES(name), role = VALUES(role);
+    name = VALUES(name), role = VALUES(role),
+    totp_secret = VALUES(totp_secret);
 
 -- ---------- 2. Profil mahasiswa 1-3 ----------
 INSERT INTO mahasiswa (user_id, NIM, fakultas, angkatan) VALUES
@@ -45,9 +48,9 @@ ON DUPLICATE KEY UPDATE
     bidang_kegiatan = VALUES(bidang_kegiatan),
     kontak_pengurus = VALUES(kontak_pengurus), status = VALUES(status);
 
--- ---------- 4. Kepengurusan: 7 baris ----------
--- User 1-2 tetap ber-role mahasiswa meskipun/info menjadi pengurus.
--- User 3 mengelola dua UKM. Rizky (user 5) berlevel Pengurus.
+-- ---------- 4. Kepengurusan (7 baris) ----------
+-- Budi & Siti berperan ganda: mahasiswa sekaligus pengurus UKM.
+-- Andi mengelola dua UKM (Ketua Basket, Pengurus Paduan Suara).
 INSERT INTO pengurus_ukm (user_id, ukm_id, admin_level, jabatan) VALUES
 (3, 1, 'Ketua',    'Ketua Umum'),
 (4, 2, 'Ketua',    'Ketua Umum'),
@@ -80,12 +83,10 @@ INSERT INTO pendaftaran (pendaftaran_id, user_id, ukm_id, tanggal_daftar,
                          alasan_penolakan) VALUES
 (1, 1, 1, '2026-09-02', 'Diterima', 5,
     '0812-1111-2222',
-    'Ingin menambah pengalaman basket.'
-    , NULL),
+    'Ingin menambah pengalaman basket.', NULL),
 (2, 2, 3, '2026-10-01', 'Menunggu Verifikasi', NULL,
     '0813-2222-3333',
-    'Ingin berkembang dalam musik paduan suara.'
-    , NULL),
+    'Ingin berkembang dalam musik paduan suara.', NULL),
 (3, 3, 4, '2026-09-25', 'Ditolak', 5,
     '0814-3333-4444',
     'Tertarik dengan teknologi dan ingin mencoba line follower.',
@@ -207,13 +208,13 @@ INSERT INTO survey_jawaban (user_id, semester, tujuan, jenis_kegiatan,
                              komitmen_waktu, waktu_latihan, kesediaan_lomba,
                              diperbarui) VALUES
 (1, 1, 'Belajar dan berkarya',
-    'Olahraga, teknologi, dan departing proyek kampus',
+    'Olahraga, teknologi, dan proyek kampus',
     '3-5 jam per minggu', '2-3 kali per minggu', 'Ya', '2026-09-10 09:00:00'),
 (2, 1, 'Menemukan teman dan berkarya',
     'Musik, tari tradisional, dan paduan suara',
     '2-4 jam per minggu', '1-2 kali per minggu', 'Ya', '2026-10-05 10:00:00'),
 (3, 1, 'Mengembangkan minat teknologi',
-    'Robotika, progamming, dan workshop',
+    'Robotika, programming, dan workshop',
     '3-5 jam per minggu', '2 kali per minggu', 'Ya', '2026-09-28 11:00:00')
 ON DUPLICATE KEY UPDATE
     semester = VALUES(semester), tujuan = VALUES(tujuan),

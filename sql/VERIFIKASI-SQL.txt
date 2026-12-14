@@ -34,8 +34,8 @@ DB uji  : tel_link_uji  (DB pengembangan tel_link tidak disentuh)
 [LULUS] UPDATE Ditolak tanpa alasan ditolak -> UPDATE ditolak database ((4025, 'CONSTRAINT `chk_pendaftaran_alasan` failed for `tel_link_uji`.`pendaftaran`'))
 
 [7] Idempotensi migrasi & seed
-    03-migrasi.sql: 58 pernyataan dijalankan
-    03-migrasi.sql: 58 pernyataan dijalankan
+    03-migrasi.sql: 62 pernyataan dijalankan
+    03-migrasi.sql: 62 pernyataan dijalankan
 [LULUS] 03-migrasi.sql dua kali -> 03-migrasi.sql dua kali tanpa error
     01-seed.sql: 19 pernyataan dijalankan
     02-seed-lengkap.sql: 18 pernyataan dijalankan

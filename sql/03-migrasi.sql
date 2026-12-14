@@ -1,8 +1,8 @@
 -- ============================================================
 -- Tel-Link 03 - Migrasi Basis Data (idempoten)
 -- --------------------------------------------------------
--- Untuk MENGHEMAT instalasi lama (dari skema versi sebelumnya) menuju
--- skema Tel-Link Revisi G.
+-- Untuk instalasi yang masih memakai skema lama,
+-- naikkan ke skema Tel-Link saat ini (00-schema.sql).
 --
 -- Sifat: aman dijalankan berulang kali. Semua penambahan kolom
 -- memakai penjaga information_schema.COLUMNS; tabel/view/trigger
@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS users (
     password   VARCHAR(255) NOT NULL,
     name       VARCHAR(100) NOT NULL,
     role       ENUM('mahasiswa', 'pengurus_ukm') NOT NULL DEFAULT 'mahasiswa',
+    totp_secret VARCHAR(32) NULL,
     created_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (user_id),
     UNIQUE KEY uq_users_email (email),
@@ -236,6 +237,15 @@ CREATE TABLE IF NOT EXISTS survey_jawaban (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
 -- ---------- 2. Kolom baru pada tabel yang sudah ada ----------
+-- 2.0 users.totp_secret (rahasia authenticator/TOTP login)
+SET @sql = (SELECT IF(COUNT(*) = 0,
+    'ALTER TABLE users ADD COLUMN totp_secret VARCHAR(32) NULL',
+    'DO 0')
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users'
+      AND COLUMN_NAME = 'totp_secret');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
 -- 2.1 pendaftaran.kontak
 SET @sql = (SELECT IF(COUNT(*) = 0,
     'ALTER TABLE pendaftaran ADD COLUMN kontak VARCHAR(100) NULL',

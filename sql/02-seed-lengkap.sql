@@ -1,8 +1,8 @@
 -- ============================================================
 -- Tel-Link 02 - Data Tambahan (opsional)
 -- Jalankan SETELAH 00-schema.sql dan 01-seed.sql.
--- Aman dijalankan berulang kali (idempoten): memakai
--- INSERT ... ON DUPLICATE KEY UPDATE dan kunci unik tabel.
+-- Aman dijalankan berulang kali (idempoten):
+-- memakai INSERT ... ON DUPLICATE KEY UPDATE.
 --
 -- Isi: pengguna 7-14, UKM 6-10, event 5-11, pendaftaran 4-10,
 --       media sosial, minat, notifikasi, sertifikat, kehadiran,
@@ -14,18 +14,19 @@ USE tel_link;
 -- ---------- 1. Pengguna tambahan (user_id 7 - 14) ----------
 -- 7-11  : mahasiswa baru (login memakai NIM maupun email)
 -- 12-14 : pengurus baru untuk UKM 6-10
-INSERT INTO users (user_id, email, password, name, role) VALUES
-(7,  'nina@student.ac.id',  'rahasia_nina',  'Nina Kurnia',    'mahasiswa'),
-(8,  'doni@student.ac.id',  'rahasia_doni',  'Doni Saputra',   'mahasiswa'),
-(9,  'maya@student.ac.id',  'rahasia_maya',  'Maya Anggraini', 'mahasiswa'),
-(10, 'rudi@student.ac.id',  'rahasia_rudi',  'Rudi Hartono',   'mahasiswa'),
-(11, 'lisa@student.ac.id',  'rahasia_lisa',  'Lisa Puspita',   'mahasiswa'),
-(12, 'yoga@student.ac.id',  'rahasia_yoga',  'Yoga Pratama',   'pengurus_ukm'),
-(13, 'tari@student.ac.id',  'rahasia_tari',  'Tari Wulandari', 'pengurus_ukm'),
-(14, 'hendra@student.ac.id','rahasia_hendra','Hendra Gunawan', 'pengurus_ukm')
+INSERT INTO users (user_id, email, password, name, role, totp_secret) VALUES
+(7,  'nina@student.ac.id',  'rahasia_nina',  'Nina Kurnia',    'mahasiswa', 'JBSWY3DPEHPK3PXV'),
+(8,  'doni@student.ac.id',  'rahasia_doni',  'Doni Saputra',   'mahasiswa', 'JBSWY3DPEHPK3PXW'),
+(9,  'maya@student.ac.id',  'rahasia_maya',  'Maya Anggraini', 'mahasiswa', 'JBSWY3DPEHPK3PXX'),
+(10, 'rudi@student.ac.id',  'rahasia_rudi',  'Rudi Hartono',   'mahasiswa', 'JBSWY3DPEHPK3PXY'),
+(11, 'lisa@student.ac.id',  'rahasia_lisa',  'Lisa Puspita',   'mahasiswa', 'JBSWY3DPEHPK3PXZ'),
+(12, 'yoga@student.ac.id',  'rahasia_yoga',  'Yoga Pratama',   'pengurus_ukm', 'JBSWY3DPEHPK3PX2'),
+(13, 'tari@student.ac.id',  'rahasia_tari',  'Tari Wulandari', 'pengurus_ukm', 'JBSWY3DPEHPK3PX3'),
+(14, 'hendra@student.ac.id','rahasia_hendra','Hendra Gunawan', 'pengurus_ukm', 'JBSWY3DPEHPK3PX4')
 ON DUPLICATE KEY UPDATE
     email = VALUES(email), password = VALUES(password),
-    name = VALUES(name), role = VALUES(role);
+    name = VALUES(name), role = VALUES(role),
+    totp_secret = VALUES(totp_secret);
 
 -- ---------- 2. Profil mahasiswa tambahan ----------
 INSERT INTO mahasiswa (user_id, NIM, fakultas, angkatan) VALUES
@@ -251,8 +252,6 @@ ON DUPLICATE KEY UPDATE
     diperbarui = VALUES(diperbarui);
 
 -- ---------- Selesai ----------
--- Periksa hasilnya:
---   SELECT COUNT(*) FROM users;     -- diharapkan 14
---   SELECT COUNT(*) FROM ukm;       -- diharapkan 10
---   SELECT COUNT(*) FROM `event`;   -- diharapkan 11
---   SELECT COUNT(*) FROM pendaftaran; -- diharapkan 10
+-- Jumlah akhir setelah 01+02:
+--   users = 14, ukm = 10, `event` = 11, pendaftaran = 10.
+-- Uji ulang: python sql/verifikasi_sql.py
