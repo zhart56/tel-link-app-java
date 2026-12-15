@@ -101,7 +101,7 @@ Login menerima **email atau NIM**.
 | tari@student.ac.id | `JBSWY3DPEHPK3PX3` |
 | hendra@student.ac.id | `JBSWY3DPEHPK3PX4` |
 
-3. Untuk simulasi/demo tanpa authenticator fisik, kode 6 digit saat ini juga ditampilkan di layar tahap verifikasi (perilaku prototipe P001).
+3. Kode verifikasi tidak pernah ditampilkan di layar; pengguna selalu memasukkannya dari aplikasi authenticator. Tombol “Gunakan akun demo” hanya mengisi email/sandi Budi untuk mempercepat simulasi.
 4. Akun baru dari menu **Daftar Akun** dibuat tanpa rahasia; saat login pertama aplikasi menampilkan QR enrolmen (scan, lalu kode disimpan setelah cocok).
 
 ## Struktur tabel (16)

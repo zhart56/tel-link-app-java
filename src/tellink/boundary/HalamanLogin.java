@@ -56,6 +56,8 @@ public class HalamanLogin extends JFrame {
     private final TombolMata tombolLihatSandi = new TombolMata();
     private final JLabel labelGalat = new JLabel(" ");
     private final JLabel labelOtp = new JLabel(" ");
+    /** Kotak info tahap 2; hanya tampil saat enrolmen QR (akun baru). */
+    private final JPanel infoOtpBox = new PanelKaca(Ui.HIJAU_MUDA, Ui.HIJAU_MUDA, 14);
     private final JButton tombolMasuk = Ui.tombol("Masuk ke Tel-Link");
     private final JButton tombolVerifikasi = Ui.tombol("Verifikasi & Masuk");
     private final JButton tombolGanti = Ui.tombolSekunder("Ganti Akun");
@@ -495,7 +497,7 @@ public class HalamanLogin extends JFrame {
 
         JLabel ket = new JLabel(
                 "<html>Gunakan NIM/email resmi Telkom University.<br/>"
-                + "Kode verifikasi hanya berlaku selama 5 menit.</html>");
+                + "Kode authenticator berubah setiap 30 detik.</html>");
         ket.setFont(Ui.font(12.5f));
         ket.setForeground(Ui.ABU_TEKS);
 
@@ -571,7 +573,7 @@ public class HalamanLogin extends JFrame {
                 : "Verifikasi identitas");
         labelSubjudul.setText(tahap1
                 ? "Masuk dengan akun NIM atau email Telkom University."
-                : "Masukkan kode 6 digit yang ditampilkan pada simulasi SSO.");
+                : "Masukkan kode 6 digit dari aplikasi authenticator (Google/Microsoft Authenticator).");
 
         panelKredensial.setVisible(tahap1);
         panelDaftar.setVisible(false);
@@ -687,7 +689,7 @@ public class HalamanLogin extends JFrame {
         panelOtp.setAlignmentX(Component.LEFT_ALIGNMENT);
         // sebelumnya panel ini dijepit 150px sehingga kolom kode
         // verifikasi terpotong — kini tinggi mengikuti isi (PanelIsi)
-        JPanel info = new PanelKaca(Ui.HIJAU_MUDA, Ui.HIJAU_MUDA, 14);
+        JPanel info = infoOtpBox;
         info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
         info.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
         info.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -698,6 +700,7 @@ public class HalamanLogin extends JFrame {
         labelOtp.setForeground(Ui.HIJAU);
         labelOtp.setMaximumSize(new Dimension(Integer.MAX_VALUE, 130));
         info.add(labelOtp);
+        info.setVisible(false);
         panelOtp.add(info);
         panelOtp.add(jarak(14));
         panelOtp.add(labelInput("Kode Verifikasi"));
@@ -1067,24 +1070,25 @@ public class HalamanLogin extends JFrame {
                     || sandi == null || sandi.isEmpty()) {
                 throw new GalatBisnis("NIM/email dan password wajib diisi.");
             }
-            final String kode = AuthController.tahapKredensial(sesi, email, sandi);
-            // Authenticator: akun baru dipindai QR-nya dulu (enrolmen);
-            // kode yang sama tetap ditampilkan untuk simulasi/demo.
+            AuthController.tahapKredensial(sesi, email, sandi);
+            // Authenticator asli (Google/Microsoft): kode TIDAK ditampilkan
+            // di layar. Kotak info hanya muncul saat enrolmen (pindai QR).
             Sesi.Tantangan tantangan = sesi.tantanganOtp();
             if (tantangan != null && tantangan.perluEnroll && tantangan.rahasia != null) {
                 labelQrLogin.setIcon(qrDariUri(AuthController.uriOtp(
                         tantangan.email, tantangan.rahasia)));
                 labelQrLogin.setVisible(true);
+                infoOtpBox.setVisible(true);
+                labelOtp.setText("<html><div style='width:430px'>"
+                        + "<b>Pindai QR di atas dengan aplikasi authenticator,"
+                        + " lalu masukkan kode 6 digitnya.</b>"
+                        + "<br/><span style='color:#4B5563'>Kode berlaku 30 detik "
+                        + "dan berubah setiap 30 detik.</span></div></html>");
             } else {
                 labelQrLogin.setIcon(null);
                 labelQrLogin.setVisible(false);
+                infoOtpBox.setVisible(false);
             }
-            labelOtp.setText("<html><div style='width:430px'>"
-                    + "<b>Kode verifikasi untuk " + sesi.tantanganOtp().email
-                    + " (authenticator).</b><br/>"
-                    + "<span style='font-size:22px'><b>" + kode + "</b></span>"
-                    + "<br/><span style='color:#4B5563'>Masukkan kode dari "
-                    + "aplikasi authenticator (berlaku 30 detik).</span></div></html>");
             tahap = 2;
             terapkanTahap();
             kolomKode.requestFocusInWindow();
