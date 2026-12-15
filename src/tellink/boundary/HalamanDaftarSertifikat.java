@@ -178,9 +178,11 @@ public class HalamanDaftarSertifikat extends Layar {
 
         kartu.add(kotakIkon);
         kartu.add(isi);
+        kartu.setToolTipText("Klik untuk melihat detail sertifikat");
         kartu.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override public void mouseClicked(java.awt.event.MouseEvent e) {
                 terpilih = s;
+                app.tampilkan("P010", Integer.valueOf(s.sertifikatId));
             }
         });
         Dimension alami = kartu.getPreferredSize();

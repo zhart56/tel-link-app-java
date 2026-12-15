@@ -39,10 +39,10 @@ DB uji  : tel_link_uji  (DB pengembangan tel_link tidak disentuh)
 [LULUS] 03-migrasi.sql dua kali -> 03-migrasi.sql dua kali tanpa error
     01-seed.sql: 19 pernyataan dijalankan
     02-seed-lengkap.sql: 18 pernyataan dijalankan
-[LULUS] seed diimpor ulang tidak menggandakan data -> `event`=11, analytics=10, badge_keaktifan=4, kehadiran=4, notifikasi=11, pendaftaran=10, pengurus_ukm=12, sertifikat=4, survey_jawaban=6, ukm=10, users=14
+[LULUS] seed diimpor ulang tidak menggandakan data -> `event`=11, analytics=10, badge_keaktifan=4, kehadiran=4, notifikasi=11, pendaftaran=10, pengurus_ukm=12, sertifikat=5, survey_jawaban=6, ukm=10, users=14
 
 [8] Rekap isi basis data uji
-    Tabel : analytics=10, badge_keaktifan=4, event=11, kehadiran=4, mahasiswa=8, media_sosial=8, minat=8, minat_mahasiswa=15, notification_outbox=4, notifikasi=11, pendaftaran=10, pengurus_ukm=12, sertifikat=4, survey_jawaban=6, ukm=10, users=14
+    Tabel : analytics=10, badge_keaktifan=4, event=11, kehadiran=4, mahasiswa=8, media_sosial=8, minat=8, minat_mahasiswa=15, notification_outbox=4, notifikasi=11, pendaftaran=10, pengurus_ukm=12, sertifikat=5, survey_jawaban=6, ukm=10, users=14
     Trigger : ['trg_pendaftaran_baru']
     Procedure : ['sp_verifikasi_pendaftaran']
 [LULUS] rekap objek -> 16 tabel, 1 trigger, 1 procedure

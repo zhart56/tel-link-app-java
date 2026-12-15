@@ -175,7 +175,8 @@ ON DUPLICATE KEY UPDATE
 INSERT INTO sertifikat (sertifikat_id, user_id, event_id, nama_sertifikat,
                         tanggal_terbit) VALUES
 (3, 4, 2, 'Peserta Workshop Fotografi Dasar 2026', '2026-11-09'),
-(4, 7, 1, 'Peserta Basket 3v3 Challenge 2026',     '2026-09-21')
+(4, 7, 1, 'Peserta Basket 3v3 Challenge 2026',     '2026-09-21'),
+(5, 5, 1, 'Peserta Basket 3v3 Challenge 2026',     '2026-09-21')
 ON DUPLICATE KEY UPDATE
     user_id = VALUES(user_id), event_id = VALUES(event_id),
     nama_sertifikat = VALUES(nama_sertifikat),
