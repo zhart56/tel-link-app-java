@@ -210,7 +210,7 @@ public class HalamanNotifikasi extends Layar {
         kartu.setCursor(java.awt.Cursor.getPredefinedCursor(
                 java.awt.Cursor.HAND_CURSOR));
         kartu.setBorder(BorderFactory.createEmptyBorder(14, 16, 14, 16));
-        if (!n.dibaca) {
+        if (!n.dibaca || n.notifikasiId == terpilihId) {
             kartu.setBackground(Ui.MERAH_LATAR);
         }
 
@@ -268,12 +268,80 @@ public class HalamanNotifikasi extends Layar {
         kartu.add(kotakIkon);
         kartu.add(isi);
         kartu.add(titik);
+        kartu.setToolTipText("Klik untuk melihat detail notifikasi");
         kartu.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override public void mouseClicked(java.awt.event.MouseEvent e) {
                 terpilih = n;
+                terpilihId = n.notifikasiId;
+                bukaDetail(n);
             }
         });
         return kartu;
+    }
+
+    /** ID notifikasi terpilih (untuk sorotan kartu setelah dimuat ulang). */
+    private int terpilihId = -1;
+
+    /**
+     * Buka keterangan lengkap satu notifikasi: judul, pesan utuh, tanggal,
+     * kategori, dan status baca; sediakan tombol arah ke halaman terkait
+     * sesuai kategori. Notifikasi yang dibuka otomatis ditandai dibaca.
+     */
+    private void bukaDetail(final Notifikasi n) {
+        String kategori = n.kategori == null ? "Sistem" : n.kategori;
+        String tujuan = tujuanUntuk(n);
+        String labelTujuan = labelTujuan(tujuan);
+
+        java.util.List<Object> opsi = new java.util.ArrayList<Object>();
+        if (tujuan != null) opsi.add(labelTujuan);
+        if (!n.dibaca) opsi.add("Tandai Dibaca");
+        opsi.add("Tutup");
+
+        String pesanDialog = n.judul + "\n\n"
+                + (n.pesan == null ? "" : n.pesan) + "\n\n"
+                + "Kategori: " + kategori + "\n"
+                + Format.waktu(n.tanggal) + "  ·  "
+                + (n.dibaca ? "Sudah dibaca" : "Belum dibaca");
+        int pilihan = javax.swing.JOptionPane.showOptionDialog(
+                this, pesanDialog, "Detail Notifikasi",
+                javax.swing.JOptionPane.DEFAULT_OPTION,
+                javax.swing.JOptionPane.INFORMATION_MESSAGE,
+                null, opsi.toArray(new Object[0]), opsi.get(opsi.size() - 1));
+
+        final boolean tandai = !n.dibaca;
+        final boolean bukaTujuan = pilihan == 0 && tujuan != null;
+        if (tandai) {
+            jalankan("menandai dibaca", new Tugas() {
+                @Override public void jalankan() throws Exception {
+                    NotifikasiController.tandaiBaca(app.sesi(), n.notifikasiId);
+                    terpilih = null;
+                    muat();
+                    app.perbaruiNav();
+                }
+            });
+        }
+        if (bukaTujuan) {
+            app.tampilkan(tujuan);
+        }
+    }
+
+    /** Halaman tujuan dari kategori/judul notifikasi; null bila tidak ada. */
+    private static String tujuanUntuk(Notifikasi n) {
+        String judul = n.judul == null ? "" : n.judul.toLowerCase();
+        String kategori = n.kategori == null ? "Sistem" : n.kategori;
+        if ("Badge".equals(kategori) || judul.contains("badge")) return "P009";
+        if ("Event".equals(kategori) || judul.contains("event")) return "P006";
+        if ("Pendaftaran".equals(kategori)
+                || judul.contains("pendaftaran")) return "P005";
+        return null;
+    }
+
+    /** Label tombol arah sesuai halaman tujuan. */
+    private static String labelTujuan(String tujuan) {
+        if ("P005".equals(tujuan)) return "Lihat Status Pendaftaran";
+        if ("P006".equals(tujuan)) return "Lihat Daftar Event";
+        if ("P009".equals(tujuan)) return "Lihat Sertifikat & Badge";
+        return "Buka Terkait";
     }
 
     /** Warna chip yang wajar untuk tiap kategori notifikasi. */
