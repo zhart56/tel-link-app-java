@@ -701,6 +701,28 @@ public class HalamanLogin extends JFrame {
         labelOtp.setMaximumSize(new Dimension(Integer.MAX_VALUE, 130));
         info.add(labelOtp);
         info.setVisible(false);
+        // Tombol kembali tahap 2 (selaras Figma): kembali ke tahap
+        // kredensial bila pengguna tidak jadi memakai akun ini.
+        javax.swing.JButton tombolKembaliTahap2 =
+                new javax.swing.JButton("‹ Kembali");
+        tombolKembaliTahap2.setFont(Ui.font(14f, Font.BOLD));
+        tombolKembaliTahap2.setForeground(Ui.MERAH_TELKOM);
+        tombolKembaliTahap2.setContentAreaFilled(false);
+        tombolKembaliTahap2.setBorderPainted(false);
+        tombolKembaliTahap2.setFocusPainted(false);
+        tombolKembaliTahap2.setCursor(java.awt.Cursor.getPredefinedCursor(
+                java.awt.Cursor.HAND_CURSOR));
+        tombolKembaliTahap2.setAlignmentX(Component.LEFT_ALIGNMENT);
+        tombolKembaliTahap2.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        tombolKembaliTahap2.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        tombolKembaliTahap2.setMaximumSize(new Dimension(Integer.MAX_VALUE, 24));
+        tombolKembaliTahap2.addActionListener(new java.awt.event.ActionListener() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                kembaliKredensial();
+            }
+        });
+        panelOtp.add(tombolKembaliTahap2);
+        panelOtp.add(jarak(8));
         panelOtp.add(info);
         panelOtp.add(jarak(14));
         panelOtp.add(labelInput("Kode Verifikasi"));
