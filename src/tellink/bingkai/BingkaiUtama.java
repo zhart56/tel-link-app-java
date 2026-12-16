@@ -28,6 +28,7 @@ import javax.swing.SwingConstants;
 
 import tellink.boundary.Aplikasi;
 import tellink.boundary.FormulirPendaftaran;
+import tellink.boundary.HalamanAdmin;
 import tellink.boundary.HalamanDaftarEvent;
 import tellink.boundary.HalamanDaftarPendaftar;
 import tellink.boundary.HalamanDaftarSertifikat;
@@ -52,7 +53,7 @@ import tellink.util.Format;
 /**
  * BingkaiUtama — jendela utama setelah login: bilah sisi (navigasi sesuai
  * peran, NFR-01 RBAC), bilah pesan sekali-baca (flash), dan area konten
- * CardLayout yang memuat 16 layar P002-P017 (P001 adalah jendela login
+ * CardLayout yang memuat 17 layar P002-P018 (P001 adalah jendela login
  * tersendiri).
  *
  * <p>Tampilan mengikuti referensi desain: sidebar bergradasi
@@ -131,6 +132,7 @@ public class BingkaiUtama extends JFrame implements Aplikasi {
         simpan(new HalamanStatistik(this));           // P015
         simpan(new HalamanDaftarPendaftar(this));     // P016
         simpan(new HalamanKelolaEvent(this));         // P017
+        simpan(new HalamanAdmin(this));               // P018 (khusus Admin Aplikasi)
     }
 
     private void simpan(Layar l) {
@@ -141,8 +143,9 @@ public class BingkaiUtama extends JFrame implements Aplikasi {
     }
 
     private String awalSesuaiPeran() {
-        // Panel awal mengikuti kedudukan: Ketua/Pengurus -> dashboard P011,
-        // anggota (mahasiswa anggota) langsung ke Statistik P015.
+        // Panel awal mengikuti kedudukan: Admin Aplikasi -> P018,
+        // Ketua/Pengurus -> dashboard P011, anggota -> Statistik P015.
+        if (sesi.isAdmin()) return "P018";
         if (sesi.bolehVerifikasiPendaftaran()
                 && "pengurus_ukm".equals(sesi.user().role)) return "P011";
         if (sesi.bolehPengurus() && "pengurus_ukm".equals(sesi.user().role)) return "P015";
@@ -215,6 +218,9 @@ public class BingkaiUtama extends JFrame implements Aplikasi {
         } else if (sesi.bolehPengurus()) {
             panelPengurus.add(menuItem("P017", "Kelola Event", "kelola"));
             panelPengurus.add(menuItem("P015", "Statistik", "grafik"));
+        }
+        if (sesi.isAdmin()) {
+            panelPengurus.add(menuItem("P018", "Panel Admin", "grid"));
         }
         penuhiLebar(panelPengurus);
         if (sesi.bolehPengurus()) {
@@ -498,6 +504,7 @@ public class BingkaiUtama extends JFrame implements Aplikasi {
         if ("P015".equals(kodeLayar)) return "Statistik UKM";
         if ("P016".equals(kodeLayar)) return "Daftar Pendaftar";
         if ("P017".equals(kodeLayar)) return "Kelola Event";
+        if ("P018".equals(kodeLayar)) return "Panel Admin Aplikasi";
         return kodeLayar;
     }
 
@@ -516,6 +523,9 @@ public class BingkaiUtama extends JFrame implements Aplikasi {
     /** Subjudul kecil di header — konteks per layar. */
     private String subjudulUntuk(String kodeLayar) {
         String nama = sesi.sudahMasuk() ? sesi.user().nama : "";
+        if ("P018".equals(kodeLayar)) {
+            return "Pemeliharaan aplikasi & data";
+        }
         if (sesi.sudahMasuk() && sesi.bolehPengurus()) {
             String namaUkm = sesi.pengurusAktif() != null
                     ? sesi.pengurusAktif().namaUKM : "UKM";
@@ -584,8 +594,8 @@ public class BingkaiUtama extends JFrame implements Aplikasi {
         panelPengurus.setVisible(sesi.bolehPengurus());
         if (sesi.sudahMasuk()) {
             labelPengguna.setText(sesi.user().nama);
-            String peran = sesi.bolehPengurus()
-                    ? "Pengurus UKM" : "Mahasiswa";
+            String peran = sesi.isAdmin() ? "Admin Aplikasi"
+                    : (sesi.bolehPengurus() ? "Pengurus UKM" : "Mahasiswa");
             if (sesi.mahasiswa() != null && sesi.mahasiswa().nim != null) {
                 peran += " · " + sesi.mahasiswa().nim;
             }

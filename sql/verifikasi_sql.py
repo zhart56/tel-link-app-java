@@ -156,7 +156,7 @@ def main() -> int:
     catat("\n[3] Data seed")
 
     def cek_jumlah(c):
-        ekspektasi = {"users": 14, "ukm": 10, "event": 11, "pendaftaran": 10,
+        ekspektasi = {"users": 15, "ukm": 10, "event": 11, "pendaftaran": 10,
                       "pengurus_ukm": 12, "notifikasi": 8, "survey_jawaban": 6}
         hasil = []
         for tabel, jumlah in ekspektasi.items():

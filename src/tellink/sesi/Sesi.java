@@ -4,9 +4,11 @@ import java.sql.SQLException;
 import java.util.Collections;
 import java.util.List;
 
+import tellink.entity.DataUKM;
 import tellink.entity.DataUser;
 import tellink.model.Mahasiswa;
 import tellink.model.PengurusUKM;
+import tellink.model.UKM;
 import tellink.model.User;
 
 /**
@@ -17,7 +19,7 @@ import tellink.model.User;
 public class Sesi {
 
     /**
-     * Tantangan kode verifikasi (simulasi SSO) tahap login kedua.
+     * Tantangan kode authenticator (TOTP) tahap login kedua.
      *
      * <p>Kode hanya berlaku selama masa berlaku tertentu dan memiliki
      * batas percobaan agarOTP tidak dapat ditebak tanpa batas.</p>
@@ -89,13 +91,23 @@ public class Sesi {
         return pengurus;
     }
 
-    /** Apakah pengguna berhak membuka area Pengurus UKM (NFR-01 RBAC). */
-    public boolean bolehPengurus() {
-        return user != null && !pengurus.isEmpty();
+    /**
+     * Admin Aplikasi: satu akun pemeliharaan khusus (role "admin").
+     * Bukan aktor bisnis UKM; berhak atas seluruh UKM untuk keperluan
+     * pemeliharaan dan pengawasan aplikasi (lihat Panel Admin P018).
+     */
+    public boolean isAdmin() {
+        return user != null && "admin".equals(user.role);
     }
 
-    /** Hanya Ketua yang boleh mengubah profil UKM. */
+    /** Apakah pengguna berhak membuka area Pengurus UKM (NFR-01 RBAC). */
+    public boolean bolehPengurus() {
+        return isAdmin() || (user != null && !pengurus.isEmpty());
+    }
+
+    /** Hanya Ketua yang boleh mengubah profil UKM (admin aplikasi bebas). */
     public boolean bolehUbahProfil() {
+        if (isAdmin()) return true;
         PengurusUKM aktif = pengurusAktif();
         return aktif != null && aktif.adminLevel != null
                 && "Ketua".equals(aktif.adminLevel);
@@ -103,6 +115,7 @@ public class Sesi {
 
     /** Ketua dan Pengurus yang boleh memverifikasi pendaftaran. */
     public boolean bolehVerifikasiPendaftaran() {
+        if (isAdmin()) return true;
         PengurusUKM aktif = pengurusAktif();
         if (aktif == null || aktif.adminLevel == null) return false;
         return "Ketua".equals(aktif.adminLevel) || "Pengurus".equals(aktif.adminLevel);
@@ -110,9 +123,26 @@ public class Sesi {
 
     /** Ketua dan Pengurus yang boleh mengelola event. */
     public boolean bolehKelolaEvent() {
+        if (isAdmin()) return true;
         PengurusUKM aktif = pengurusAktif();
         if (aktif == null || aktif.adminLevel == null) return false;
         return "Ketua".equals(aktif.adminLevel) || "Pengurus".equals(aktif.adminLevel);
+    }
+
+    /**
+     * Untuk Admin Aplikasi, daftar kepengurusan disintesiskan menjadi
+     * Ketua pada SELURUH UKM agar seluruh alur per-UKM yang ada tetap
+     * bekerja tanpa jalur khusus di controller.
+     */
+    private void sintesisAdmin() throws SQLException {
+        if (!isAdmin()) return;
+        java.util.List<PengurusUKM> semua =
+                new java.util.ArrayList<PengurusUKM>();
+        for (UKM u : DataUKM.semuaUKM()) {
+            semua.add(new PengurusUKM(user.userId, u.ukmId, u.namaUKM,
+                    "Admin Aplikasi", "Ketua"));
+        }
+        pengurus = semua;
     }
 
     /** Ketua dan Pengurus yang boleh mengelola tautan media sosial. */
@@ -166,6 +196,7 @@ public class Sesi {
         this.user = profil != null ? profil : u;
         this.mahasiswa = mhs;
         this.pengurus = p;
+        sintesisAdmin();
         if (!pengurus.isEmpty()) pastikanUkmAktif();
     }
 
@@ -178,6 +209,7 @@ public class Sesi {
         this.user = profil != null ? profil : user;
         this.mahasiswa = mhs;
         this.pengurus = p;
+        sintesisAdmin();
         if (!pengurus.isEmpty()) pastikanUkmAktif();
     }
 

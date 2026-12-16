@@ -19,7 +19,7 @@ DB uji  : tel_link_uji  (DB pengembangan tel_link tidak disentuh)
 [LULUS] kolom baru & tipe next_retry_at -> alasan_penolakan + riwayat_status + kategori + next_retry_at(DATETIME) OK
 
 [3] Data seed
-[LULUS] jumlah baris sesuai harapan -> users=14, ukm=10, event=11, pendaftaran=10, pengurus_ukm=12, notifikasi=8, survey_jawaban=6
+[LULUS] jumlah baris sesuai harapan -> users=15, ukm=10, event=11, pendaftaran=10, pengurus_ukm=12, notifikasi=8, survey_jawaban=6
 [LULUS] pendaftaran Ditolak wajib beralasan -> 3 pendaftaran Ditolak beralasan; 2 notifikasi Ditolak beralasan
 [LULUS] view pendukung terisi -> v_statistik_ukm=10 baris, v_pendaftaran_menunggu=3 baris
 
@@ -34,15 +34,15 @@ DB uji  : tel_link_uji  (DB pengembangan tel_link tidak disentuh)
 [LULUS] UPDATE Ditolak tanpa alasan ditolak -> UPDATE ditolak database ((4025, 'CONSTRAINT `chk_pendaftaran_alasan` failed for `tel_link_uji`.`pendaftaran`'))
 
 [7] Idempotensi migrasi & seed
-    03-migrasi.sql: 62 pernyataan dijalankan
-    03-migrasi.sql: 62 pernyataan dijalankan
+    03-migrasi.sql: 63 pernyataan dijalankan
+    03-migrasi.sql: 63 pernyataan dijalankan
 [LULUS] 03-migrasi.sql dua kali -> 03-migrasi.sql dua kali tanpa error
     01-seed.sql: 19 pernyataan dijalankan
     02-seed-lengkap.sql: 18 pernyataan dijalankan
-[LULUS] seed diimpor ulang tidak menggandakan data -> `event`=11, analytics=10, badge_keaktifan=4, kehadiran=4, notifikasi=11, pendaftaran=10, pengurus_ukm=12, sertifikat=5, survey_jawaban=6, ukm=10, users=14
+[LULUS] seed diimpor ulang tidak menggandakan data -> `event`=11, analytics=10, badge_keaktifan=4, kehadiran=4, notifikasi=11, pendaftaran=10, pengurus_ukm=12, sertifikat=5, survey_jawaban=6, ukm=10, users=15
 
 [8] Rekap isi basis data uji
-    Tabel : analytics=10, badge_keaktifan=4, event=11, kehadiran=4, mahasiswa=8, media_sosial=8, minat=8, minat_mahasiswa=15, notification_outbox=4, notifikasi=11, pendaftaran=10, pengurus_ukm=12, sertifikat=5, survey_jawaban=6, ukm=10, users=14
+    Tabel : analytics=10, badge_keaktifan=4, event=11, kehadiran=4, mahasiswa=8, media_sosial=8, minat=8, minat_mahasiswa=15, notification_outbox=4, notifikasi=11, pendaftaran=10, pengurus_ukm=12, sertifikat=5, survey_jawaban=6, ukm=10, users=15
     Trigger : ['trg_pendaftaran_baru']
     Procedure : ['sp_verifikasi_pendaftaran']
 [LULUS] rekap objek -> 16 tabel, 1 trigger, 1 procedure

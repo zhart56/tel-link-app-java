@@ -28,7 +28,7 @@ python sql/impor_sql.py sql/02-seed-lengkap.sql
 ```
 
 - `--reset` menjalankan `00-schema.sql` lalu `01-seed.sql`.
-- Baris kedua menambah data lengkap (total 14 pengguna, 10 UKM).
+- Baris kedua menambah data lengkap (total 15 pengguna termasuk Admin Aplikasi, 10 UKM).
 - Kredensial diambil dari `db.properties` di root repo; bila tidak ada, dipakai bawaan XAMPP (`127.0.0.1:3306`, user `root`, tanpa sandi).
 
 ### Opsi B — MySQL CLI (XAMPP)
@@ -76,12 +76,17 @@ Semua akun memakai sandi berpola `rahasia_<nama-depan>` (plaintext, khusus proto
 | `yoga@student.ac.id` | `rahasia_yoga` | Yoga Pratama | Ketua UKM Futsal; Pengurus UKM Pencinta Alam |
 | `tari@student.ac.id` | `rahasia_tari` | Tari Wulandari | Ketua UKM Teater; Anggota UKM Musik Jazz |
 | `hendra@student.ac.id` | `rahasia_hendra` | Hendra Gunawan | Ketua UKM Debat Bahasa |
+| `admin@telkom.ac.id` | `rahasia_admin` | Admin Aplikasi | **Admin Aplikasi** (pemeliharaan; semua UKM) |
 
-Login menerima **email atau NIM**.
+Login menerima **email atau NIM** (khusus Admin Aplikasi: email).
+
+### Admin Aplikasi (pemeliharaan)
+
+Satu akun khusus (`admin@telkom.ac.id`, role `admin`) untuk pemeliharaan aplikasi — bukan aktor bisnis UKM. Akun ini membuka **Panel Admin Aplikasi (P018)**: status aplikasi (jumlah pengguna/UKM/event, pendaftaran menunggu, outbox pending/gagal), daftar outbox gagal terbaru, tombol **Jalankan Migrasi Skema**, dan **Reset Data Demo** (konfirmasi dua kali; mengembalikan data persis seperti seed). Admin juga dapat bertindak pada seluruh UKM (profil, media sosial, verifikasi, event, statistik) lewat pemilih UKM yang berlaku untuk semua UKM.
 
 ### Simulasi login + authenticator (TOTP)
 
-1. Semua 14 akun demo sudah memiliki `totp_secret` sejak seed, jadi login pertama langsung meminta kode 6 digit — tidak ada tahap enrolmen ulang.
+1. Semua 15 akun demo (termasuk Admin Aplikasi) sudah memiliki `totp_secret` sejak seed, jadi login pertama langsung meminta kode 6 digit — tidak ada tahap enrolmen ulang.
 2. Scan QR pada tahap verifikasi login dengan Google/Microsoft Authenticator, atau masukkan rahasia Base32 berikut secara manual per akun:
 
 | Email | Rahasia Base32 (manual entry) |
@@ -100,6 +105,7 @@ Login menerima **email atau NIM**.
 | yoga@student.ac.id | `JBSWY3DPEHPK3PX2` |
 | tari@student.ac.id | `JBSWY3DPEHPK3PX3` |
 | hendra@student.ac.id | `JBSWY3DPEHPK3PX4` |
+| admin@telkom.ac.id | `JBSWY3DPEHPK3PX5` |
 
 3. Kode verifikasi tidak pernah ditampilkan di layar; pengguna selalu memasukkannya dari aplikasi authenticator. Tombol “Gunakan akun demo” hanya mengisi email/sandi Budi untuk mempercepat simulasi.
 4. Akun baru dari menu **Daftar Akun** dibuat tanpa rahasia; saat login pertama aplikasi menampilkan QR enrolmen (scan, lalu kode disimpan setelah cocok).

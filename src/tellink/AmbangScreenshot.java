@@ -31,13 +31,15 @@ public final class AmbangScreenshot {
         final String folder = args.length > 0 ? args[0] : "screenshots";
         new File(folder).mkdirs();
 
-        // tiga mode: andi = Ketua UKM Basket (berkas lama berakhiri
+        // empat mode: andi = Ketua UKM Basket (berkas lama berakhiri
         // "-pengurus" dipertahankan agar bukti DUPL tetap valid),
-        // budi = Mahasiswa, rizky = Pengurus UKM Basket ("-pengurus2").
+        // budi = Mahasiswa, rizky = Pengurus UKM Basket ("-pengurus2"),
+        // admin = Admin Aplikasi ("-admin", termasuk P018).
         String[] akun = { "andi@student.ac.id", "budi@student.ac.id",
-                "rizky@student.ac.id" };
-        String[] sandi = { "rahasia_andi", "rahasia_budi", "rahasia_rizky" };
-        String[] peran = { "pengurus", "mahasiswa", "pengurus2" };
+                "rizky@student.ac.id", "admin@telkom.ac.id" };
+        String[] sandi = { "rahasia_andi", "rahasia_budi", "rahasia_rizky",
+                "rahasia_admin" };
+        String[] peran = { "pengurus", "mahasiswa", "pengurus2", "admin" };
 
         for (int a = 0; a < akun.length; a++) {
             Sesi sesi = new Sesi();

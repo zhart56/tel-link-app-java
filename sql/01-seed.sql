@@ -6,7 +6,7 @@
 
 USE tel_link;
 
--- ---------- 1. Pengguna 1-6 ----------
+-- ---------- 1. Pengguna 1-6 + Admin Aplikasi (15) ----------
 -- Sandi demo plaintext untuk prototipe akademik (lihat README.md).
 -- totp_secret: rahasia TOTP demo agar login simulasi dapat
 -- langsung memakai kode authenticator (Google/Microsoft Authenticator).
@@ -16,7 +16,8 @@ INSERT INTO users (user_id, email, password, name, role, totp_secret) VALUES
 (3, 'andi@student.ac.id',  'rahasia_andi',  'Andi Wijaya',   'pengurus_ukm', 'JBSWY3DPEHPK3PXR'),
 (4, 'dewi@student.ac.id',  'rahasia_dewi',  'Dewi Lestari',  'pengurus_ukm', 'JBSWY3DPEHPK3PXS'),
 (5, 'rizky@student.ac.id', 'rahasia_rizky', 'Rizky Pratama', 'pengurus_ukm', 'JBSWY3DPEHPK3PXT'),
-(6, 'farah@student.ac.id', 'rahasia_farah', 'Farah Amalia',  'pengurus_ukm', 'JBSWY3DPEHPK3PXU')
+(6, 'farah@student.ac.id', 'rahasia_farah', 'Farah Amalia',  'pengurus_ukm', 'JBSWY3DPEHPK3PXU'),
+(15, 'admin@telkom.ac.id', 'rahasia_admin', 'Admin Aplikasi', 'admin', 'JBSWY3DPEHPK3PX5')
 ON DUPLICATE KEY UPDATE
     email = VALUES(email), password = VALUES(password),
     name = VALUES(name), role = VALUES(role),

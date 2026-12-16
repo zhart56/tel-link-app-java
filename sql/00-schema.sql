@@ -43,7 +43,7 @@ CREATE TABLE users (
     email      VARCHAR(100) NOT NULL,
     password   VARCHAR(255) NOT NULL,
     name       VARCHAR(100) NOT NULL,
-    role       ENUM('mahasiswa', 'pengurus_ukm')
+    role       ENUM('mahasiswa', 'pengurus_ukm', 'admin')
                           NOT NULL DEFAULT 'mahasiswa',
     totp_secret VARCHAR(32) NULL,
     created_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,

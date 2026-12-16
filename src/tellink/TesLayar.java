@@ -17,7 +17,7 @@ import tellink.control.AuthController;
 import tellink.sesi.Sesi;
 
 /**
- * TesLayar — membangun seluruh jendela aplikasi (P001-P017) di lingkungan
+ * TesLayar — membangun seluruh jendela aplikasi (P001-P018) di lingkungan
  * headless-safe dan memverifikasi setiap layar dapat dirender tanpa
  * galat, serta memeriksa komponen penting tiap layar tersedia.
  *
@@ -95,8 +95,8 @@ public final class TesLayar {
         JFrame bingkaiUtama = (JFrame) bingkai[0];
         // area konten berisi seluruh Layar (P002-P017)
         List<Layar> layarList = kumpulkanLayar(bingkaiUtama);
-        cek("17 layar terdaftar (P002-P017), ditemukan " + layarList.size(),
-                layarList.size() == 16);
+        cek("17 layar terdaftar (P002-P018), ditemukan " + layarList.size(),
+                layarList.size() == 17);
 
         // ---- render setiap layar lewat refresh() ----
         for (final Layar l : layarList) {
@@ -219,7 +219,8 @@ public final class TesLayar {
                         || t.startsWith("Survey") || t.startsWith("Notifikasi")
                         || t.startsWith("Sertifikat") || t.startsWith("Status")
                         || t.startsWith("Dashboard UKM") || t.startsWith("Pendaftar")
-                        || t.startsWith("Kelola Event") || t.startsWith("Statistik")) {
+                        || t.startsWith("Kelola Event") || t.startsWith("Statistik")
+                        || t.startsWith("Panel Admin")) {
                     hasil.add(b);
                 }
             }
@@ -241,7 +242,8 @@ public final class TesLayar {
                         && !t.startsWith("Survey") && !t.startsWith("Notifikasi")
                         && !t.startsWith("Sertifikat") && !t.startsWith("Status")
                         && !t.startsWith("Dashboard UKM") && !t.startsWith("Pendaftar")
-                        && !t.startsWith("Kelola Event") && !t.startsWith("Statistik")) {
+                        && !t.startsWith("Kelola Event") && !t.startsWith("Statistik")
+                        && !t.startsWith("Panel Admin")) {
                     hasil.add(b);
                 }
             }

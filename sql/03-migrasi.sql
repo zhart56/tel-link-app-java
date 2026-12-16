@@ -246,6 +246,10 @@ SET @sql = (SELECT IF(COUNT(*) = 0,
       AND COLUMN_NAME = 'totp_secret');
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
+-- 2.0b users.role: tambah nilai 'admin' (Admin Aplikasi)
+ALTER TABLE users MODIFY COLUMN role ENUM('mahasiswa', 'pengurus_ukm', 'admin')
+    NOT NULL DEFAULT 'mahasiswa';
+
 -- 2.1 pendaftaran.kontak
 SET @sql = (SELECT IF(COUNT(*) = 0,
     'ALTER TABLE pendaftaran ADD COLUMN kontak VARCHAR(100) NULL',
