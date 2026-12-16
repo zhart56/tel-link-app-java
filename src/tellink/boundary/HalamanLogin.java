@@ -704,7 +704,7 @@ public class HalamanLogin extends JFrame {
         // Tombol kembali tahap 2 (selaras Figma): kembali ke tahap
         // kredensial bila pengguna tidak jadi memakai akun ini.
         javax.swing.JButton tombolKembaliTahap2 =
-                new javax.swing.JButton("‹ Kembali");
+                new javax.swing.JButton("< Kembali");
         tombolKembaliTahap2.setFont(Ui.font(14f, Font.BOLD));
         tombolKembaliTahap2.setForeground(Ui.MERAH_TELKOM);
         tombolKembaliTahap2.setContentAreaFilled(false);
