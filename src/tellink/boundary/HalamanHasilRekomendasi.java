@@ -83,6 +83,9 @@ public class HalamanHasilRekomendasi extends Layar {
                     JPanel kosong = Ui.kartu();
                     kosong.setLayout(new BoxLayout(kosong, BoxLayout.Y_AXIS));
                     JLabel j = Ui.judul("Belum ada UKM yang cocok", 15f);
+                    j.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+                    j.setMaximumSize(new java.awt.Dimension(Integer.MAX_VALUE,
+                            j.getPreferredSize().height));
                     j.setAlignmentX(Component.CENTER_ALIGNMENT);
                     kosong.add(j);
                     kosong.add(Box.createVerticalStrut(6));

@@ -549,6 +549,8 @@ public class HalamanPertanyaanSurvey extends Layar {
         p.add(Box.createVerticalStrut(6));
 
         JLabel j = Ui.judul(judul, 17f);
+        j.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                j.getPreferredSize().height));
         j.setAlignmentX(Component.LEFT_ALIGNMENT);
         p.add(j);
         p.add(Box.createVerticalStrut(3));

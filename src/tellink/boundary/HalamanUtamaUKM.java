@@ -649,6 +649,9 @@ public class HalamanUtamaUKM extends Layar {
         p.setBorder(BorderFactory.createEmptyBorder(42, 22, 42, 22));
 
         JLabel judul = Ui.judul("Belum ada UKM yang cocok", 16f);
+        judul.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        judul.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                judul.getPreferredSize().height));
         judul.setAlignmentX(Component.CENTER_ALIGNMENT);
         p.add(judul);
         p.add(Box.createVerticalStrut(6));
@@ -657,6 +660,9 @@ public class HalamanUtamaUKM extends Layar {
                 "Coba kata kunci lain atau pilih kategori berbeda.");
         ket.setFont(Ui.font(12.5f));
         ket.setForeground(Ui.ABU_TEKS);
+        ket.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        ket.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                ket.getPreferredSize().height));
         ket.setAlignmentX(Component.CENTER_ALIGNMENT);
         p.add(ket);
         p.add(Box.createVerticalStrut(16));
