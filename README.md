@@ -1,16 +1,16 @@
 # Tel-Link - Aplikasi Java Sistem Informasi UKM
 
-Implementasi **prototipe desktop** dari SRS & DPPL Tel-Link (Revisi G) - 15 use case, 17 layar
-(P001-P017), arsitektur **MVC** (Boundary / Controller / Entity) dengan
+Implementasi **prototipe desktop** dari SRS & DPPL Tel-Link (Revisi G) - 15 use case, 18 layar
+(P001-P018), arsitektur **MVC** (Boundary / Controller / Entity) dengan
 **Java SE + Swing + JDBC**, basis data **MariaDB/MySQL** (XAMPP) `tel_link`.
 
-> **Catatan baseline:** SRS/DPPL menetapkan aplikasi web responsif dengan
-> Node.js, PostgreSQL, OAuth 2.0/OIDC, object storage, FCM/email, dan PDF.
-> Artefak ini adalah alternatif desktop/prototipe. Kesesuaian fungsional
-> tidak otomatis berarti kesesuaian arsitektur/platform. Lihat
-> `../../01-dokumen/pendamping/AUDIT_UI_FUNGSIONAL.md` untuk matriks deviasi dan sisa pekerjaan.
+> **Scope aktual:** artefak ini adalah prototipe desktop Java Swing + JDBC +
+> MariaDB/MySQL. Login memakai kredensial lokal dan TOTP authenticator; kode
+> tidak ditampilkan di layar. Batasan produksi seperti SSO kampus, object
+> storage, FCM/email, dan PDF dicatat di audit pendamping dan tidak diklaim
+> sudah tersedia.
 
-Paket ini mempertahankan penamaan layar P001-P017 dan lifeline sequence DPPL
+Paket ini mempertahankan penamaan layar P001-P018 dan lifeline sequence DPPL
 sebagai kelas Java - misalnya "boundary" P002 adalah
 `tellink.boundary.HalamanUtamaUKM`.
 
@@ -55,7 +55,7 @@ sebagai kelas Java - misalnya "boundary" P002 adalah
    ```
 
    Jendela **Halaman Login (P001)** akan muncul; setelah masuk, aplikasi
-   membuka 16 layar lainnya (P002-P017) lewat menu sisi kiri sesuai peran.
+   membuka layar P002-P018 lewat menu sisi kiri sesuai kedudukan.
 
 4. (Opsional) Bila MySQL Anda memakai sandi, edit `db.properties`
    bagian `db.password`. Berkas ini dibaca dari folder kerja aplikasi.
@@ -92,7 +92,7 @@ rekomendasi berprioritas.
 
 Panduan penggunaan versi desktop tersedia pada berkas
 `../../01-dokumen/pendamping/DOKUMEN_PANDUAN_PENGGUNA_DESKTOP.md` (juga tersedia versi `.html`, `.docx`,
-dan `.pdf`). Panduan memuat alur login, penjelasan setiap layar P001-P017,
+dan `.pdf`). Panduan memuat alur login, penjelasan setiap layar P001-P018,
 panduan mahasiswa dan pengurus, status/aturan, serta pemecahan masalah.
 
 ### Menjalankan lewat IDE (NetBeans / IntelliJ / Eclipse)
@@ -151,23 +151,24 @@ Tingkat kewenangan pengurus ditentukan `pengurus_ukm.admin_level`:
 `Pengurus` (kecuali edit profil UKM), `Anggota` (mahasiswa anggota
 UKM: konfirmasi kehadiran dan lihat area pengurus). Pengguna yang
 belum login hanya membuka P001 dan tidak digambarkan sebagai aktor.
-Tidak ada peran Super Admin/Administrator Sistem.
+Admin Aplikasi adalah satu akun pemeliharaan P018, bukan aktor bisnis;
+aktor bisnis tetap Mahasiswa, Pengurus UKM, dan Ketua UKM.
 
-Login menyimulasikan SSO Telkom University (P001): kredensial - kode
-verifikasi (ditampilkan di layar untuk keperluan demo) - tampilan sesuai peran.
+Login dua tahap (P001): NIM/email + kata sandi diverifikasi terhadap basis data,
+lalu pengguna memasukkan kode TOTP dari authenticator; kode tidak ditampilkan.
 
 ## Pemetaan arsitektur (pertanyaan tugas: MVC)
 
 | Lapisan UML (DPPL) | Kode Java | Isi |
 |---|---|---|
-| **"boundary"** | `src/tellink/boundary/` | 17 layar P001-P017, **satu kelas per layar**: `HalamanLogin` (P001), `HalamanUtamaUKM` (P002), `HalamanDetailUKM` (P003), `FormulirPendaftaran` (P004), - , `HalamanKelolaEvent` (P017). Nama kelas mengikuti *tabel object perancangan* DPPL Bab 3. |
+| **"boundary"** | `src/tellink/boundary/` | 18 layar P001-P018, **satu kelas per layar**: `HalamanLogin` (P001), `HalamanUtamaUKM` (P002), `HalamanDetailUKM` (P003), `FormulirPendaftaran` (P004), …, `HalamanKelolaEvent` (P017), `HalamanAdmin` (P018). Nama kelas mengikuti *tabel object perancangan* DPPL Bab 3. |
 | **"controller"** | `src/tellink/control/` | `AuthController`, `UKMController`, `PendaftaranController`, `EventController`, `SurveyController`, `NotifikasiController`, `SertifikatController`, `DashboardController`, `VerifikasiController`, `EventKelolaController` - metode mengikuti pesan sequence diagram (`requestDaftarUKM()`, `getDetailUKM(ukm_id)`). |
 | **"entity"** | `src/tellink/entity/` | `DataUKM`, `DataUser`, `DataPendaftaran`, `DataEvent`, `DataNotifikasi`, `DataSertifikat`, `DataStatistik`, `DataMinat` - memuat **10 kueri DPPL Bab 3** apa adanya (placeholder `:param` diterjemahkan `Database.siapkan()` menjadi `PreparedStatement`). |
 | (penunjang) | `src/tellink/{model,sesi,util,bingkai}` | Kelas data (POJO), sesi login (pengganti `express-session`), utilitas koneksi/format, dan jendela utama + navigasi. |
 
 ### Design system (lapisan "boundary")
 
-`boundary/Ui.java` adalah pusat gaya tampilan agar konsisten di 17 layar.
+`boundary/Ui.java` adalah pusat gaya tampilan agar konsisten di 18 layar.
 Seluruh komponen digambar sendiri sehingga hasil sama di semua OS dan
 look and feel.
 
@@ -189,7 +190,7 @@ dengan menu aktif berbentuk **pil putih** + titik merah. Header putih
 bergaris pink `#FECACA`. Kartu radius 24px dengan bayangan merah halus
 `rgba(220,38,38,.06)`.
 
-**Shell aplikasi (P002-P017).** Bilah sisi 272px disusun rapi: logo,
+**Shell aplikasi (P002-P018).** Bilah sisi 272px disusun rapi: logo,
 kelompok menu berikon (ikon garis digambar sendiri, bukan emoji), pil
 aktif putih dengan titik merah di kanan, lalu kartu profil *frosted* +
 tombol **Keluar** di dasar. Header putih berisi judul ringkas layar,
@@ -238,8 +239,8 @@ Mengikuti pola `authScreen` pada referensi: satu kartu besar membulat
   yang bergeser) "1 - Kredensial" - "2 - Verifikasi", judul, formulir,
   tombol merah, dan catatan ketentuan.
 
-Tahap 2 menampilkan kode OTP (simulasi SSO) pada kotak hijau, sesuai
-alur dua tahap UC #10.
+Tahap 2 meminta kode authenticator TOTP dari aplikasi Google/Microsoft Authenticator.
+Kode tidak ditampilkan di layar; kotak QR hanya dipakai saat enrolmen akun baru.
 
 > **Catatan glif Unicode:** Segoe UI tidak memiliki glyph `-` (U+2713),
 > `-` (U+2605), dan `-` (U+2726) sehingga ter-render sebagai kotak
@@ -271,7 +272,7 @@ tel-link-app-java/
     --- TesKoneksi.java         # uji mandiri koneksi + kueri baca
     --- TesPendaftaran.java     # uji alur pendaftaran UKM end-to-end (UC #2 + FR-13)
     --- TesOtorisasi.java       # kasus UAT revisi 1.1: matriks 3 aktor + notifikasi + wizard
-    --- boundary/               # "boundary" - 17 layar Swing P001-P017
+    --- boundary/               # "boundary" - 18 layar Swing P001-P018
     --- control/                # "control"  - logika use case
     --- entity/                 # "entity"   - akses basis data + Query #1-#10
     --- model/                  # kelas data (UKM, Event, Pendaftar, -)
@@ -280,7 +281,7 @@ tel-link-app-java/
     --- util/                   # Database (JDBC + :param), Format, GalatBisnis
 ```
 
-## Ruang lingkup (FR-01 - FR-14) - identik dengan versi Node.js
+## Ruang lingkup (FR-01 - FR-14) - implementasi desktop aktual
 
 - **Mahasiswa:** login/logout (P001), katalog + pencarian UKM (P002/P003,
   FR-02/FR-11), pendaftaran 3 langkah (P004/P005, FR-03), daftar & detail
@@ -325,7 +326,7 @@ Setelah `build` dan MySQL menyala:
 ./tes.sh     # atau tes.bat
 ```
 
-Lima tes dijalankan berurutan:
+Lima tes utama dijalankan berurutan oleh `tes.bat`; suite tambahan dijalankan terpisah:
 
 1. `tellink.TesKoneksi` - memeriksa koneksi, jumlah tabel, login, dan
    seluruh kueri baca lapisan entity (17 pemeriksaan).
@@ -344,7 +345,7 @@ Lima tes dijalankan berurutan:
    rekrutmen/platform invalid, kontak+motivasi tersimpan, dan verifikasi
    ganda ditolak.
 4. `tellink.TesLayar` - membangun jendela utama lalu me-render seluruh
-   16 layar P002-P017 (39 pemeriksaan): memastikan tiap layar dapat
+    17 layar P002-P018 (41 pemeriksaan): memastikan tiap layar dapat
    ditampilkan tanpa galat, jumlah komponen wajar, judul & ukuran
    jendela benar, bilah sisi memuat tombol navigasi, dan simulasi klik
    10 tombol navigasi berpindah layar tanpa galat.
@@ -353,7 +354,7 @@ Lima tes dijalankan berurutan:
    notifikasi, anti-duplikat outbox (`ON DUPLICATE KEY UPDATE`), retry
    dengan `SELECT ... FOR UPDATE`, dead-letter tanpa galat, serta trigger
    notifikasi pendaftaran.
-6. `tellink.TesOtorisasi` - kasus UAT revisi 1.1 (33 pemeriksaan): matriks
+6. `tellink.TesOtorisasi` - kasus UAT revisi 1.1 (42 pemeriksaan): matriks
    otorisasi 3 aktor (Ketua penuh, Pengurus tanpa edit profil, Anggota
    tanpa verifikasi/kelola event), penolakan wajib beralasan, notifikasi
    diterima/ditolak, tandai terbaca + badge, wizard survey 3 bagian, dan
@@ -362,8 +363,9 @@ Lima tes dijalankan berurutan:
 
 Bila semua `[OK]`, aplikasi pasti siap dijalankan.
 
-Hasil uji terakhir (11 Desember 2026): **17/17 + 31/31 + 20/20 + 39/39 +
-22/22 + 33/33 pemeriksaan lulus**. Laporan lengkap: `sql/VERIFIKASI-SQL.txt`.
+Hasil uji terakhir (20 Desember 2026): **17/17 + 31/31 + 20/20 + 41/41 +
+22/22 + 42/42 pemeriksaan lulus** pada suite utama, ditambah `TesAdmin` 19/19
+dan `TesSimulasiAkun` 54/54. Laporan lengkap: `sql/VERIFIKASI-SQL.txt`.
 
 > Suite `TesPerbaikan` memakai fixture event yang tanggalnya digeser
 > sementara ke masa depan saat menguji skenario "event belum selesai",
@@ -376,7 +378,7 @@ java -cp "out;lib/mysql-connector-j-8.0.33.jar" tellink.AmbangScreenshot screens
 java -cp "out;lib/mysql-connector-j-8.0.33.jar" tellink.AmbangLogin screenshots
 ```
 
-Perintah pertama menyimpan PNG tiap layar P002-P017 untuk dua peran
+Perintah pertama menyimpan PNG tiap layar P002-P018 untuk beberapa kedudukan
 (pengurus & mahasiswa); perintah kedua menyimpan halaman login (P001).
 Semua tersimpan di folder `screenshots/` (arsip bukti lama:
 `../../01-dokumen/pendamping/screenshots/`). Berguna untuk menyertakan
@@ -502,7 +504,7 @@ bukti tampilan pada laporan tugas.
   Pengujian tetap **17/17 + 13/13 + 20/20 + 39/39 lulus**; tangkapan layar
   diperbarui.
 - **2026-11-19 - Perombakan tampilan (UI modern) + perbaikan build.**
-  **Tampilan:** seluruh 17 layar P001-P017 kini memakai design system
+  **Tampilan:** seluruh 18 layar P001-P018 kini memakai design system
   baru di `boundary/Ui.java` - palet merah Telkom yang konsisten, kartu
   putih membulat ber-bayangan, pita judul bergradasi, tombol rounded
   dengan efek hover, input & combo bergaya modern, scrollbar tipis, dan
@@ -526,8 +528,8 @@ bukti tampilan pada laporan tugas.
   sebelumnya ter-render sebagai kotak kosong (tofu); (6) panel gradien
   pada P001 memanggil `setOpaque(false)` agar gradien tidak tertimpa
   latar putih.
-  **Pengujian:** ditambahkan `tellink.TesLayar` (39 pemeriksaan) yang
-  membangun seluruh jendela dan me-render 16 layar P002-P017 tanpa galat,
+  **Pengujian:** `tellink.TesLayar` (41 pemeriksaan) membangun seluruh jendela
+  dan me-render 17 layar fitur P002-P018 tanpa galat,
   termasuk simulasi klik 10 tombol navigasi - menutup celah pengujian
   lapisan "boundary" yang sebelumnya hanya menguji basis data/controller.
   `TesPendaftaran` kini self-healing (otomatis membersihkan sisa tes
