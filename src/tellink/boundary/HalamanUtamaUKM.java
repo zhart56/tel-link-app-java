@@ -72,7 +72,7 @@ public class HalamanUtamaUKM extends Layar {
         chipPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
         // tanpa penjepit tinggi 38px — bila pil kategori membungkus dua
         // baris, tinggi panel menyesuaikan sehingga tidak terpotong
-        chipPanel.add(new TombolChip("Semua", true));
+        chipPanel.add(chip("Semua"));
 
         wadahKartu.setOpaque(false);
         wadahKartu.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -212,15 +212,27 @@ public class HalamanUtamaUKM extends Layar {
 
     private void perbaruiChips(List<String> bidangList) {
         chipPanel.removeAll();
-        chipPanel.add(new TombolChip("Semua", "Semua".equals(bidangAktif)));
+        chipPanel.add(chip("Semua"));
         if (bidangList != null) {
             for (String b : bidangList) {
                 if (b == null || b.trim().isEmpty()) continue;
-                chipPanel.add(new TombolChip(b, b.equals(bidangAktif)));
+                chipPanel.add(chip(b));
             }
         }
         chipPanel.revalidate();
         chipPanel.repaint();
+    }
+
+    /** Satu pil kategori; klik memfilter katalog sesuai bidang (FR-02/FR-11). */
+    private TombolChip chip(final String teks) {
+        TombolChip tombol = new TombolChip(teks, teks.equals(bidangAktif));
+        tombol.addActionListener(new java.awt.event.ActionListener() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                bidangAktif = teks;
+                muat();
+            }
+        });
+        return tombol;
     }
 
     private void perbaruiDaftar() {

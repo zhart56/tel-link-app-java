@@ -78,8 +78,8 @@ public final class TesPendaftaran {
                 + "pesan LIKE '%UKM Fotografi%' OR pesan LIKE '%UKM Basket%')", p());
         Database.eksekusi("DELETE FROM notifikasi WHERE judul = 'Pendaftaran Dicatat'"
                 + " AND user_id = 2 AND ("
-                + "pesan LIKE '%UKM #1 berhasil dicatat%'"
-                + " OR pesan LIKE '%UKM #2 berhasil dicatat%')", p());
+                + "pesan LIKE '%UKM Basket berhasil dicatat%'"
+                + " OR pesan LIKE '%UKM Fotografi berhasil dicatat%')", p());
         Database.eksekusi("DELETE FROM notifikasi WHERE judul = 'Pendaftaran Diterima'"
                 + " AND user_id = 2 AND pesan LIKE '%UKM Fotografi diterima%'", p());
         Database.eksekusi("DELETE FROM notifikasi WHERE judul = 'Pendaftaran Ditolak'"
@@ -329,8 +329,8 @@ public final class TesPendaftaran {
                 + " AND pesan LIKE 'Siti Rahma %' AND ("
                 + "pesan LIKE '%UKM Fotografi%' OR pesan LIKE '%UKM Basket%'))"
                 + " OR (judul = 'Pendaftaran Dicatat' AND user_id = 2"
-                + " AND (pesan LIKE '%UKM #1 berhasil dicatat%'"
-                + " OR pesan LIKE '%UKM #2 berhasil dicatat%'))"
+                + " AND (pesan LIKE '%UKM Basket berhasil dicatat%'"
+                + " OR pesan LIKE '%UKM Fotografi berhasil dicatat%'))"
                 + " OR (judul = 'Pendaftaran Diterima' AND user_id = 2"
                 + " AND pesan LIKE '%UKM Fotografi diterima%')"
                 + " OR (judul = 'Pendaftaran Ditolak' AND user_id = 2"

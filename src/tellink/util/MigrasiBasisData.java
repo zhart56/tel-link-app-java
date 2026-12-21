@@ -232,7 +232,11 @@ public final class MigrasiBasisData {
     /** Buat trigger pendaftaran bila belum ada; kegagalan tidak halt startup. */
     private static void buatTriggerPendaftaran(Connection c) {
         try {
-            if (triggerAda(c, "trg_pendaftaran_baru")) return;
+            boolean ada = triggerAda(c, "trg_pendaftaran_baru");
+            if (ada && !triggerUsang(c)) return;
+            if (ada) {
+                Database.eksekusi(c, "DROP TRIGGER IF EXISTS trg_pendaftaran_baru", null);
+            }
             try {
                 Database.eksekusi(c, sqlTriggerPendaftaran(true), null);
             } catch (SQLException e) {
@@ -242,6 +246,18 @@ public final class MigrasiBasisData {
             }
         } catch (SQLException e) {
             logMigrasi("trigger trg_pendaftaran_baru tidak dapat dibuat", e);
+        }
+    }
+
+    /** True bila trigger lama masih memakai pesan 'UKM #<id>' (perlu dibuat ulang). */
+    private static boolean triggerUsang(Connection c) throws SQLException {
+        try (PreparedStatement ps = Database.siapkan(c,
+                  "SELECT COUNT(*) FROM information_schema.TRIGGERS\n"
+                + " WHERE TRIGGER_SCHEMA = DATABASE() AND TRIGGER_NAME = :nama\n"
+                + "   AND (ACTION_STATEMENT LIKE '%UKM #%' OR ACTION_STATEMENT LIKE '%ke UKM %')",
+                Database.p("nama", "trg_pendaftaran_baru"));
+             ResultSet rs = ps.executeQuery()) {
+            return rs.next() && rs.getInt(1) > 0;
         }
     }
 
@@ -261,7 +277,8 @@ public final class MigrasiBasisData {
              + "    INSERT INTO notifikasi " + kolom + "\n"
              + "    VALUES (NEW.user_id,\n"
              + "            'Pendaftaran Dicatat',\n"
-             + "            CONCAT('Pendaftaran Anda ke UKM #', NEW.ukm_id,\n"
+             + "            CONCAT('Pendaftaran Anda ke ',\n"
+             + "                   (SELECT nama_UKM FROM ukm WHERE ukm_id = NEW.ukm_id),\n"
              + "                   ' berhasil dicatat dan menunggu verifikasi.'),\n"
              + "            " + nilai + "\n"
              + "  END IF;\n"

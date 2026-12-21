@@ -373,7 +373,8 @@ BEGIN
         INSERT INTO notifikasi (user_id, judul, pesan, tanggal, kategori)
         VALUES (NEW.user_id,
                 'Pendaftaran Dicatat',
-                CONCAT('Pendaftaran Anda ke UKM #', NEW.ukm_id,
+                CONCAT('Pendaftaran Anda ke ',
+                       (SELECT nama_UKM FROM ukm WHERE ukm_id = NEW.ukm_id),
                        ' berhasil dicatat dan menunggu verifikasi.'),
                 CURRENT_TIMESTAMP,
                 'Pendaftaran');
