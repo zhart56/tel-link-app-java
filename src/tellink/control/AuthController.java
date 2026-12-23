@@ -12,9 +12,9 @@ import tellink.util.GalatBisnis;
 
 /**
  * Controller: AuthController — login/logout (UC #10, #12; FR-01, FR-12; P001).
- * Login desktop menyimulasikan SSO Telkom University: kredensial + kode
- * verifikasi (OTP). Implementasi produksi SRS meminta OAuth 2.0/OIDC ke
- * SSO kampus; OTP lokal di bawah ini adalah penyesuaian mode prototipe
+ * Login desktop dua tahap: kredensial (NIM/email + kata sandi) lalu kode
+ * authenticator TOTP 6 digit. Rancangan produksi SRS memakai OAuth 2.0/OIDC
+ * ke SSO kampus; TOTP lokal di bawah ini adalah penyesuaian mode prototipe
  * desktop dan sengaja dibatasi waktu serta jumlah percobaan.
  */
 public final class AuthController {

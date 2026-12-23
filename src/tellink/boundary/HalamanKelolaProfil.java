@@ -48,7 +48,7 @@ public class HalamanKelolaProfil extends Layar {
     private final JTextField kolomUsername = Ui.kolom(14);
     private final JTextField kolomUrl = Ui.kolom(20);
     // FR-04: profil hanya diubah Ketua; FR-07: media sosial Ketua+Pengurus.
-    private final JButton tombolSimpanProfil = Ui.tombol("Save Changes");
+    private final JButton tombolSimpanProfil = Ui.tombol("Simpan Perubahan");
     private final JButton tombolTambahMedsos = Ui.tombol("Tambah Tautan");
     private final javax.swing.JLabel labelHak =
             new javax.swing.JLabel(" ");
@@ -229,7 +229,7 @@ public class HalamanKelolaProfil extends Layar {
         JLabel judul = Ui.judul("Kelola Profil Organisasi", 15f);
         bungkus.add(judul);
         bungkus.add(Box.createVerticalStrut(4));
-        JLabel ket = Ui.teks("Perbarui deskripsi, kontak, dan jadwal rekrutmen UKM Anda.");
+        JLabel ket = Ui.teks("Perbarui bidang kegiatan, deskripsi, kontak, dan status rekrutmen UKM Anda.");
         ket.setFont(Ui.font(12f));
         ket.setForeground(Ui.ABU_TEKS);
         bungkus.add(ket);

@@ -384,7 +384,7 @@ public class HalamanLogin extends JFrame {
         figur.setLayout(new BoxLayout(figur, BoxLayout.Y_AXIS));
         figur.setAlignmentX(Component.LEFT_ALIGNMENT);
         figur.setBorder(BorderFactory.createEmptyBorder(15, 17, 15, 17));
-        figur.setMaximumSize(new Dimension(Integer.MAX_VALUE, 180));
+        figur.setMaximumSize(new Dimension(Integer.MAX_VALUE, 196));
 
         JLabel kutipan = new JLabel(
                 "<html>“Sejak pakai Tel-Link, info lomba UKM<br/>"
@@ -398,7 +398,7 @@ public class HalamanLogin extends JFrame {
         baris.setOpaque(false);
         baris.setLayout(new BoxLayout(baris, BoxLayout.X_AXIS));
         baris.setAlignmentX(Component.LEFT_ALIGNMENT);
-        baris.setMaximumSize(new Dimension(Integer.MAX_VALUE, 54));
+        baris.setMaximumSize(new Dimension(Integer.MAX_VALUE, 58));
 
         PanelKaca avatar = new PanelKaca(Ui.PUTIH, 19);
         avatar.setLayout(new BorderLayout());
@@ -413,19 +413,23 @@ public class HalamanLogin extends JFrame {
         JPanel info = new JPanel();
         info.setOpaque(false);
         info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
+        info.setAlignmentX(Component.LEFT_ALIGNMENT);
         JLabel no = new JLabel("Budi Santoso · Informatika 2023");
         no.setFont(Ui.font(13.5f, Font.BOLD));
         no.setForeground(Ui.PUTIH);
         no.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
+        no.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
         info.add(no);
         JLabel ng = new JLabel("Anggota UKM Basket");
         ng.setFont(Ui.font(12.5f));
         ng.setForeground(new Color(0xFF, 0xF3, 0xC4));
         ng.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
+        ng.setMaximumSize(new Dimension(Integer.MAX_VALUE, 20));
         info.add(ng);
 
         baris.add(avatar);
         baris.add(Box.createHorizontalStrut(11));
+        info.setMaximumSize(new Dimension(Integer.MAX_VALUE, 46));
         baris.add(info);
         figur.add(baris);
         return figur;

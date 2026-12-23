@@ -11,10 +11,10 @@ import tellink.util.MigrasiBasisData;
 
 /**
  * Tel-Link — Sistem Informasi Unit Kegiatan Mahasiswa (UKM) Telkom University.
- * Implementasi SRS & DPPL Tel-Link (Revisi G), versi Java (Swing + JDBC).
+ * Implementasi SRS & DPPL Tel-Link (Revisi H), versi Java (Swing + JDBC).
  *
  * Arsitektur MVC (NFR-08), sesuai identifikasi object DPPL Bab 3:
- *   Boundary  -> tellink.boundary.*  (17 layar, P001-P017)
+ *   Boundary  -> tellink.boundary.*  (18 layar, P001-P018)
  *   Controller-> tellink.control.*   (logika alur per use case)
  *   Entity    -> tellink.entity.*    (akses basis data, kueri DPPL Bab 3)
  */
@@ -52,7 +52,7 @@ public final class TelLinkApp {
         login.setVisible(true);
     }
 
-    /** Buka jendela utama (P002-P017) untuk sesi yang sudah masuk. */
+    /** Buka jendela utama (P002-P018) untuk sesi yang sudah masuk. */
     public static void bukaUtama(Sesi sesi) {
         tellink.bingkai.BingkaiUtama utama = new tellink.bingkai.BingkaiUtama(sesi);
         utama.setVisible(true);

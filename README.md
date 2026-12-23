@@ -1,6 +1,6 @@
 # Tel-Link - Aplikasi Java Sistem Informasi UKM
 
-Implementasi **prototipe desktop** dari SRS & DPPL Tel-Link (Revisi G) - 15 use case, 18 layar
+Implementasi **prototipe desktop** dari SRS & DPPL Tel-Link (Revisi H) - 15 use case, 18 layar
 (P001-P018), arsitektur **MVC** (Boundary / Controller / Entity) dengan
 **Java SE + Swing + JDBC**, basis data **MariaDB/MySQL** (XAMPP) `tel_link`.
 

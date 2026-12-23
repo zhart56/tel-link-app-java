@@ -453,10 +453,43 @@ public final class Ui {
                 b.setBackground(PUTIH);
                 b.setContentAreaFilled(false);
                 b.setFocusPainted(false);
-                b.setPreferredSize(new Dimension(22, 20));
+                b.setPreferredSize(new Dimension(24, 20));
                 return b;
             }
+
+            @Override public void paintCurrentValueBackground(
+                    Graphics g, java.awt.Rectangle bounds, boolean hasFocus) {
+                g.setColor(PUTIH);
+                g.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
+            }
+
+            @Override public void paintCurrentValue(
+                    Graphics g, java.awt.Rectangle bounds, boolean hasFocus) {
+                javax.swing.ListCellRenderer<Object> r = comboBox.getRenderer();
+                Object nilai = comboBox.getSelectedItem();
+                Component c = r.getListCellRendererComponent(listBox, nilai, -1,
+                        false, false);
+                c.setFont(font(13f));
+                if (c instanceof JComponent) {
+                    ((JComponent) c).setOpaque(false);
+                }
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
+                        RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                currentValuePane.paintComponent(g2, c, comboBox,
+                        bounds.x, bounds.y, bounds.width, bounds.height, false);
+                g2.dispose();
+            }
         });
+        // Warna dipasang setelah setUI karena BasicComboBoxUI memasang
+        // warna bawaan look and feel saat installUI.
+        c.setFont(font(13f));
+        c.setForeground(TEKS);
+        c.setBackground(PUTIH);
+        c.setOpaque(true);
+        c.setBorder(BorderFactory.createCompoundBorder(
+                new RoundBorder(ABU_GARIS, 14, 1),
+                BorderFactory.createEmptyBorder(0, 8, 0, 2)));
         c.setRenderer(new javax.swing.DefaultListCellRenderer() {
             @Override public java.awt.Component getListCellRendererComponent(
                     javax.swing.JList<?> list, Object value, int index,
@@ -464,8 +497,8 @@ public final class Ui {
                 super.getListCellRendererComponent(list, value, index, selected, focused);
                 setFont(font(13f));
                 setBorder(BorderFactory.createEmptyBorder(7, 10, 7, 6));
-                if (!selected) setBackground(PUTIH);
-                if (!selected && focused) setBackground(ABU_SOFT);
+                setBackground(selected ? MERAH_VERY_MUDA
+                        : (focused ? ABU_SOFT : PUTIH));
                 setForeground(TEKS);
                 return this;
             }

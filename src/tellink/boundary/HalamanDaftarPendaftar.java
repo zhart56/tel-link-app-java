@@ -66,14 +66,25 @@ public class HalamanDaftarPendaftar extends Layar {
             }
         });
 
-        JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        // Dua baris agar tombol Cari dan Muat Ulang tidak terpotong saat
+        // panel detail di kanan memakan lebar.
+        JPanel barisFilter = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        barisFilter.setOpaque(false);
+        barisFilter.add(Ui.labelKecil("Status"));
+        barisFilter.add(comboStatus);
+        barisFilter.add(Ui.labelKecil("Cari nama/NIM"));
+        barisFilter.add(kolomCari);
+        JPanel barisTombol = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        barisTombol.setOpaque(false);
+        barisTombol.add(cari);
+        barisTombol.add(tombolMuatUlang);
+        JPanel bar = new JPanel();
         bar.setOpaque(false);
-        bar.add(Ui.labelKecil("Status"));
-        bar.add(comboStatus);
-        bar.add(Ui.labelKecil("Cari nama/NIM"));
-        bar.add(kolomCari);
-        bar.add(cari);
-        bar.add(tombolMuatUlang);
+        bar.setLayout(new BoxLayout(bar, BoxLayout.Y_AXIS));
+        barisFilter.setAlignmentX(Component.LEFT_ALIGNMENT);
+        barisTombol.setAlignmentX(Component.LEFT_ALIGNMENT);
+        bar.add(barisFilter);
+        bar.add(barisTombol);
 
         // ---- daftar pendaftar ----
         daftarPanel.setOpaque(false);

@@ -172,11 +172,16 @@ public class HalamanKelolaEvent extends Layar {
         rataKiri(form);
         rataKiri(hadir);
 
+        // Kartu kehadiran dibungkus agar tingginya mengikuti isi (tidak
+        // menyisakan ruang kosong di atas daftar anggota).
+        JPanel bungkusHadir = new JPanel(new BorderLayout());
+        bungkusHadir.setOpaque(false);
+        bungkusHadir.add(hadir, BorderLayout.NORTH);
         JPanel kanan = new JPanel(new BorderLayout(0, 12));
         kanan.setOpaque(false);
         kanan.setPreferredSize(new Dimension(400, 10));
         kanan.add(form, BorderLayout.NORTH);
-        kanan.add(hadir, BorderLayout.CENTER);
+        kanan.add(bungkusHadir, BorderLayout.CENTER);
 
         JPanel tengah = new JPanel(new BorderLayout(12, 0));
         tengah.setBackground(Ui.ABU_LATAR);
