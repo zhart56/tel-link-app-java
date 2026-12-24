@@ -31,8 +31,7 @@ public final class AmbangScreenshot {
         final String folder = args.length > 0 ? args[0] : "screenshots";
         new File(folder).mkdirs();
 
-        // empat mode: andi = Ketua UKM Basket (berkas lama berakhiri
-        // "-pengurus" dipertahankan agar bukti DUPL tetap valid),
+        // Empat mode: andi = Ketua UKM Basket ("-pengurus"),
         // budi = Mahasiswa, rizky = Pengurus UKM Basket ("-pengurus2"),
         // admin = Admin Aplikasi ("-admin", termasuk P018).
         String[] akun = { "andi@student.ac.id", "budi@student.ac.id",
@@ -101,15 +100,6 @@ public final class AmbangScreenshot {
         System.out.println("Selesai menyimpan tangkapan layar.");
     }
 
-    /**
-     * Argumen refresh per layar.
-     *
-     * <p>Untuk P004 dipilih UKM Fotografi (id 2) karena belum ada
-     * pendaftar pada UKM tersebut di data contoh. UKM Basket (id 1)
-     * sudah diikuti Budhi sehingga membuka formulirnya memunculkan
-     * dialog "sudah terdaftar" (perilaku bisnis yang benar) namun
-     * memblokir pengambilan tangkapan layar.</p>
-     */
     /** Klik kartu pendaftar pertama pada P016 agar detail terisi. */
     private static void klikKartuPertama(java.awt.Container akar) {
         java.util.ArrayDeque<java.awt.Component> antre = new java.util.ArrayDeque<java.awt.Component>();
@@ -132,6 +122,15 @@ public final class AmbangScreenshot {
         }
     }
 
+    /**
+     * Argumen refresh per layar.
+     *
+     * <p>Untuk P004 dipilih UKM Fotografi (id 2) karena belum ada
+     * pendaftar pada UKM tersebut di data contoh. UKM Basket (id 1)
+     * sudah diikuti Budi sehingga membuka formulirnya memunculkan
+     * dialog "sudah terdaftar" (perilaku bisnis yang benar) namun
+     * memblokir pengambilan tangkapan layar.</p>
+     */
     private static Object argumenUntuk(String kode) {
         if ("P003".equals(kode)) return Integer.valueOf(1);   // detail UKM Basket
         if ("P004".equals(kode)) return Integer.valueOf(2);   // formulir UKM Fotografi

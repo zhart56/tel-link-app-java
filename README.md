@@ -326,7 +326,7 @@ Setelah `build` dan MySQL menyala:
 ./tes.sh     # atau tes.bat
 ```
 
-Lima tes utama dijalankan berurutan oleh `tes.bat`; suite tambahan dijalankan terpisah:
+Enam tes utama dijalankan berurutan oleh `tes.bat`/`tes.sh` (diawali migrasi basis data); suite tambahan dijalankan terpisah:
 
 1. `tellink.TesKoneksi` - memeriksa koneksi, jumlah tabel, login, dan
    seluruh kueri baca lapisan entity (17 pemeriksaan).
@@ -339,7 +339,7 @@ Lima tes utama dijalankan berurutan oleh `tes.bat`; suite tambahan dijalankan te
    wajib beralasan (minimal 10 karakter) - daftar ulang memakai baris yang
    sama + `riwayat_status`. Data buatan tes **otomatis dibersihkan
    sebelum maupun sesudah** sehingga tes aman dijalankan berulang kali.
-3. `tellink.TesPerbaikan` - regresi blocker P0/P1 (20 pemeriksaan): OTP
+3. `tellink.TesPerbaikan` - regresi perbaikan audit DPPL/SRS (20 pemeriksaan): OTP
    kedaluwarsa/percobaan/pakai ulang, login NIM, filter event ID, edit dan
    kehadiran lintas UKM, event belum selesai, survey multi-minat, status
    rekrutmen/platform invalid, kontak+motivasi tersimpan, dan verifikasi
@@ -363,9 +363,12 @@ Lima tes utama dijalankan berurutan oleh `tes.bat`; suite tambahan dijalankan te
 
 Bila semua `[OK]`, aplikasi pasti siap dijalankan.
 
-Hasil uji terakhir (20 Desember 2026): **17/17 + 31/31 + 20/20 + 41/41 +
-22/22 + 42/42 pemeriksaan lulus** pada suite utama, ditambah `TesAdmin` 19/19
-dan `TesSimulasiAkun` 54/54. Laporan lengkap: `sql/VERIFIKASI-SQL.txt`.
+Hasil uji terakhir (23 Desember 2026): **17/17 + 31/31 + 20/20 + 41/41 +
+22/22 + 42/42 = 173 pemeriksaan lulus** pada suite utama. Suite tambahan:
+`TesKlikSertifikat` 16/16, `TesKlikNotifikasi` 12/12, `TesAdmin` 19/19,
+`TesSimulasiAkun` 54/54, dan `TelLinkDuplEvidence` 14/14.
+Laporan lengkap: `99-output/verifikasi-aplikasi/INTEGRASI-AKHIR.txt` dan
+`sql/VERIFIKASI-SQL.txt`.
 
 > Suite `TesPerbaikan` memakai fixture event yang tanggalnya digeser
 > sementara ke masa depan saat menguji skenario "event belum selesai",

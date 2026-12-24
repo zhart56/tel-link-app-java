@@ -10,7 +10,7 @@ public class Notifikasi {
     public final String kategori;
 
     /**
-     * Constructor lamakept kompatibel dengan pemanggil sebelumnya.
+     * Constructor tanpa kategori untuk kompatibilitas pemanggil lama.
      * Notifikasi tanpa kategori eksplisit dikategorikan sebagai Sistem.
      */
     public Notifikasi(int notifikasiId, String judul, String pesan, String tanggal, boolean dibaca) {

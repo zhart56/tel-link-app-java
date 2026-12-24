@@ -15,8 +15,9 @@ import tellink.util.GalatBisnis;
  * Basis seluruh layar aplikasi (P002-P017): JPanel dengan kode layar,
  * judul, dan penanganan galat yang seragam.
  *
- * <p>Tata letak standar: pita judul merah di atas, area konten
- * berlatar abu di tengah, dan bilah aksi opsional di bawah.</p>
+ * <p>Tata letak standar: area konten berlatar abu di tengah dan bilah
+ * aksi opsional di bawah. Judul layar ditampilkan pada header
+ * BingkaiUtama.</p>
  */
 public abstract class Layar extends JPanel {
 
@@ -38,8 +39,6 @@ public abstract class Layar extends JPanel {
         this.judul = judul;
         setLayout(new BorderLayout());
         setBackground(Ui.ABU_LATAR);
-        // Catatan: judul layar ditampilkan oleh header putih BingkaiUtama
-        // (gaya referensi desain), bukan pita merah per layar.
     }
 
     public String kodeLayar() {

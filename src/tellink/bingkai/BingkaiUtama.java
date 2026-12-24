@@ -409,9 +409,6 @@ public class BingkaiUtama extends JFrame implements Aplikasi {
 
         areaKonten.setBackground(Ui.ABU_LATAR);
 
-        // Pesan hasil aksi (flash) sebelumnya dibuat tetapi tidak pernah
-        // ditambahkan ke hierarki, sehingga umpan balik sukses tidak terlihat.
-        // Sekarang tampil di atas konten dan otomatis hilang setelah 6 detik.
         labelFlash.setFont(Ui.font(12.5f, Font.BOLD));
         labelFlash.setHorizontalAlignment(SwingConstants.LEFT);
         labelFlash.setOpaque(true);
@@ -481,8 +478,7 @@ public class BingkaiUtama extends JFrame implements Aplikasi {
                 scrollKeAtas(l);
             }
         });
-        // Badge notifikasi harus ikutsinkron setiap kali pengguna berpindah
-        // layar, bukan hanya ketika P008opened secara manual.
+        // Badge notifikasi ikut diperbarui setiap kali pengguna berpindah layar.
         perbaruiNav();
     }
 

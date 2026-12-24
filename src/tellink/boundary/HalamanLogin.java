@@ -691,8 +691,6 @@ public class HalamanLogin extends JFrame {
         // --- isi tahap 2 ---
         panelOtp.setLayout(new BoxLayout(panelOtp, BoxLayout.Y_AXIS));
         panelOtp.setAlignmentX(Component.LEFT_ALIGNMENT);
-        // sebelumnya panel ini dijepit 150px sehingga kolom kode
-        // verifikasi terpotong — kini tinggi mengikuti isi (PanelIsi)
         JPanel info = infoOtpBox;
         info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
         info.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));

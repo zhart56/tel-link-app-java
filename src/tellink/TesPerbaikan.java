@@ -22,7 +22,7 @@ import tellink.util.GalatBisnis;
 import static tellink.util.Database.p;
 
 /**
- * TesPerbaikan — regresi untuk blocker P0/P1 hasil audit DPPL/SRS.
+ * TesPerbaikan — regresi perbaikan hasil audit DPPL/SRS.
  * Seluruh data tes dibersihkan otomatis agar aman dijalankan berulang.
  */
 public final class TesPerbaikan {
