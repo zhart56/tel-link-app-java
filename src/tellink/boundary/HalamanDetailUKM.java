@@ -43,6 +43,10 @@ public class HalamanDetailUKM extends Layar {
     @Override
     public void refresh(Object arg) throws java.sql.SQLException {
         final int ukmId = arg instanceof Integer ? ((Integer) arg).intValue() : 0;
+        isi.removeAll();
+        isi.add(Ui.keadaanMemuat("Memuat detail UKM…"));
+        isi.revalidate();
+        isi.repaint();
         jalankan("memuat detail UKM", new Tugas() {
             @Override public void jalankan() throws Exception {
                 Integer userId = app.sesi().sudahMasuk()

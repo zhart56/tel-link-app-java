@@ -214,6 +214,10 @@ public class HalamanUtamaUKM extends Layar {
     }
 
     private void muat() {
+        wadahKartu.removeAll();
+        wadahKartu.add(Ui.keadaanMemuat("Memuat daftar UKM…"), BorderLayout.CENTER);
+        wadahKartu.revalidate();
+        wadahKartu.repaint();
         jalankan("memuat daftar UKM", new Tugas() {
             @Override public void jalankan() throws Exception {
                 UKMController.HasilDaftarUKM hasil =
