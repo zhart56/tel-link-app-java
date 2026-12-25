@@ -78,8 +78,8 @@ public class HalamanKelolaProfil extends Layar {
         }
         kolomNama.setMaximumSize(new Dimension(Integer.MAX_VALUE, Ui.TINGGI_INPUT));
         kolomKontak.setMaximumSize(new Dimension(Integer.MAX_VALUE, Ui.TINGGI_INPUT));
-        kolomDeskripsi.setMaximumSize(new Dimension(Integer.MAX_VALUE, 110));
-        kolomDeskripsi.setPreferredSize(new Dimension(0, 110));
+        kolomDeskripsi.setMaximumSize(new Dimension(Integer.MAX_VALUE, 88));
+        kolomDeskripsi.setPreferredSize(new Dimension(0, 88));
         kolomDeskripsi.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         final JPanel isiTab = new JPanel(new java.awt.CardLayout());
@@ -115,9 +115,9 @@ public class HalamanKelolaProfil extends Layar {
         bilahTab.add(tabProfil);
         bilahTab.add(tabMedsos);
 
-        JPanel tengah = new JPanel(new BorderLayout(0, 12));
+        JPanel tengah = new JPanel(new BorderLayout(0, 8));
         tengah.setBackground(Ui.ABU_LATAR);
-        tengah.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
+        tengah.setBorder(BorderFactory.createEmptyBorder(10, 18, 10, 18));
         tengah.add(bilahTab, BorderLayout.NORTH);
         tengah.add(isiTab, BorderLayout.CENTER);
         add(tengah, BorderLayout.CENTER);
@@ -174,28 +174,29 @@ public class HalamanKelolaProfil extends Layar {
         form.setMaximumSize(new Dimension(720, Integer.MAX_VALUE));
         form.setAlignmentX(Component.LEFT_ALIGNMENT);
         form.add(Ui.labelKecil("UKM yang dikelola"));
-        form.add(Box.createVerticalStrut(4));
+        form.add(Box.createVerticalStrut(3));
         form.add(comboUkm);
-        form.add(Box.createVerticalStrut(6));
+        form.add(Box.createVerticalStrut(4));
         form.add(Ui.labelKecil("Nama UKM"));
-        form.add(Box.createVerticalStrut(4));
+        form.add(Box.createVerticalStrut(3));
         form.add(kolomNama);
-        form.add(Box.createVerticalStrut(6));
+        form.add(Box.createVerticalStrut(4));
         form.add(Ui.labelKecil("Bidang Kegiatan"));
-        form.add(Box.createVerticalStrut(4));
+        form.add(Box.createVerticalStrut(3));
         form.add(comboBidang);
-        form.add(Box.createVerticalStrut(6));
+        form.add(Box.createVerticalStrut(4));
         form.add(Ui.labelKecil("Deskripsi"));
-        form.add(Box.createVerticalStrut(4));
+        form.add(Box.createVerticalStrut(3));
         form.add(kolomDeskripsi);
-        form.add(Box.createVerticalStrut(6));
-        form.add(Ui.labelKecil("Kontak Pengurus"));
         form.add(Box.createVerticalStrut(4));
-        form.add(kolomKontak);
-        form.add(Box.createVerticalStrut(6));
-        form.add(Ui.labelKecil("Status Rekrutmen"));
-        form.add(Box.createVerticalStrut(4));
-        form.add(comboStatus);
+        // Kontak & Status rekrutmen sejajar dua kolom (field pendek).
+        JPanel barisDua = new JPanel(new java.awt.GridLayout(1, 2, 12, 0));
+        barisDua.setOpaque(false);
+        barisDua.setAlignmentX(Component.LEFT_ALIGNMENT);
+        barisDua.setMaximumSize(new Dimension(Integer.MAX_VALUE, 64));
+        barisDua.add(kolomForm("Kontak Pengurus", kolomKontak));
+        barisDua.add(kolomForm("Status Rekrutmen", comboStatus));
+        form.add(barisDua);
         form.add(Box.createVerticalStrut(8));
         JButton simpan = tombolSimpanProfil;
         simpan.setPreferredSize(new Dimension(190, 42));
@@ -223,7 +224,7 @@ public class HalamanKelolaProfil extends Layar {
         bungkus.setLayout(new BoxLayout(bungkus, BoxLayout.Y_AXIS));
         JLabel judul = Ui.judul("Kelola Profil Organisasi", 15f);
         bungkus.add(judul);
-        bungkus.add(Box.createVerticalStrut(4));
+        bungkus.add(Box.createVerticalStrut(2));
         JLabel ket = Ui.teks("Perbarui bidang kegiatan, deskripsi, kontak, dan status rekrutmen UKM Anda.");
         ket.setFont(Ui.font(12f));
         ket.setForeground(Ui.ABU_TEKS);
@@ -231,12 +232,36 @@ public class HalamanKelolaProfil extends Layar {
         labelHak.setFont(Ui.font(11.5f));
         labelHak.setForeground(Ui.ABU_TEKS);
         bungkus.add(labelHak);
-        bungkus.add(Box.createVerticalStrut(8));
+        bungkus.add(Box.createVerticalStrut(4));
         form.setAlignmentX(Component.LEFT_ALIGNMENT);
         bungkus.add(form);
 
         luar.add(bungkus, BorderLayout.NORTH);
-        return luar;
+        // Tab profil dapat digulung pada jendela pendek (1024x640) agar tombol
+        // Simpan Perubahan tetap dapat dicapai; pada 1240x780 tampil utuh.
+        JScrollPane gulir = Ui.gulungBebas(luar);
+        gulir.setBorder(BorderFactory.createEmptyBorder());
+        gulir.getViewport().setBackground(Ui.ABU_LATAR);
+        gulir.setHorizontalScrollBarPolicy(
+                javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        JPanel wadah = new JPanel(new BorderLayout());
+        wadah.setOpaque(false);
+        wadah.add(gulir, BorderLayout.CENTER);
+        return wadah;
+    }
+
+    /** Satu kolom form label-di-atas untuk baris dua kolom. */
+    private static JPanel kolomForm(String teks, javax.swing.JComponent input) {
+        JPanel p = new JPanel();
+        p.setOpaque(false);
+        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
+        JLabel l = Ui.labelKecil(teks);
+        l.setAlignmentX(Component.LEFT_ALIGNMENT);
+        p.add(l);
+        p.add(Box.createVerticalStrut(3));
+        input.setAlignmentX(Component.LEFT_ALIGNMENT);
+        p.add(input);
+        return p;
     }
 
     // ---------- tab media sosial ----------
