@@ -44,15 +44,34 @@ public class HalamanNotifikasi extends Layar {
         JButton muatUlang = Ui.tombolSekunder("Muat Ulang");
         JButton hapus = Ui.tombolSekunder("Hapus Notifikasi");
         JButton hapusSemua = Ui.tombolSekunder("Hapus Semua");
+        // gaya bahaya untuk kelompok hapus
+        hapus.setForeground(Ui.MERAH_GELAP);
+        hapusSemua.setForeground(Ui.MERAH_GELAP);
 
-        // Aksi dipisah ke baris kedua agar label dan lima tombol tidak
+        // Aksi dipisah ke baris kedua agar label dan tombol tidak
         // saling menekan pada layar sempit.
         JPanel bar = new JPanel(new BorderLayout(0, 2));
         bar.setOpaque(false);
         JPanel barisInfo = Ui.barisAlat(labelInfo);
         barisInfo.setOpaque(false);
-        JPanel barisAksi = Ui.barisAlat(tandai, semua, muatUlang, hapus, hapusSemua);
+        JPanel kiriAksi = Ui.barisAlat(tandai, semua, muatUlang);
+        kiriAksi.setOpaque(false);
+        JPanel kananAksi = Ui.barisAlat(hapus, hapusSemua);
+        kananAksi.setOpaque(false);
+        // pemisah visual
+        JPanel pemisah = new JPanel();
+        pemisah.setOpaque(true);
+        pemisah.setBackground(Ui.ABU_GARIS);
+        pemisah.setPreferredSize(new Dimension(1, 24));
+        pemisah.setMaximumSize(new Dimension(1, 24));
+        JPanel barisAksi = new JPanel();
         barisAksi.setOpaque(false);
+        barisAksi.setLayout(new BoxLayout(barisAksi, BoxLayout.X_AXIS));
+        barisAksi.add(kiriAksi);
+        barisAksi.add(Box.createHorizontalStrut(8));
+        barisAksi.add(pemisah);
+        barisAksi.add(Box.createHorizontalStrut(8));
+        barisAksi.add(kananAksi);
         bar.add(barisInfo, BorderLayout.NORTH);
         bar.add(barisAksi, BorderLayout.SOUTH);
 
@@ -215,14 +234,18 @@ public class HalamanNotifikasi extends Layar {
         JComponent kotakIkon = Ui.kotakIkon(
                 Ui.ikonLonceng(warnaKategori(kategoriIkon), 20), 46);
 
-        // penanda belum dibaca
+        // penanda belum dibaca (hanya item belum dibaca)
         JPanel titik = new JPanel();
         titik.setOpaque(false);
         titik.setLayout(new BoxLayout(titik, BoxLayout.Y_AXIS));
-        JLabel dot = new JLabel("●");
-        dot.setFont(Ui.font(13f));
-        dot.setForeground(n.dibaca ? Ui.ABU_GARIS : Ui.MERAH_MUDA);
-        titik.add(dot);
+        if (!n.dibaca) {
+            JLabel dot = new JLabel("●");
+            dot.setFont(Ui.font(13f));
+            dot.setForeground(Ui.MERAH_MUDA);
+            titik.add(dot);
+        } else {
+            titik.add(Box.createVerticalStrut(13));
+        }
         titik.setPreferredSize(new Dimension(14, 20));
         titik.setMaximumSize(new Dimension(14, 20));
 
