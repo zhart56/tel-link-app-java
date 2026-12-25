@@ -19,7 +19,7 @@ Folder ini adalah satu-satunya sumber kebenaran basis data aplikasi.
 
 ### Opsi A — lewat skrip Python (paling mudah, tanpa MySQL CLI)
 
-Dari folder root repo aplikasi (`02-aplikasi/tel-link-app-java`):
+Dari folder program (`tel link app java v2`):
 
 ```powershell
 pip install pymysql
@@ -29,7 +29,7 @@ python sql/impor_sql.py sql/02-seed-lengkap.sql
 
 - `--reset` menjalankan `00-schema.sql` lalu `01-seed.sql`.
 - Baris kedua menambah data lengkap (total 15 pengguna termasuk Admin Aplikasi, 10 UKM).
-- Kredensial diambil dari `db.properties` di root repo; bila tidak ada, dipakai bawaan XAMPP (`127.0.0.1:3306`, user `root`, tanpa sandi).
+- Kredensial diambil dari `db.properties` di folder program; bila tidak ada, dipakai bawaan XAMPP (`127.0.0.1:3306`, user `root`, tanpa sandi).
 
 ### Opsi B — MySQL CLI (XAMPP)
 
