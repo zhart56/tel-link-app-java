@@ -26,6 +26,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
+import javax.swing.JSeparator;
 import javax.swing.JTextArea;
 import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
@@ -53,6 +54,8 @@ public class HalamanUtamaUKM extends Layar {
     private final JTextField kolomCari = Ui.kolom(16);
     private final JPanel chipPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
     private final JPanel wadahKartu = new JPanel(new BorderLayout());
+    private JScrollPane gulung;
+    private List<String> bidangTerakhir = new java.util.ArrayList<String>();
     private final LabelPil labelInfo = new LabelPil("0 UKM ditemukan",
             Ui.MERAH_LATAR, Ui.MERAH_GELAP, 11f, 5, 11, 12);
 
@@ -79,14 +82,12 @@ public class HalamanUtamaUKM extends Layar {
         wadahKartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
 
         JPanel halaman = new PanelHalaman();
-        halaman.add(hero());
-        halaman.add(Box.createVerticalStrut(18));
-        halaman.add(kepalaDaftar());
+        halaman.add(toolbar());
         halaman.add(Box.createVerticalStrut(14));
         halaman.add(wadahKartu);
         halaman.add(Box.createVerticalStrut(6));
 
-        JScrollPane gulung = Ui.gulungBebas(halaman);
+        gulung = Ui.gulungBebas(halaman);
         gulung.setBackground(Ui.ABU_LATAR);
         gulung.getViewport().setBackground(Ui.ABU_LATAR);
         gulung.setHorizontalScrollBarPolicy(
@@ -106,81 +107,65 @@ public class HalamanUtamaUKM extends Layar {
     }
 
     /* ============================================================
-     * HERO
+     * TOOLBAR MODERN
      * ============================================================ */
 
-    private JPanel hero() {
-        JPanel hero = new PanelHeroBulat();
-        hero.setLayout(new BoxLayout(hero, BoxLayout.Y_AXIS));
-        hero.setBorder(BorderFactory.createEmptyBorder(Ui.RUANG_8, Ui.RUANG_16, Ui.RUANG_8, Ui.RUANG_16));
-        hero.setAlignmentX(Component.LEFT_ALIGNMENT);
-        // tanpa penjepit tinggi: isi hero mengikuti font agar chip/pil
-        // tidak terpotong pada tampilan ber-DPI tinggi
+    private JPanel toolbar() {
+        JPanel kartu = Ui.kartu();
+        kartu.setLayout(new BoxLayout(kartu, BoxLayout.Y_AXIS));
+        kartu.setAlignmentX(Component.LEFT_ALIGNMENT);
+        kartu.setBorder(BorderFactory.createEmptyBorder(Ui.RUANG_20, Ui.RUANG_20,
+                Ui.RUANG_20, Ui.RUANG_20));
 
-        LabelPil eyebrow = new LabelPil("KATALOG UKM · SEMESTER GENAP",
-                new Color(0xFF, 0xFF, 0xFF, 46), Ui.PUTIH, 10f, 5, 11, 13);
-        eyebrow.setAlignmentX(Component.LEFT_ALIGNMENT);
-        hero.add(eyebrow);
-
-        hero.add(Box.createVerticalStrut(Ui.RUANG_4));
-
+        JPanel baris1 = new JPanel(new BorderLayout(12, 0));
+        baris1.setOpaque(false);
+        baris1.setAlignmentX(Component.LEFT_ALIGNMENT);
         JLabel judul = new JLabel("Jelajahi UKM");
-        judul.setFont(Ui.font(18f, Font.BOLD));
-        judul.setForeground(Ui.PUTIH);
-        judul.setAlignmentX(Component.LEFT_ALIGNMENT);
-        hero.add(judul);
+        judul.setFont(Ui.font(20f, Font.BOLD));
+        judul.setForeground(Ui.TEKS);
+        baris1.add(judul, BorderLayout.WEST);
+        labelInfo.setAlignmentX(Component.RIGHT_ALIGNMENT);
+        baris1.add(labelInfo, BorderLayout.EAST);
+        kartu.add(baris1);
 
-        JLabel sub = new JLabel(
-                "Temukan komunitasmu. Gabung, latihan, dan naik level bareng!");
+        JLabel sub = new JLabel("Temukan komunitasmu. Gabung, latihan, dan naik level bareng!");
         sub.setFont(Ui.font(12.5f));
-        sub.setForeground(new Color(0xFF, 0xE2, 0xE8));
+        sub.setForeground(Ui.MUTED);
         sub.setAlignmentX(Component.LEFT_ALIGNMENT);
-        hero.add(sub);
-
-        hero.add(Box.createVerticalStrut(Ui.RUANG_4));
+        kartu.add(sub);
+        kartu.add(Box.createVerticalStrut(Ui.RUANG_12));
 
         JPanel barisCari = new JPanel();
         barisCari.setOpaque(false);
         barisCari.setLayout(new BoxLayout(barisCari, BoxLayout.X_AXIS));
         barisCari.setAlignmentX(Component.LEFT_ALIGNMENT);
-        barisCari.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
-
+        barisCari.setMaximumSize(new Dimension(Integer.MAX_VALUE, Ui.TINGGI_INPUT));
+        kolomCari.setPreferredSize(new Dimension(0, Ui.TINGGI_INPUT));
+        kolomCari.setMinimumSize(new Dimension(0, Ui.TINGGI_INPUT));
+        kolomCari.setMaximumSize(new Dimension(Integer.MAX_VALUE, Ui.TINGGI_INPUT));
         barisCari.add(kolomCari);
-        barisCari.add(Box.createHorizontalStrut(10));
+        barisCari.add(Box.createHorizontalStrut(Ui.RUANG_8));
 
         JButton cari = Ui.tombol("Cari");
         if (cari instanceof Ui.TombolModern) {
             ((Ui.TombolModern) cari).setPil(true);
         }
-        cari.setPreferredSize(new Dimension(88, 40));
-        cari.setMinimumSize(new Dimension(88, 40));
-        cari.setMaximumSize(new Dimension(88, 40));
+        cari.setPreferredSize(new Dimension(96, Ui.TINGGI_INPUT));
+        cari.setMinimumSize(new Dimension(96, Ui.TINGGI_INPUT));
+        cari.setMaximumSize(new Dimension(96, Ui.TINGGI_INPUT));
         cari.addActionListener(new java.awt.event.ActionListener() {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
-                TugasLatar.jalankan(cari, "memuat daftar UKM",
-                        new java.util.concurrent.Callable<Void>() {
-                            @Override public Void call() throws Exception {
-                                javax.swing.SwingUtilities.invokeAndWait(
-                                        new Runnable() {
-                                            @Override public void run() { muat(); }
-                                        });
-                                return null;
-                            }
-                        },
-                        new TugasLatar.Hasil<Void>() {
-                            @Override public void sukses(Void nilai) { }
-                            @Override public void galat(Exception e) {
-                                tangani("memuat daftar UKM", e);
-                            }
-                        });
+                muat();
             }
         });
         barisCari.add(cari);
+        kartu.add(barisCari);
+        kartu.add(Box.createVerticalStrut(Ui.RUANG_8));
 
-        hero.add(barisCari);
-        hero.add(Box.createVerticalStrut(Ui.RUANG_4));
-        hero.add(chipPanel);
-        return hero;
+        chipPanel.setOpaque(false);
+        chipPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        kartu.add(chipPanel);
+        return kartu;
     }
 
     /* ============================================================
@@ -216,20 +201,39 @@ public class HalamanUtamaUKM extends Layar {
     private void muat() {
         wadahKartu.removeAll();
         wadahKartu.add(Ui.keadaanMemuat("Memuat daftar UKM…"), BorderLayout.CENTER);
+        if (gulung != null && gulung.getViewport() != null) {
+            gulung.getViewport().setViewPosition(new java.awt.Point(0, 0));
+        }
         wadahKartu.revalidate();
         wadahKartu.repaint();
-        jalankan("memuat daftar UKM", new Tugas() {
-            @Override public void jalankan() throws Exception {
-                UKMController.HasilDaftarUKM hasil =
-                        UKMController.requestDaftarUKM(kataKunci(), bidangAktif);
-                daftarUkm = hasil.daftarUkm;
-                perbaruiChips(hasil.bidangList);
-                perbaruiDaftar();
-            }
-        });
+        final String kata = kataKunci();
+        final String bidang = bidangAktif;
+        TugasLatar.jalankan(null, "memuat daftar UKM",
+                new java.util.concurrent.Callable<UKMController.HasilDaftarUKM>() {
+                    @Override public UKMController.HasilDaftarUKM call() throws Exception {
+                        return UKMController.requestDaftarUKM(kata, bidang);
+                    }
+                },
+                new TugasLatar.Hasil<UKMController.HasilDaftarUKM>() {
+                    @Override public void sukses(UKMController.HasilDaftarUKM hasil) {
+                        daftarUkm = hasil.daftarUkm;
+                        if (hasil.bidangList != null && !hasil.bidangList.isEmpty()) {
+                            bidangTerakhir = hasil.bidangList;
+                        }
+                        perbaruiChips(hasil.bidangList);
+                        perbaruiDaftar();
+                        resetGulungAtas();
+                    }
+                    @Override public void galat(Exception e) {
+                        tangani("memuat daftar UKM", e);
+                    }
+                });
     }
 
     private void perbaruiChips(List<String> bidangList) {
+        if (bidangList == null || bidangList.isEmpty()) {
+            bidangList = bidangTerakhir;
+        }
         chipPanel.removeAll();
         chipPanel.add(chip("Semua"));
         if (bidangList != null) {
@@ -269,7 +273,7 @@ public class HalamanUtamaUKM extends Layar {
                     }), BorderLayout.CENTER);
             labelInfo.setText("0 UKM ditemukan");
         } else {
-            JPanel grid = new JPanel(new GridLayout(0, 3, 16, 16));
+            JPanel grid = new JPanel(new GridLayout(0, 3, Ui.RUANG_20, Ui.RUANG_20));
             grid.setOpaque(false);
             for (UKM u : daftarUkm) {
                 grid.add(kartuUkm(u));
@@ -282,6 +286,20 @@ public class HalamanUtamaUKM extends Layar {
         if (labelInfo.getParent() != null) {
             labelInfo.getParent().revalidate();
         }
+        resetGulungAtas();
+    }
+
+    private void resetGulungAtas() {
+        if (gulung == null || gulung.getViewport() == null) return;
+        javax.swing.SwingUtilities.invokeLater(new Runnable() {
+            @Override public void run() {
+                if (gulung.getViewport() != null) {
+                    gulung.getViewport().setViewPosition(new java.awt.Point(0, 0));
+                }
+                javax.swing.JScrollBar b = gulung.getVerticalScrollBar();
+                if (b != null) b.setValue(b.getMinimum());
+            }
+        });
     }
 
     private String kataKunci() {
@@ -296,14 +314,110 @@ public class HalamanUtamaUKM extends Layar {
 
     private JPanel kartuUkm(final UKM u) {
         JPanel kartu = Ui.kartu();
-        kartu.setLayout(new BorderLayout());
-        kartu.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 0));
+        kartu.setLayout(new BoxLayout(kartu, BoxLayout.Y_AXIS));
         kartu.setAlignmentX(Component.LEFT_ALIGNMENT);
         kartu.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        kartu.setBorder(BorderFactory.createEmptyBorder(Ui.RUANG_20, Ui.RUANG_20,
+                Ui.RUANG_20, Ui.RUANG_20));
 
-        Color dasar = warnaBidang(u.bidangKegiatan);
-        kartu.add(new PanelHeader(dasar, u), BorderLayout.NORTH);
-        kartu.add(isiKartu(u, dasar), BorderLayout.CENTER);
+        Color pastel = Ui.warnaKategoriLatar(u.bidangKegiatan);
+        Color teksKat = Ui.warnaKategoriTeks(u.bidangKegiatan);
+
+        JPanel barisAtas = new JPanel(new BorderLayout(12, 0));
+        barisAtas.setOpaque(false);
+        barisAtas.setAlignmentX(Component.LEFT_ALIGNMENT);
+        barisAtas.setMaximumSize(new Dimension(Integer.MAX_VALUE, 52));
+
+        JPanel tile = new JPanel(new BorderLayout());
+        tile.setOpaque(true);
+        tile.setBackground(pastel);
+        tile.setPreferredSize(new Dimension(48, 48));
+        tile.setMinimumSize(new Dimension(48, 48));
+        tile.setMaximumSize(new Dimension(48, 48));
+        tile.setBorder(new Ui.RoundBorder(pastel, 12, 0));
+        JLabel inisial = new JLabel(Format.monogram(u.namaUKM), SwingConstants.CENTER);
+        inisial.setFont(Ui.font(16f, Font.BOLD));
+        inisial.setForeground(teksKat);
+        tile.add(inisial, BorderLayout.CENTER);
+        barisAtas.add(tile, BorderLayout.WEST);
+
+        boolean buka = "Aktif".equals(u.status);
+        JLabel status = new JLabel("Rekrutmen " + u.statusRekrutmen());
+        status.setFont(Ui.font(11f, Font.BOLD));
+        status.setOpaque(true);
+        status.setBackground(buka ? Ui.SUCCESS_SOFT : Ui.ABU_SOFT);
+        status.setForeground(buka ? Ui.SUCCESS : Ui.MUTED);
+        status.setBorder(BorderFactory.createEmptyBorder(4, 10, 4, 10));
+        barisAtas.add(status, BorderLayout.EAST);
+        kartu.add(barisAtas);
+
+        kartu.add(Box.createVerticalStrut(Ui.RUANG_8));
+        JLabel nama = new JLabel(u.namaUKM);
+        nama.setFont(Ui.font(16f, Font.BOLD));
+        nama.setForeground(Ui.TEKS);
+        nama.setAlignmentX(Component.LEFT_ALIGNMENT);
+        kartu.add(nama);
+
+        JLabel kategori = new JLabel(u.bidangKegiatan == null ? "UKM" : u.bidangKegiatan);
+        kategori.setFont(Ui.font(12f));
+        kategori.setForeground(teksKat);
+        kategori.setAlignmentX(Component.LEFT_ALIGNMENT);
+        kartu.add(kategori);
+
+        kartu.add(Box.createVerticalStrut(Ui.RUANG_8));
+        JTextArea deskripsi = new JTextArea(ringkas(u.deskripsi, 110));
+        deskripsi.setFont(Ui.font(12.5f));
+        deskripsi.setForeground(Ui.MUTED);
+        deskripsi.setOpaque(false);
+        deskripsi.setEditable(false);
+        deskripsi.setFocusable(false);
+        deskripsi.setLineWrap(true);
+        deskripsi.setWrapStyleWord(true);
+        deskripsi.setBorder(BorderFactory.createEmptyBorder());
+        deskripsi.setAlignmentX(Component.LEFT_ALIGNMENT);
+        int tinggiDesk = Math.max(34,
+                deskripsi.getFontMetrics(deskripsi.getFont()).getHeight() * 2 + 4);
+        deskripsi.setPreferredSize(new Dimension(0, tinggiDesk));
+        deskripsi.setMinimumSize(new Dimension(0, tinggiDesk));
+        deskripsi.setMaximumSize(new Dimension(Integer.MAX_VALUE, tinggiDesk));
+        kartu.add(deskripsi);
+
+        kartu.add(Box.createVerticalStrut(Ui.RUANG_8));
+        JSeparator divider = new JSeparator();
+        divider.setForeground(Ui.BORDER);
+        divider.setAlignmentX(Component.LEFT_ALIGNMENT);
+        divider.setMaximumSize(new Dimension(Integer.MAX_VALUE, 1));
+        kartu.add(divider);
+        kartu.add(Box.createVerticalStrut(Ui.RUANG_8));
+
+        JLabel kontak = new JLabel("Kontak: "
+                + (u.kontakPengurus == null ? "-" : u.kontakPengurus));
+        kontak.setFont(Ui.font(11.5f));
+        kontak.setForeground(Ui.MUTED);
+        kontak.setAlignmentX(Component.LEFT_ALIGNMENT);
+        kartu.add(kontak);
+
+        kartu.add(Box.createVerticalStrut(Ui.RUANG_12));
+        JPanel aksi = new JPanel(new GridLayout(1, 2, Ui.RUANG_8, 0));
+        aksi.setOpaque(false);
+        aksi.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JButton detail = Ui.tombolSekunder("Detail");
+        detail.addActionListener(new java.awt.event.ActionListener() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                pilih(u);
+            }
+        });
+        JButton daftar = Ui.tombol(buka ? "Daftar" : "Tutup");
+        if (!buka) daftar.setEnabled(false);
+        daftar.addActionListener(new java.awt.event.ActionListener() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                pilih(u);
+            }
+        });
+        aksi.add(detail);
+        aksi.add(daftar);
+        kartu.add(aksi);
 
         kartu.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override public void mouseClicked(java.awt.event.MouseEvent e) {
@@ -645,40 +759,6 @@ public class HalamanUtamaUKM extends Layar {
 
         @Override public boolean getScrollableTracksViewportHeight() {
             return false;
-        }
-    }
-
-    /** Hero gradien membulat + pola titik + cincin dekoratif. */
-    private static class PanelHeroBulat extends JPanel {
-        private static final long serialVersionUID = 1L;
-
-        PanelHeroBulat() {
-            setOpaque(false);
-        }
-
-        @Override protected void paintComponent(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
-                    RenderingHints.VALUE_ANTIALIAS_ON);
-            int w = getWidth(), h = getHeight();
-            java.awt.geom.RoundRectangle2D bentuk =
-                    new java.awt.geom.RoundRectangle2D.Float(0, 0, w - 1, h - 1, 28, 28);
-            g2.clip(bentuk);
-            g2.setPaint(new GradientPaint(0, 0, Ui.MERAH_PEKAT, w, h, Ui.MERAH_TERANG));
-            g2.fillRect(0, 0, w, h);
-
-            g2.setColor(new Color(0xFF, 0xFF, 0xFF, 34));
-            for (int y = 12; y < h; y += 18) {
-                for (int x = 12; x < w; x += 18) {
-                    g2.fillOval(x, y, 2, 2);
-                }
-            }
-            g2.setColor(new Color(0xFF, 0xFF, 0xFF, 24));
-            g2.fillOval(w - 200, -90, 260, 260);
-            g2.setColor(new Color(0xFF, 0xFF, 0xFF, 16));
-            g2.fillOval(-100, h - 170, 230, 230);
-            g2.dispose();
-            super.paintComponent(g);
         }
     }
 
