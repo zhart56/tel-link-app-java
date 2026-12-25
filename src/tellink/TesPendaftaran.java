@@ -65,6 +65,7 @@ public final class TesPendaftaran {
         System.out.println("HASIL: " + lulus + "/" + total
                 + " pemeriksaan lulus - pendaftaran UKM terhubung basis data.");
         if (lulus != total) System.exit(1);
+        System.exit(0);
     }
 
     /**

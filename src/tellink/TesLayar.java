@@ -57,6 +57,9 @@ public final class TesLayar {
             for (String g : galat) System.out.println("  - " + g);
         }
         if (lulus != total) System.exit(1);
+        // Hentikan proses secara eksplisit: SwingWorker/EDT non-daemon dari
+        // retrofit TugasLatar dapat menahan JVM tetap hidup setelah sukses.
+        System.exit(0);
     }
 
     private static void jalankan() throws Exception {

@@ -53,6 +53,7 @@ public final class TesPerbaikan {
         System.out.println();
         System.out.println("HASIL: " + lulus + "/" + total + " pemeriksaan lulus.");
         if (lulus != total) System.exit(1);
+        System.exit(0);
     }
 
     private static void loginDanOtp() throws Exception {
