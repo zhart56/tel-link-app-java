@@ -64,50 +64,52 @@ public class HalamanHasilRekomendasi extends Layar {
 
     @Override
     public void refresh(Object arg) throws java.sql.SQLException {
-        jalankan("memuat hasil rekomendasi", new Tugas() {
-            @Override public void jalankan() throws Exception {
-                DataMinat.HasilRekomendasi hasil = SurveyController.hasilRekomendasi(app.sesi());
-                StringBuilder minatTeks = new StringBuilder("Minat Anda: ");
-                if (hasil.minat.isEmpty()) {
-                    minatTeks.append("-");
-                } else {
-                    for (Minat m : hasil.minat) {
-                        if (minatTeks.length() > "Minat Anda: ".length()) minatTeks.append(", ");
-                        minatTeks.append(m.namaMinat);
+        daftarPanel.removeAll();
+        daftarPanel.add(Ui.keadaanMemuat("Memuat hasil rekomendasi…"));
+        daftarPanel.revalidate();
+        daftarPanel.repaint();
+        TugasLatar.jalankan(null, "memuat hasil rekomendasi",
+                new java.util.concurrent.Callable<DataMinat.HasilRekomendasi>() {
+                    @Override public DataMinat.HasilRekomendasi call() throws Exception {
+                        return SurveyController.hasilRekomendasi(app.sesi());
                     }
-                }
-                labelMinat.setText("<html><b>" + minatTeks + "</b></html>");
+                },
+                new TugasLatar.Hasil<DataMinat.HasilRekomendasi>() {
+                    @Override public void sukses(DataMinat.HasilRekomendasi hasil) {
+                        StringBuilder minatTeks = new StringBuilder("Minat Anda: ");
+                        if (hasil.minat.isEmpty()) {
+                            minatTeks.append("-");
+                        } else {
+                            for (Minat m : hasil.minat) {
+                                if (minatTeks.length() > "Minat Anda: ".length()) minatTeks.append(", ");
+                                minatTeks.append(m.namaMinat);
+                            }
+                        }
+                        labelMinat.setText("<html><b>" + minatTeks + "</b></html>");
 
-                daftarPanel.removeAll();
-                if (hasil.cocok.isEmpty()) {
-                    JPanel kosong = Ui.kartu();
-                    kosong.setLayout(new BoxLayout(kosong, BoxLayout.Y_AXIS));
-                    JLabel j = Ui.judul("Belum ada UKM yang cocok", 15f);
-                    j.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-                    j.setMaximumSize(new java.awt.Dimension(Integer.MAX_VALUE,
-                            j.getPreferredSize().height));
-                    j.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    kosong.add(j);
-                    kosong.add(Box.createVerticalStrut(6));
-                    JLabel k = Ui.teksBungkus(
-                            "Coba pilih minat lain, atau isi ulang survey untuk memperbarui.",
-                            320);
-                    k.setForeground(Ui.ABU_TEKS);
-                    k.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    kosong.add(k);
-                    daftarPanel.add(kosong);
-                } else {
-                    for (Rekomendasi r : hasil.cocok) {
-                        daftarPanel.add(kartuRekomendasi(r));
-                        daftarPanel.add(Box.createVerticalStrut(10));
+                        daftarPanel.removeAll();
+                        if (hasil.cocok.isEmpty()) {
+                            daftarPanel.add(Ui.keadaanKosong("Belum ada UKM yang cocok",
+                                    "Coba pilih minat lain, atau isi ulang survey untuk memperbarui.",
+                                    "Isi Ulang Survey", new java.awt.event.ActionListener() {
+                                        @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                                            app.tampilkan("P013");
+                                        }
+                                    }));
+                        } else {
+                            for (Rekomendasi r : hasil.cocok) {
+                                daftarPanel.add(kartuRekomendasi(r));
+                                daftarPanel.add(Box.createVerticalStrut(10));
+                            }
+                        }
+                        rataKiri(daftarPanel);
+                        daftarPanel.revalidate();
+                        daftarPanel.repaint();
                     }
-                }
-                rataKiri(daftarPanel);
-                kunciTinggiKartu(daftarPanel);
-                daftarPanel.revalidate();
-                daftarPanel.repaint();
-            }
-        });
+                    @Override public void galat(Exception e) {
+                        tangani("memuat hasil rekomendasi", e);
+                    }
+                });
     }
 
     /** Samakan alignment isi kartu agar tidak bergeser di BoxLayout. */
