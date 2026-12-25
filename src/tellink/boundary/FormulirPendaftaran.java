@@ -125,17 +125,16 @@ public class FormulirPendaftaran extends Layar {
                 + "<br>menerima notifikasi."));
         panelLangkah.add(tiga, "3");
 
-        // Kartu langkah selebar kolom (680px) dan ditengahkan.
+        // Kartu langkah selebar kolom (680px); tinggi alami (tidak dikunci)
+        // agar konten yang membungkus tetap terlihat.
         for (JPanel kartu : new JPanel[] { satu, dua, tiga }) {
             kartu.setPreferredSize(new Dimension(680,
                     kartu.getPreferredSize().height));
-            kartu.setMaximumSize(new Dimension(680,
-                    kartu.getPreferredSize().height));
+            kartu.setMaximumSize(new Dimension(680, Integer.MAX_VALUE));
         }
         panelLangkah.setPreferredSize(new Dimension(680,
                 panelLangkah.getPreferredSize().height));
-        panelLangkah.setMaximumSize(new Dimension(680,
-                panelLangkah.getPreferredSize().height));
+        panelLangkah.setMaximumSize(new Dimension(680, Integer.MAX_VALUE));
         JPanel wadah = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
         wadah.setOpaque(false);
         wadah.add(panelLangkah);
@@ -160,9 +159,7 @@ public class FormulirPendaftaran extends Layar {
         panelProgress.add(progress);
 
         navigasi.setOpaque(false);
-        navigasi.setBorder(BorderFactory.createEmptyBorder(6, 0, 0, 0));
-        navigasi.setPreferredSize(new Dimension(680, navigasi.getPreferredSize().height));
-        navigasi.setMaximumSize(new Dimension(680, navigasi.getPreferredSize().height));
+        navigasi.setBorder(BorderFactory.createEmptyBorder(4, 0, 0, 0));
         JPanel navKiri = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         navKiri.setOpaque(false);
         navKiri.add(kiri);
@@ -172,6 +169,9 @@ public class FormulirPendaftaran extends Layar {
         navKanan.add(kanan);
         navKanan.add(kirim);
         navigasi.add(navKanan, BorderLayout.EAST);
+        // ukuran navigasi ditetapkan SETELAH anak-anaknya ditambahkan
+        navigasi.setPreferredSize(new Dimension(680, 44));
+        navigasi.setMaximumSize(new Dimension(680, 44));
 
         JPanel stepper = panelStepper;
 
@@ -181,13 +181,15 @@ public class FormulirPendaftaran extends Layar {
         kolom.setMaximumSize(new Dimension(680, Integer.MAX_VALUE));
         stepper.setAlignmentX(Component.LEFT_ALIGNMENT);
         kolom.add(stepper);
-        kolom.add(Box.createVerticalStrut(4));
+        kolom.add(Box.createVerticalStrut(2));
         wadah.setAlignmentX(Component.LEFT_ALIGNMENT);
         kolom.add(wadah);
-        kolom.add(Box.createVerticalStrut(Ui.RUANG_12));
+        kolom.add(Box.createVerticalStrut(8));
         navigasi.setAlignmentX(Component.LEFT_ALIGNMENT);
         kolom.add(navigasi);
-        kolom.setMaximumSize(new Dimension(680, kolom.getPreferredSize().height));
+        // jangan kunci tinggi kolom dari preferred (sebelum layout) — biarkan
+        // BoxLayout menghitung tinggi alami
+        kolom.setMaximumSize(new Dimension(680, Integer.MAX_VALUE));
 
         JPanel pembungkus = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
         pembungkus.setOpaque(false);
@@ -195,7 +197,7 @@ public class FormulirPendaftaran extends Layar {
 
         JPanel tengah = new JPanel(new BorderLayout(0, 10));
         tengah.setBackground(Ui.ABU_LATAR);
-        tengah.setBorder(BorderFactory.createEmptyBorder(8, 14, 8, 14));
+        tengah.setBorder(BorderFactory.createEmptyBorder(8, 14, 4, 14));
         judulUKM.setAlignmentX(Component.LEFT_ALIGNMENT);
         tengah.add(judulUKM, BorderLayout.NORTH);
         tengah.add(pembungkus, BorderLayout.CENTER);
@@ -399,8 +401,8 @@ public class FormulirPendaftaran extends Layar {
         PanelStepper() {
             setOpaque(false);
             setAlignmentX(Component.LEFT_ALIGNMENT);
-            setPreferredSize(new Dimension(680, 40));
-            setMaximumSize(new Dimension(680, 40));
+            setPreferredSize(new Dimension(680, 50));
+            setMaximumSize(new Dimension(680, 50));
         }
 
         @Override protected void paintComponent(Graphics g) {
