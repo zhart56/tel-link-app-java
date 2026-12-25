@@ -114,6 +114,13 @@ validasi inline, tidak ada clipping pada 3 ukuran, satu aksi primer jelas.
 di paket boundary (`DialogBertema`, `TugasLatar`). Pemecahan fisik penuh
 ditunda bila berisiko; prioritas hasil visual identik pada layar yang diuji.
 
+Catatan V3: `UiKit.java` (1.063 baris) adalah god-class hasil pemindahan
+isi dari `Ui.java` (façade 12 baris) ke kelas top-level terpisah
+(`UiRoundBorder`, `UiKartuPanel`, `UiPanelHero`, `UiPanelGradien`,
+`UiPanelTransisi`, `UiTombolModern`, `UiScrollbarModern`). Pemecahan
+selesai hanya dari nama berkasnya belum benar; UiKit masih menampung
+token, factory, dan ikon dalam satu kelas.
+
 ## 8. Layar yang sengaja tidak diubah perilakunya (§4.8)
 
 - Sandi plaintext di `users`.
