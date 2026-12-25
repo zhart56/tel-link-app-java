@@ -91,6 +91,46 @@ public final class TesVisualLayout {
                 hasilP001[2] == 1);
         cek("P001 lebar kolom form <= 448px (terukur " + hasilP001[0] + ")",
                 hasilP001[3] == 1);
+
+        // ---- P001: kartu keamanan menempel pada form (gap <= 20) ----
+        final int[] secGap = new int[1];
+        final int[] textLinkOk = new int[1];
+        SwingUtilities.invokeAndWait(new Runnable() {
+            @Override public void run() {
+                // cari kartu keamanan: JPanel yang memuat JLabel "AKUN KAMPUS"
+                JPanel secCard = null;
+                for (JPanel p : kumpulkan(login, JPanel.class)) {
+                    for (Component c : kumpulkan(p, javax.swing.JLabel.class)) {
+                        if (c instanceof javax.swing.JLabel
+                                && "AKUN KAMPUS".equals(((javax.swing.JLabel) c).getText())) {
+                            secCard = p;
+                        }
+                    }
+                }
+                if (secCard == null || secCard.getParent() == null) { secGap[0] = 999; }
+                else {
+                    Container parent = secCard.getParent();
+                    int maxYbottom = 0;
+                    for (Component c : parent.getComponents()) {
+                        if (c == secCard) continue;
+                        int bottom = c.getY() + c.getHeight();
+                        if (bottom > maxYbottom) maxYbottom = bottom;
+                    }
+                    secGap[0] = secCard.getY() - maxYbottom;
+                }
+                // teks-link: tombolBukaDaftar bukan TombolModern
+                try {
+                    java.lang.reflect.Field f = HalamanLogin.class.getDeclaredField("tombolBukaDaftar");
+                    f.setAccessible(true);
+                    Object b = f.get(login);
+                    textLinkOk[0] = (b != null && !b.getClass().getName().contains("TombolModern")) ? 1 : 0;
+                } catch (Exception e) { textLinkOk[0] = 0; }
+            }
+        });
+        cek("P001 jarak kartu keamanan ke elemen form <= 20px (terukur " + secGap[0] + ")",
+                secGap[0] <= 20);
+        cek("P001 tautan daftar bukan TombolModern (teks-link)",
+                textLinkOk[0] == 1);
         SwingUtilities.invokeAndWait(new Runnable() {
             @Override public void run() { login.dispose(); }
         });
@@ -157,6 +197,31 @@ public final class TesVisualLayout {
         cek("P002 tidak ada komponen hero gradasi (PanelHero = " + heroCount[0] + ")",
                 heroCount[0] == 0);
 
+        // ---- P002: chip kategori terbaca (teks bukan putih) ----
+        final int[] chipJumlah = new int[1];
+        final int[] chipPutih = new int[1];
+        SwingUtilities.invokeAndWait(new Runnable() {
+            @Override public void run() {
+                int n = 0, putih = 0;
+                for (Component c : kumpulkan(p002, Component.class)) {
+                    if (c.getClass().getName().contains("TombolChip")) {
+                        n++;
+                        if (c instanceof JButton) {
+                            Color fg = ((JButton) c).getForeground();
+                            if (fg != null && fg.getRed() == 255 && fg.getGreen() == 255
+                                    && fg.getBlue() == 255) putih++;
+                        }
+                    }
+                }
+                chipJumlah[0] = n;
+                chipPutih[0] = putih;
+            }
+        });
+        cek("P002 chip kategori >= 8 (terukur " + chipJumlah[0] + ")",
+                chipJumlah[0] >= 8);
+        cek("P002 chip tak-terpilih teks bukan putih (putih=" + chipPutih[0] + ")",
+                chipPutih[0] == 0);
+
         // ---- P003: kartu Aksi bukan yatim dasar ----
         final int[] p003ok = new int[1];
         SwingUtilities.invokeAndWait(new Runnable() {
@@ -173,37 +238,99 @@ public final class TesVisualLayout {
         cek("P003 kartu Aksi berada di dalam kolom (bukan yatim dasar)",
                 p003ok[0] == 1);
 
-        // ---- P004: gap kartu->bar aksi <=16 dan lebar bar = kolom +-2 ----
+        // ---- P003: handle/URL media sosial ada & di dalam kartu Kontak ----
+        final int[] handleAda = new int[1];
+        final int[] handleDalam = new int[1];
+        SwingUtilities.invokeAndWait(new Runnable() {
+            @Override public void run() {
+                // cari kartu Kontak: KartuPanel yang memuat judul "Kontak"
+                JPanel kartuKontak = null;
+                for (JPanel p : kumpulkan(p003, JPanel.class)) {
+                    if (p.getClass().getName().contains("KartuPanel")) {
+                        for (Component c : kumpulkan(p, javax.swing.JLabel.class)) {
+                            if (c instanceof javax.swing.JLabel
+                                    && ((javax.swing.JLabel) c).getText() != null
+                                    && ((javax.swing.JLabel) c).getText().contains("Kontak")) {
+                                kartuKontak = p;
+                            }
+                        }
+                    }
+                }
+                if (kartuKontak == null) { handleAda[0] = 0; handleDalam[0] = 0; return; }
+                int n = 0, dalam = 0;
+                for (javax.swing.JLabel l : kumpulkan(kartuKontak, javax.swing.JLabel.class)) {
+                    String t = l.getText();
+                    if (t == null) continue;
+                    if (t.contains("—") || t.contains("http") || t.startsWith("@")
+                            || t.contains("@")) {
+                        if (t.contains("Kontak & Media")) continue;
+                        n++;
+                        java.awt.Point pl = SwingUtilities.convertPoint(l, 0, 0, kartuKontak);
+                        if (pl.x >= -2 && pl.y >= -2
+                                && pl.x + l.getWidth() <= kartuKontak.getWidth() + 2
+                                && pl.y + l.getHeight() <= kartuKontak.getHeight() + 2) {
+                            dalam++;
+                        }
+                    }
+                }
+                handleAda[0] = n;
+                handleDalam[0] = dalam;
+            }
+        });
+        cek("P003 handle/URL media sosial ada (" + handleAda[0] + ")",
+                handleAda[0] >= 1);
+        cek("P003 handle/URL berada di dalam kartu Kontak (" + handleDalam[0] + "/"
+                + handleAda[0] + ")",
+                handleDalam[0] >= 1 && handleDalam[0] == handleAda[0]);
+
+        // ---- P004: gap kartu->bar aksi via reflection ke field asli ----
         final int[] gap = new int[1];
         final int[] lebarKolom = new int[1];
         final int[] lebarBar = new int[1];
+        final int[] navTinggi = new int[1];
+        final int[] btnTinggi = new int[1];
         SwingUtilities.invokeAndWait(new Runnable() {
             @Override public void run() {
-                List<JPanel> panels = kumpulkan(p004, JPanel.class);
-                List<JPanel> lebar = new ArrayList<JPanel>();
-                for (JPanel p : panels) {
-                    if (p.getWidth() >= 670 && p.getWidth() <= 690) lebar.add(p);
-                }
-                if (lebar.size() >= 2) {
-                    // sort by y
-                    java.util.Collections.sort(lebar, new java.util.Comparator<JPanel>() {
-                        public int compare(JPanel a, JPanel b) { return a.getY() - b.getY(); }
-                    });
-                    JPanel atas = lebar.get(0);
-                    JPanel bawah = lebar.get(lebar.size() - 1);
-                    gap[0] = bawah.getY() - (atas.getY() + atas.getHeight());
-                    lebarKolom[0] = atas.getWidth();
-                    lebarBar[0] = bawah.getWidth();
-                } else {
+                try {
+                    java.lang.reflect.Field fLangkah =
+                            tellink.boundary.FormulirPendaftaran.class.getDeclaredField("panelLangkah");
+                    fLangkah.setAccessible(true);
+                    JPanel panelLangkah = (JPanel) fLangkah.get(p004);
+                    java.lang.reflect.Field fNav =
+                            tellink.boundary.FormulirPendaftaran.class.getDeclaredField("navigasi");
+                    fNav.setAccessible(true);
+                    JPanel navigasi = (JPanel) fNav.get(p004);
+                    java.awt.Point pL = SwingUtilities.convertPoint(panelLangkah, 0, 0, p004);
+                    java.awt.Point pN = SwingUtilities.convertPoint(navigasi, 0, 0, p004);
+                    gap[0] = pN.y - (pL.y + panelLangkah.getHeight());
+                    lebarKolom[0] = panelLangkah.getWidth();
+                    lebarBar[0] = navigasi.getWidth();
+                    navTinggi[0] = navigasi.getHeight();
+                    for (JButton b : kumpulkan(navigasi, JButton.class)) {
+                        if ("Lanjut >".equals(b.getText())) btnTinggi[0] = b.getHeight();
+                    }
+                    if (btnTinggi[0] == 0) {
+                        for (JButton b : kumpulkan(navigasi, JButton.class)) {
+                            if (btnTinggi[0] == 0 || b.getHeight() > btnTinggi[0])
+                                btnTinggi[0] = b.getHeight();
+                        }
+                    }
+                } catch (Exception e) {
+                    galat.add("P004 reflect: " + e);
                     gap[0] = 999;
                 }
             }
         });
+        cek("P004 jarak kartu->bar aksi >= 0 (terukur " + gap[0] + ")",
+                gap[0] >= 0);
         cek("P004 jarak kartu->bar aksi <= 16px (terukur " + gap[0] + ")",
                 gap[0] <= 16);
         cek("P004 lebar bar aksi = lebar kolom +-2px (kolom " + lebarKolom[0]
                 + ", bar " + lebarBar[0] + ")",
                 Math.abs(lebarKolom[0] - lebarBar[0]) <= 2);
+        cek("P004 tinggi bar navigasi >= tinggi tombol (bar " + navTinggi[0]
+                + ", tombol " + btnTinggi[0] + ")",
+                navTinggi[0] >= btnTinggi[0] && btnTinggi[0] > 0);
 
         // ---- P004: visibilitas viewport (tombol Lanjut + tepi kanan stepper) ----
         // diuji pada dua ukuran frame: 1240x780 dan 1024x640.
@@ -232,7 +359,7 @@ public final class TesVisualLayout {
                     btnOk[0] = 0;
                     stepRight[0] = 0;
                     for (JButton b : kumpulkan(p004, JButton.class)) {
-                        if ("Lanjut >".equals(b.getText()) && b.isVisible()) {
+                                                    if ("Lanjut >".equals(b.getText()) && b.isVisible()) {
                             java.awt.Point pt =
                                     SwingUtilities.convertPoint(b, 0, 0, frame);
                             if (pt.x >= 0 && pt.y >= 0
