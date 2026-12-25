@@ -33,6 +33,9 @@ public class HalamanStatistik extends Layar {
             Ui.<HalamanKelolaProfil.UkPilihan>combo();
     private final JPanel panelAngka = new JPanel(new GridBagLayout());
     private final JLabel labelCatatan = Ui.teks(" ");
+    /** Penjaga agar pengisian ulang combo (removeAllItems/addItem) tidak
+     *  memicu muat() berulang tanpa henti. */
+    private boolean mengisiCombo;
 
     public HalamanStatistik(Aplikasi app) {
         super(app, "P015", "Statistik Aktivitas UKM");
@@ -45,9 +48,11 @@ public class HalamanStatistik extends Layar {
         atas.add(comboUkm);
         comboUkm.addActionListener(new java.awt.event.ActionListener() {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                if (mengisiCombo) return;
                 if (comboUkm.getSelectedItem() instanceof HalamanKelolaProfil.UkPilihan) {
                     HalamanKelolaProfil.UkPilihan p =
                             (HalamanKelolaProfil.UkPilihan) comboUkm.getSelectedItem();
+                    if (app.sesi().ukmAktif() == p.ukmId) return;
                     app.sesi().setUkmAktif(p.ukmId);
                     muat();
                 }
@@ -60,7 +65,12 @@ public class HalamanStatistik extends Layar {
         isi.setBackground(Ui.ABU_LATAR);
         isi.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
         isi.add(atas, BorderLayout.NORTH);
-        JScrollPane daftarAngka = Ui.gulungBebas(panelAngka);
+        // panelAngka di NORTH agar tinggi grid mengikuti isinya (GridBagLayout
+        // tidak memusatkan grid di tengah viewport → celah combo→grid ≤16px).
+        JPanel wadahAngka = new JPanel(new BorderLayout());
+        wadahAngka.setOpaque(false);
+        wadahAngka.add(panelAngka, BorderLayout.NORTH);
+        JScrollPane daftarAngka = Ui.gulungBebas(wadahAngka);
         daftarAngka.getViewport().setBackground(Ui.ABU_LATAR);
         isi.add(daftarAngka, BorderLayout.CENTER);
 
@@ -100,15 +110,20 @@ public class HalamanStatistik extends Layar {
                 new TugasLatar.Hasil<Statistik>() {
                     @Override public void sukses(Statistik s) {
                         PengurusUKM aktif = DashboardController.ukmAktif(app.sesi());
-                        comboUkm.removeAllItems();
-                        for (PengurusUKM p : app.sesi().pengurus()) {
-                            comboUkm.addItem(new HalamanKelolaProfil.UkPilihan(p.ukmId, p.namaUKM));
-                        }
-                        for (int i = 0; i < comboUkm.getItemCount(); i++) {
-                            if (comboUkm.getItemAt(i).ukmId == app.sesi().ukmAktif()) {
-                                comboUkm.setSelectedIndex(i);
-                                break;
+                        mengisiCombo = true;
+                        try {
+                            comboUkm.removeAllItems();
+                            for (PengurusUKM p : app.sesi().pengurus()) {
+                                comboUkm.addItem(new HalamanKelolaProfil.UkPilihan(p.ukmId, p.namaUKM));
                             }
+                            for (int i = 0; i < comboUkm.getItemCount(); i++) {
+                                if (comboUkm.getItemAt(i).ukmId == app.sesi().ukmAktif()) {
+                                    comboUkm.setSelectedIndex(i);
+                                    break;
+                                }
+                            }
+                        } finally {
+                            mengisiCombo = false;
                         }
 
                         final StringBuilder catatan = new StringBuilder("Catatan: ");
