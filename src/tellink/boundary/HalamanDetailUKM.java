@@ -69,7 +69,8 @@ public class HalamanDetailUKM extends Layar {
                     gambar(d);
                 }
                 rataKiri(isi);
-                kunciTinggiKartu(isi);
+                // jangan kunci tinggi kartu dari preferred saat konstruksi:
+                // kartu Kontak harus bisa tumbuh bila handle/URL membungkus
                 isi.revalidate();
                 isi.repaint();
             }
@@ -174,9 +175,8 @@ public class HalamanDetailUKM extends Layar {
                 baris.setOpaque(false);
                 baris.add(Ui.chip(m.platform, new Color(0x55, 0x5F, 0x6B)));
                 String urlTampil = m.url == null ? "" : m.url;
-                JLabel t = Ui.teksBungkus((m.username == null ? "" : m.username)
-                        + (urlTampil.isEmpty() ? "" : "  —  " + urlTampil),
-                        duaKolom ? 300 : 700);
+                JLabel t = new JLabel((m.username == null ? "" : m.username)
+                        + (urlTampil.isEmpty() ? "" : "  —  " + urlTampil));
                 t.setForeground(Ui.MUTED);
                 t.setFont(Ui.font(12f));
                 baris.add(t);
