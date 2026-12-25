@@ -578,7 +578,7 @@ public class HalamanPertanyaanSurvey extends Layar {
 
     /** Grid dua kolom untuk pilihan (radio/checkbox). */
     private JPanel barisOpsi(Component... opsi) {
-        JPanel grid = new JPanel(new GridLayout(0, 2, 8, 8));
+        JPanel grid = new JPanel(new GridLayout(0, 1, 8, 8));
         grid.setOpaque(false);
         grid.setAlignmentX(Component.LEFT_ALIGNMENT);
         for (Component c : opsi) grid.add(c);
@@ -593,11 +593,23 @@ public class HalamanPertanyaanSurvey extends Layar {
         for (int i = 0; i < teks.length; i++) {
             r[i] = new JRadioButton(teks[i]);
             r[i].setFont(Ui.font(13.5f));
-            r[i].setOpaque(false);
+            r[i].setOpaque(true);
+            r[i].setBackground(Ui.PUTIH);
             r[i].setFocusPainted(false);
             r[i].setActionCommand(teks[i]);
             r[i].setPreferredSize(new Dimension(0, 36));
             r[i].setMinimumSize(new Dimension(0, 36));
+            r[i].setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+            r[i].setBorder(BorderFactory.createCompoundBorder(
+                    new Ui.RoundBorder(Ui.ABU_GARIS, 10, 1),
+                    BorderFactory.createEmptyBorder(6, 12, 6, 12)));
+            final JRadioButton rr = r[i];
+            rr.addChangeListener(new javax.swing.event.ChangeListener() {
+                public void stateChanged(javax.swing.event.ChangeEvent e) {
+                    rr.setBackground(rr.isSelected() ? Ui.MERAH_LATAR : Ui.PUTIH);
+                    rr.repaint();
+                }
+            });
             grup.add(r[i]);
         }
         return r;
@@ -607,10 +619,22 @@ public class HalamanPertanyaanSurvey extends Layar {
     private static JCheckBox cekBesar(String teks) {
         JCheckBox c = new JCheckBox(teks);
         c.setFont(Ui.font(13.5f));
-        c.setOpaque(false);
+        c.setOpaque(true);
+        c.setBackground(Ui.PUTIH);
         c.setFocusPainted(false);
         c.setPreferredSize(new Dimension(0, 36));
         c.setMinimumSize(new Dimension(0, 36));
+        c.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        c.setBorder(BorderFactory.createCompoundBorder(
+                new Ui.RoundBorder(Ui.ABU_GARIS, 10, 1),
+                BorderFactory.createEmptyBorder(6, 12, 6, 12)));
+        final JCheckBox cc = c;
+        cc.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent e) {
+                cc.setBackground(cc.isSelected() ? Ui.MERAH_LATAR : Ui.PUTIH);
+                cc.repaint();
+            }
+        });
         return c;
     }
 
