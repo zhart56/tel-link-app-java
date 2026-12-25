@@ -786,14 +786,17 @@ public class HalamanLogin extends JFrame {
         kartu.setMaximumSize(new Dimension(440, Integer.MAX_VALUE));
         kartu.add(jarak(16));
         JLabel catatan = new JLabel(
-                "<html><div style='width:360px;text-align:center'>"
-                + "Dengan masuk, kamu menyetujui Ketentuan Layanan Tel-Link · Kampus Aktif"
+                "<html><div style='text-align:center'>"
+                + "Dengan masuk, kamu menyetujui Ketentuan Layanan<br/>"
+                + "Tel-Link · Kampus Aktif"
                 + "</div></html>");
-        catatan.setMaximumSize(new Dimension(440, Integer.MAX_VALUE));
+        // Bungkus di dalam lebar kolom form (440px); alignmentX kiri agar
+        // tidak tergeser oleh BoxLayout yang mencampur alignment anak.
         catatan.setFont(Ui.font(12.5f));
         catatan.setForeground(Ui.ABU_LEMBUT);
         catatan.setHorizontalAlignment(SwingConstants.CENTER);
-        catatan.setAlignmentX(Component.CENTER_ALIGNMENT);
+        catatan.setAlignmentX(Component.LEFT_ALIGNMENT);
+        catatan.setMaximumSize(new Dimension(440, Integer.MAX_VALUE));
         kartu.add(catatan);
         kartu.add(jarak(14));
         kartu.add(panelBawah());
