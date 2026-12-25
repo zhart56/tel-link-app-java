@@ -162,44 +162,48 @@ public class HalamanDaftarPendaftar extends Layar {
     }
 
     private void muat() {
-        jalankan("memuat daftar pendaftar", new Tugas() {
-            @Override public void jalankan() throws Exception {
-                if (!app.sesi().bolehPengurus()) {
-                    labelInfo.setText("Halaman ini hanya untuk Pengurus UKM.");
-                    return;
-                }
-                VerifikasiController.HasilPendaftar hasil = VerifikasiController.daftarPendaftar(
-                        app.sesi(), (String) comboStatus.getSelectedItem(), kolomCari.getText());
-                barisData.clear();
-                barisData.addAll(hasil.daftar);
-                daftarPanel.removeAll();
-                terpilih = null;
-                if (hasil.daftar.isEmpty()) {
-                    JPanel kosong = Ui.kartu();
-                    kosong.setLayout(new BoxLayout(kosong, BoxLayout.Y_AXIS));
-                    JLabel j = Ui.judul("Belum ada pendaftar", 15f);
-                    j.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    kosong.add(j);
-                    kosong.add(Box.createVerticalStrut(6));
-                    JLabel k = Ui.teksBungkus(
-                            "Tidak ada pendaftar yang sesuai filter.", 260);
-                    k.setForeground(Ui.ABU_TEKS);
-                    k.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    kosong.add(k);
-                    daftarPanel.add(kosong);
-                } else {
-                    for (Pendaftar p : hasil.daftar) {
-                        daftarPanel.add(kartuPendaftar(p));
-                        daftarPanel.add(Box.createVerticalStrut(8));
+        if (!app.sesi().bolehPengurus()) {
+            labelInfo.setText("Halaman ini hanya untuk Pengurus UKM.");
+            return;
+        }
+        final String statusFilter = (String) comboStatus.getSelectedItem();
+        final String kataCari = kolomCari.getText();
+        daftarPanel.removeAll();
+        daftarPanel.add(Ui.keadaanMemuat("Memuat daftar pendaftar…"));
+        daftarPanel.revalidate();
+        daftarPanel.repaint();
+        TugasLatar.jalankan(null, "memuat daftar pendaftar",
+                new java.util.concurrent.Callable<VerifikasiController.HasilPendaftar>() {
+                    @Override public VerifikasiController.HasilPendaftar call() throws Exception {
+                        return VerifikasiController.daftarPendaftar(app.sesi(), statusFilter, kataCari);
                     }
-                }
-                labelInfo.setText(hasil.daftar.size() + " pendaftar — Anda: "
-                        + hasil.jabatanSaya);
-                tampilkanDetail(null);
-                daftarPanel.revalidate();
-                daftarPanel.repaint();
-            }
-        });
+                },
+                new TugasLatar.Hasil<VerifikasiController.HasilPendaftar>() {
+                    @Override public void sukses(VerifikasiController.HasilPendaftar hasil) {
+                        barisData.clear();
+                        barisData.addAll(hasil.daftar);
+                        daftarPanel.removeAll();
+                        terpilih = null;
+                        if (hasil.daftar.isEmpty()) {
+                            daftarPanel.add(Ui.keadaanKosong("Belum ada pendaftar",
+                                    "Tidak ada pendaftar yang sesuai filter.",
+                                    null, null));
+                        } else {
+                            for (Pendaftar p : hasil.daftar) {
+                                daftarPanel.add(kartuPendaftar(p));
+                                daftarPanel.add(Box.createVerticalStrut(8));
+                            }
+                        }
+                        labelInfo.setText(hasil.daftar.size() + " pendaftar — Anda: "
+                                + hasil.jabatanSaya);
+                        tampilkanDetail(null);
+                        daftarPanel.revalidate();
+                        daftarPanel.repaint();
+                    }
+                    @Override public void galat(Exception e) {
+                        tangani("memuat daftar pendaftar", e);
+                    }
+                });
     }
 
     /** Baris daftar pendaftar. */
@@ -249,9 +253,7 @@ public class HalamanDaftarPendaftar extends Layar {
 
         // Baris tetap ringkas: tanpa batas tinggi, BoxLayout akan
         // meregangkan kartu setinggi viewport.
-        Dimension alami = kartu.getPreferredSize();
-        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, alami.height));
-        kartu.setMinimumSize(new Dimension(240, alami.height));
+        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, 140));
         return kartu;
     }
 
