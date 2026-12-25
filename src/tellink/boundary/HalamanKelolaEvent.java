@@ -243,74 +243,74 @@ public class HalamanKelolaEvent extends Layar {
     }
 
     private void muat() {
-        jalankan("memuat kelola event", new Tugas() {
-            @Override public void jalankan() throws Exception {
-                if (!app.sesi().bolehPengurus()) {
-                    labelEdit.setText("Halaman ini hanya untuk Pengurus UKM.");
-                    bolehKelola = false;
-                    aturHakAkses();
-                    return;
-                }
-                bolehKelola = app.sesi().bolehKelolaEvent();
-                aturHakAkses();
-                EventKelolaController.HasilKelola hasil =
-                        EventKelolaController.bukaKelola(app.sesi());
-                barisData.clear();
-                barisData.addAll(hasil.daftar);
-
-                // daftar event sebagai kartu
-                daftarEventPanel.removeAll();
-                kartuTerpilih = null;
-                terpilihEvent = null;
-                if (hasil.daftar.isEmpty()) {
-                    JPanel kosong = Ui.kartu();
-                    kosong.setLayout(new BoxLayout(kosong, BoxLayout.Y_AXIS));
-                    JLabel l = Ui.teks("Belum ada event. Tambahkan event pertama Anda.");
-                    l.setForeground(Ui.ABU_TEKS);
-                    l.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    kosong.add(l);
-                    Dimension alami = kosong.getPreferredSize();
-                    kosong.setMaximumSize(
-                            new Dimension(Integer.MAX_VALUE, alami.height));
-                    daftarEventPanel.add(kosong);
-                } else {
-                    for (Event e : hasil.daftar) {
-                        daftarEventPanel.add(kartuEvent(e));
-                        daftarEventPanel.add(Box.createVerticalStrut(8));
+        if (!app.sesi().bolehPengurus()) {
+            labelEdit.setText("Halaman ini hanya untuk Pengurus UKM.");
+            bolehKelola = false;
+            aturHakAkses();
+            return;
+        }
+        bolehKelola = app.sesi().bolehKelolaEvent();
+        aturHakAkses();
+        daftarEventPanel.removeAll();
+        daftarEventPanel.add(Ui.keadaanMemuat("Memuat kelola event…"));
+        daftarEventPanel.revalidate();
+        daftarEventPanel.repaint();
+        TugasLatar.jalankan(null, "memuat kelola event",
+                new java.util.concurrent.Callable<EventKelolaController.HasilKelola>() {
+                    @Override public EventKelolaController.HasilKelola call() throws Exception {
+                        return EventKelolaController.bukaKelola(app.sesi());
                     }
-                }
-                rataKiri(daftarEventPanel);
+                },
+                new TugasLatar.Hasil<EventKelolaController.HasilKelola>() {
+                    @Override public void sukses(EventKelolaController.HasilKelola hasil) {
+                        barisData.clear();
+                        barisData.addAll(hasil.daftar);
 
-                // combo event untuk kehadiran
-                comboKehadiran.removeAllItems();
-                for (Event e : hasil.daftar) {
-                    comboKehadiran.addItem(new EventPilihan(e.eventId, e.namaEvent));
-                }
+                        daftarEventPanel.removeAll();
+                        kartuTerpilih = null;
+                        terpilihEvent = null;
+                        if (hasil.daftar.isEmpty()) {
+                            daftarEventPanel.add(Ui.keadaanKosong("Belum ada event",
+                                    "Tambahkan event pertama Anda.", null, null));
+                        } else {
+                            for (Event e : hasil.daftar) {
+                                daftarEventPanel.add(kartuEvent(e));
+                                daftarEventPanel.add(Box.createVerticalStrut(8));
+                            }
+                        }
+                        rataKiri(daftarEventPanel);
 
-                // kandidat peserta: anggota diterima
-                panelAnggota.removeAll();
-                if (hasil.anggota.isEmpty()) {
-                    JLabel l = Ui.teks("Belum ada anggota diterima pada UKM ini.");
-                    l.setForeground(Ui.ABU_TEKS);
-                    l.setFont(Ui.font(11.5f));
-                    panelAnggota.add(l);
-                } else {
-                    for (Pendaftar p : hasil.anggota) {
-                        JCheckBox c = new JCheckBox(p.namaPendaftar
-                                + (p.nim == null ? "" : " (" + p.nim + ")"));
-                        c.setOpaque(false);
-                        c.setFont(Ui.font(12f));
-                        c.setName(String.valueOf(p.userId));
-                        panelAnggota.add(c);
+                        comboKehadiran.removeAllItems();
+                        for (Event e : hasil.daftar) {
+                            comboKehadiran.addItem(new EventPilihan(e.eventId, e.namaEvent));
+                        }
+
+                        panelAnggota.removeAll();
+                        if (hasil.anggota.isEmpty()) {
+                            JLabel l = Ui.teks("Belum ada anggota diterima pada UKM ini.");
+                            l.setForeground(Ui.ABU_TEKS);
+                            l.setFont(Ui.font(11.5f));
+                            panelAnggota.add(l);
+                        } else {
+                            for (Pendaftar p : hasil.anggota) {
+                                JCheckBox c = new JCheckBox(p.namaPendaftar
+                                        + (p.nim == null ? "" : " (" + p.nim + ")"));
+                                c.setOpaque(false);
+                                c.setFont(Ui.font(12f));
+                                c.setName(String.valueOf(p.userId));
+                                panelAnggota.add(c);
+                            }
+                        }
+                        daftarEventPanel.revalidate();
+                        daftarEventPanel.repaint();
+                        rataKiri(panelAnggota);
+                        panelAnggota.revalidate();
+                        panelAnggota.repaint();
                     }
-                }
-                daftarEventPanel.revalidate();
-                daftarEventPanel.repaint();
-                rataKiri(panelAnggota);
-                panelAnggota.revalidate();
-                panelAnggota.repaint();
-            }
-        });
+                    @Override public void galat(Exception e) {
+                        tangani("memuat kelola event", e);
+                    }
+                });
     }
 
     /** Kolom formulir: label kecil + input di dalam panel vertikal. */
