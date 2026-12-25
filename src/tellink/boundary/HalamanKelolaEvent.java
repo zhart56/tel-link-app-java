@@ -69,7 +69,7 @@ public class HalamanKelolaEvent extends Layar {
     public HalamanKelolaEvent(Aplikasi app) {
         super(app, "P017", "Kelola Event UKM");
 
-        kolomTanggal.setToolTipText("Format DD/MM/YYYY");
+        kolomTanggal.setToolTipText("Format DD/MM/YYYY, contoh 25/12/2026");
         kolomKapasitas.setToolTipText("Jumlah peserta");
         comboKehadiran.setPreferredSize(new Dimension(220, 36));
 
@@ -113,7 +113,7 @@ public class HalamanKelolaEvent extends Layar {
         JPanel barisTanggal = new JPanel(new java.awt.GridLayout(1, 2, 10, 0));
         barisTanggal.setOpaque(false);
         barisTanggal.setAlignmentX(Component.LEFT_ALIGNMENT);
-        barisTanggal.add(kolomForm("Tanggal (YYYY-MM-DD) *", kolomTanggal));
+        barisTanggal.add(kolomForm("Tanggal (dd/MM/yyyy) *", kolomTanggal));
         barisTanggal.add(kolomForm("Kapasitas *", kolomKapasitas));
         form.add(barisTanggal);
         labelGalatTanggal.setFont(Ui.font(11f));
