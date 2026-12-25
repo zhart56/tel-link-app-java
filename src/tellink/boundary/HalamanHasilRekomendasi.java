@@ -169,7 +169,12 @@ public class HalamanHasilRekomendasi extends Layar {
         barisChip.add(Ui.chip(r.ukm.bidangKegiatan,
                 new java.awt.Color(0x55, 0x5F, 0x6B)));
         if (r.alasan != null && !r.alasan.isEmpty()) {
-            barisChip.add(Ui.chip("Cocok dengan: " + r.alasan, Ui.HIJAU));
+            JLabel lblAlasan = Ui.teksBungkus("Cocok dengan: " + r.alasan, 480);
+            lblAlasan.setFont(Ui.font(12f, Font.BOLD));
+            lblAlasan.setForeground(Ui.HIJAU);
+            lblAlasan.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
+            isi.add(lblAlasan);
+            isi.add(Box.createVerticalStrut(4));
         }
         isi.add(barisChip);
 
