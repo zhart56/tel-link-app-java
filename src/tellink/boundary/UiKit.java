@@ -131,7 +131,7 @@ public class UiKit {
     /** Teks sekunder. */
     public static final Color ABU_TEKS = MUTED;
     /** Teks redup. */
-    public static final Color ABU_LEMBUT = new Color(0x98, 0xA2, 0xB3);
+    public static final Color ABU_LEMBUT = new Color(0x5B, 0x66, 0x78);
 
     /** Teks utama. */
     public static final Color TEKS = TEXT;
@@ -143,7 +143,7 @@ public class UiKit {
     /** Latar hijau lembut. */
     public static final Color HIJAU_MUDA = SUCCESS_SOFT;
     /** Kuning peringatan. */
-    public static final Color KUNING_TUA = new Color(0xB2, 0x6A, 0x00);
+    public static final Color KUNING_TUA = new Color(0x9A, 0x5B, 0x00);
     /** Latar kuning lembut. */
     public static final Color KUNING_MUDA = new Color(0xFF, 0xF3, 0xE0);
     /** Latar merah lembut (danger soft). */

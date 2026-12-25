@@ -145,10 +145,125 @@ token, factory, dan ikon dalam satu kelas.
   `HalamanNotifikasi.java` — migrasi JOptionPane → DialogBertema.
 ## 10. Rollout V3 (ui-v2-presisi)
 
-Token final, shell gelap, dan keputusan UiKit god-class: UiKit.java tetap
-god-class karena pemindahan parsial berisiko merusak referensi; façade Ui.java
-hanya 12 baris. Kunci ukuran tersisa: HalamanDetailUKM (2 titik → konstanta 44),
-HalamanUtamaUKM (2 titik → Integer.MAX_VALUE,34 untuk pil). Disposisi:
-sebelum → sesudah tercatat di laporan §9.5.
+Seksi ini adalah catatan rollout V3 yang sebenarnya: token final, rasio kontras
+yang diukur ulang, tabel cacat D1–D11 + C1–C5/R1–R6/T1–T2 beserta bukti PNG,
+disposisi kunci ukuran, dan keputusan UiKit. Laporan lengkap per layar ada di
+`docs/LAPORAN_ROLLOUT_V3.md`.
 
-Bukti screenshot: screenshots-v3-sesudah/ (1024×640, 1240×780, 1600×900 golden).
+### 10.1 Token final
+
+Shell: sidebar gelap gradien `#1D1114 → #2E171C`, teks sidebar `#E8DDE0`,
+muted sidebar `#A89BA0`, pil menu aktif `#DC2626` + teks putih, header tipis
+putih dengan garis `#E4E7EC` (P002 tanpa hero; P003 dua kolom). Konten tetap
+terang (netral) dengan merah sebagai aksen.
+
+| Token | Nilai final | Pemakaian |
+|---|---|---|
+| `BG` / `ABU_LATAR` | `#F4F5F7` | latar konten |
+| `SURFACE` / `PUTIH` | `#FFFFFF` | kartu, field |
+| `BORDER` / `ABU_GARIS` | `#E4E7EC` | garis, border input |
+| `TEXT` / `TEKS` | `#101828` | teks utama |
+| `LABEL` | `#344054` | label field |
+| `MUTED` / `ABU_TEKS` | `#475467` | teks sekunder |
+| `ABU_LEMBUT` | `#5B6678` | caption redup (tetap lolos AA) |
+| `PRIMARY` / `MERAH_TELKOM` | `#DC2626` | aksi primer, pil aktif |
+| `PRIMARY_HOVER` | `#B42318` | hover/tekan |
+| `DANGER_SOFT` | `#FEF3F2` | latar galat/bahaya |
+| `ERROR` | `#B42318` | teks galat |
+| `SUCCESS` | `#027A48` | teks sukses |
+| `SUCCESS_SOFT` | `#ECFDF3` | latar sukses |
+| `KUNING_TUA` | `#9A5B00` | aksen peringatan |
+| `KUNING_MUDA` | `#FFF3E0` | latar peringatan |
+| `SIDEBAR_TEKS` | `#E8DDE0` | teks sidebar |
+| `SIDEBAR_MUTED` | `#A89BA0` | label grup sidebar |
+| `TINGGI_INPUT` | 44 | field standar (toolbar/compact 36) |
+| `RADIUS_KARTU` / `RADIUS_INPUT` | 16 / 12 | kartu / input |
+
+### 10.2 Rasio kontras terukur ulang (WCAG 2.1, target ≥4,5:1 teks normal)
+
+Diukur ulang pada 2026-12-25 dari nilai token final di `UiKit.java`.
+
+| Teks | Latar | Rasio | Status |
+|---|---|---|---|
+| TEXT `#101828` | PUTIH `#FFFFFF` | 17,75:1 | lulus |
+| TEXT `#101828` | BG `#F4F5F7` | 16,27:1 | lulus |
+| LABEL `#344054` | PUTIH `#FFFFFF` | 10,46:1 | lulus |
+| MUTED `#475467` | PUTIH `#FFFFFF` | 7,69:1 | lulus |
+| MUTED `#475467` | BG `#F4F5F7` | 7,05:1 | lulus |
+| ABU_LEMBUT `#5B6678` | PUTIH `#FFFFFF` | 5,81:1 | lulus (dinaikkan dari `#98A2B3` 2,58:1) |
+| ABU_LEMBUT `#5B6678` | BG `#F4F5F7` | 5,32:1 | lulus |
+| PUTIH `#FFFFFF` | PRIMARY `#DC2626` | 4,83:1 | lulus |
+| ERROR `#B42318` | PUTIH `#FFFFFF` | 6,57:1 | lulus |
+| ERROR `#B42318` | DANGER_SOFT `#FEF3F2` | 6,05:1 | lulus |
+| SUCCESS `#027A48` | PUTIH `#FFFFFF` | 5,41:1 | lulus |
+| SUCCESS `#027A48` | SUCCESS_SOFT `#ECFDF3` | 5,13:1 | lulus |
+| KUNING_TUA `#9A5B00` | KUNING_MUDA `#FFF3E0` | 4,95:1 | lulus (dinaikkan dari `#B26A00` 3,86:1) |
+| SIDEBAR_TEKS `#E8DDE0` | MERAH_PEKAT `#1D1114` | 13,87:1 | lulus |
+| SIDEBAR_TEKS `#E8DDE0` | MERAH_SIDEBAR `#2E171C` | 12,62:1 | lulus |
+| SIDEBAR_MUTED `#A89BA0` | MERAH_PEKAT `#1D1114` | 6,88:1 | lulus |
+| SIDEBAR_MUTED `#A89BA0` | MERAH_SIDEBAR `#2E171C` | 6,26:1 | lulus |
+
+### 10.3 Tabel cacat D1–D11 → status → bukti PNG
+
+PNG bukti berada di `screenshots-v3-sesudah/{1024x640,1240x780,1600x900}/`
+dengan nama `P00X-peran.png` (peran: mahasiswa, pengurus, pengurus2, admin)
+kecuali disebut lain. Dialog ada di `screenshots-v3-sesudah/dialog/`.
+
+| ID | Layar | Status | Bukti PNG utama |
+|---|---|---|---|
+| D1 | P001 | selesai | `P001-tahap1.png`, `P001-tahap2.png` (kartu AKUN KAMPUS menempel, tautan daftar teks-link) |
+| D2 | P002 | selesai | `P002-mahasiswa.png`, `P002-pengurus.png` (tanpa hero, chip kategori bertint) |
+| D3 | P003 | selesai | `P003-pengurus.png` (dua kolom, status di kartu kepala, URL medsos terbungkus) |
+| D4 | P004 | selesai | `P004-mahasiswa.png`, `P004-pengurus.png` (stepper sejajar, bar aksi menempel) |
+| D5 | P008 | selesai | `P008-pengurus.png`, `dialog/P008-dialog-hapus-semua.png` |
+| D6 | P013 | selesai | `P013-pengurus.png`, `P013-pengurus2.png` (opsi baris penuh ≥36px) |
+| D7 | P015 | selesai | `P015-pengurus.png` (celah combo→grid 12px, catatan tunggal di kartu engagement) |
+| D8 | P016 | selesai | `P016-pengurus.png`, `P016-pengurus2.png` (toolbar rapi, detail pendaftar pertama otomatis), `dialog/P016-dialog-tolak-alasan.png` |
+| D9 | P017 | selesai | `P017-pengurus.png`, `P017-pengurus2.png`, `dialog/P017-dialog-hapus-event.png` |
+| D10 | P011 | selesai | `P011-pengurus.png` (1240×780 utuh), `P011-pengurus2.png`, `P011-pengurus-bawah.png` di folder 1024×640 (gulir ke dasar) |
+| D11 | Semua | selesai | tabel rasio §10.2; PNG seluruh layar |
+| D12 | Semua | selesai | tabel `TugasLatar` di `docs/LAPORAN_ROLLOUT_V3.md`; asersi memuat P015/P008 di `TesVisualLayout` |
+
+### 10.4 Tabel C1–C5 / R1–R6 / T1–T2 → status → bukti
+
+| ID | Perbaikan | Status | Bukti |
+|---|---|---|---|
+| C1 | Chip kategori V3 (terpilih `#FEF3F2/#B42318`, tak-terpilih putih+border, hover tint) | selesai | `P002-*.png`; asersi chip `TesVisualLayout` |
+| C2 | Navigasi diukur setelah anak ditambah + stepper 50px (Lanjut terlihat) | selesai | `P004-*.png` (1024/1240/1600); asersi gap/lebar `TesVisualLayout` |
+| C3 | Handle+URL media sosial membungkus alami, tinggi kartu tidak dikunci | selesai | `P003-*.png`; asersi handle dalam kartu |
+| C4 | Kartu keamanan menempel form + tautan daftar teks-link | selesai | `P001-tahap1.png`; asersi jarak ≤20px |
+| C5 | Asersi C1–C4 di `TesVisualLayout` | selesai | `TesVisualLayout` (29/29) |
+| R1 | P011 form satu kolom sejajar label-di-atas, aksi di bawah form | selesai | `P011-pengurus.png`, `P011-pengurus-bawah.png`, asersi F2 |
+| R2 | P015 catatan tunggal menempel di kartu engagement (gap ≤16) | selesai | `P015-pengurus.png`; asersi celah 12px |
+| R3 | P017 label `Tanggal (dd/MM/yyyy)` + konversi ke `yyyy-MM-dd` + galat inline | selesai | `P017-*.png`; `TesLayar`/`TesPerbaikan` |
+| R4 | P013 opsi radio/checkbox baris penuh ≥36px + tint | selesai | `P013-*.png` |
+| R5 | P008 kelompok bahaya terpisah + titik hanya belum dibaca | selesai | `P008-*.png`, `dialog/P008-dialog-hapus-semua.png` |
+| R6 | P001 bungkus ketentuan & tautan daftar di kolom form | selesai | `P001-tahap1.png` (1240×780: dua baris utuh) |
+| T1 | P003 media sosial vertikal (chip → handle → URL), label membungkus | selesai | `P003-*.png` |
+| T2 | P001 ketentuan terbungkus penuh (maks 440px) | selesai | `P001-tahap1.png` (2 baris, tidak terpotong) |
+
+### 10.5 Disposisi kunci ukuran
+
+| Berkas | Sebelum | Sesudah | Alasan |
+|---|---|---|---|
+| `HalamanDetailUKM.java` | 2 titik kunci ukuran dari `getPreferredSize()` saat konstruksi | konstanta `44` | menghapus kunci ukuran konstruksi (gerbang V3) |
+| `HalamanUtamaUKM.java` | 2 titik kunci ukuran dari `getPreferredSize()` saat konstruksi | `Integer.MAX_VALUE, 34` untuk pil | pil menu bukan kunci dari teks runtime |
+| `UiKartuPanel.getMaximumSize` | runtime (bukan konstruksi) | dipertahankan | kartu daftar mengikuti isi saat layout |
+| grep `setPreferredSize(new Dimension(...getPreferredSize...))` | — | 0 temuan di boundary | tidak ada kunci ukuran dari preferensi saat konstruksi |
+| grep `setMaximumSize` (baris, boundary) | — | 109 baris | pembatasan lebar/tinggi layout yang disengaja (kolom 720/440, input, kartu) |
+
+### 10.6 Keputusan UiKit
+
+`Ui.java` tetap façade 11 baris; seluruh token, factory, dan komponen berada di
+`UiKit.java` (1.063 baris) beserta kelas top-level `UiRoundBorder`,
+`UiKartuPanel`, `UiPanelHero`, `UiPanelGradien`, `UiPanelTransisi`,
+`UiTombolModern`, `UiScrollbarModern`. Pemecahan fisik penuh **ditunda** dan
+dicatat jujur: kelas-kelas layar memakai `Ui.*` dan subclass statis di dalam
+`UiKit` (`Ui.KartuPanel extends UiKartuPanel`, dst.), sehingga pemindahan parsial
+berisiko merusak referensi tanpa nilai visual. Keputusan: pertahankan UiKit
+sebagai god-class yang dikendalikan, dengan façade `Ui` tetap menjadi satu-
+satunya pintu pemakaian di layar.
+
+Bukti screenshot: `screenshots-v3-sesudah/` (1024×640, 1240×780, 1600×900)
++ `screenshots-v3-sesudah/dialog/`. Dimensi piksel aktual tiap PNG dicatat di
+`docs/LAPORAN_ROLLOUT_V3.md`.
