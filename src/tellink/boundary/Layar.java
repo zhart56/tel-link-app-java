@@ -4,7 +4,6 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 
 import javax.swing.BorderFactory;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.ScrollPaneConstants;
@@ -76,14 +75,28 @@ public abstract class Layar extends JPanel {
     public void tangani(String aksi, Exception e) {
         System.err.println("[DIALOG] " + aksi + " -> " + e);
         if (e instanceof GalatBisnis) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Tel-Link",
-                    JOptionPane.WARNING_MESSAGE);
+            DialogBertema.pesanPeringatan(this, e.getMessage());
         } else {
-            JOptionPane.showMessageDialog(this,
+            DialogBertema.pesanGagal(this,
                     "Gagal memuat data. Mohon periksa koneksi Anda.\n\n"
-                    + "Rincian (" + aksi + "): " + e.getMessage(),
-                    "Terjadi Galat", JOptionPane.ERROR_MESSAGE);
+                    + "Rincian (" + aksi + "): " + e.getMessage());
         }
+    }
+
+    /** Pesan sukses bertema. */
+    protected void pesanSukses(String pesan) {
+        DialogBertema.pesanSukses(this, pesan);
+    }
+
+    /** Pesan gagal bertema. */
+    protected void pesanGagal(String pesan) {
+        DialogBertema.pesanGagal(this, pesan);
+    }
+
+    /** Konfirmasi bertema. */
+    protected boolean konfirmasi(String judul, String isi, String labelPositif,
+            boolean destruktif) {
+        return DialogBertema.konfirmasi(this, judul, isi, labelPositif, destruktif);
     }
 
     /* ============================================================

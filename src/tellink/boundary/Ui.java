@@ -78,6 +78,29 @@ public final class Ui {
     /** Lebar sidebar navigasi. */
     public static final int LEBAR_SIDEBAR = 272;
 
+    /* ============================================================
+     * TOKEN SPASI (kelipatan 4)
+     * ============================================================ */
+    public static final int RUANG_4 = 4;
+    public static final int RUANG_8 = 8;
+    public static final int RUANG_12 = 12;
+    public static final int RUANG_16 = 16;
+    public static final int RUANG_20 = 20;
+    public static final int RUANG_24 = 24;
+    public static final int RUANG_32 = 32;
+    public static final int RUANG_40 = 40;
+
+    /* ============================================================
+     * TOKEN RADIUS
+     * ============================================================ */
+    public static final int RADIUS_KARTU = 24;
+    public static final int RADIUS_INPUT = 12;
+    public static final int RADIUS_PANEL = 16;
+    public static final int RADIUS_CHIP = 999;
+
+    /** Tinggi baku semua kolom input (publik). */
+    public static final int TINGGI_INPUT = 42;
+
     /** Warna latar aplikasi. */
     public static final Color ABU_LATAR = new Color(0xFF, 0xF5, 0xF5);
     /** Latar kartu alternatif / baris tabel (--surface-2) #FEF2F2. */
@@ -338,9 +361,6 @@ public final class Ui {
     /* ============================================================
      * INPUT
      * ============================================================ */
-
-    /** Tinggi baku semua kolom input. */
-    private static final int TINGGI_INPUT = 42;
 
     /** Kolom teks bergaya modern (border pink, fokus merah). */
     public static JTextField kolom(int kolom) {
@@ -635,6 +655,56 @@ public final class Ui {
     public static JPanel panelKosong() {
         JPanel p = new JPanel();
         p.setOpaque(false);
+        return p;
+    }
+
+    /**
+     * Keadaan kosong seragam: ikon garis + judul + 1 kalimat + aksi opsional.
+     */
+    public static JPanel keadaanKosong(String judul, String pesan,
+            String labelAksi, java.awt.event.ActionListener aksi) {
+        JPanel p = new JPanel();
+        p.setOpaque(false);
+        p.setLayout(new javax.swing.BoxLayout(p, javax.swing.BoxLayout.Y_AXIS));
+        p.setBorder(BorderFactory.createEmptyBorder(Ui.RUANG_40, Ui.RUANG_24,
+                Ui.RUANG_40, Ui.RUANG_24));
+        // ikon garis sederhana (lingkaran putus-putus)
+        JLabel ikon = new JLabel("○");
+        ikon.setFont(Ui.font(36f));
+        ikon.setForeground(Ui.ABU_LEMBUT);
+        ikon.setAlignmentX(JLabel.CENTER_ALIGNMENT);
+        p.add(ikon);
+        p.add(Ui.strutVertikal(Ui.RUANG_12));
+        JLabel j = new JLabel(judul);
+        j.setFont(Ui.font(15f, Font.BOLD));
+        j.setForeground(Ui.TEKS);
+        j.setAlignmentX(JLabel.CENTER_ALIGNMENT);
+        p.add(j);
+        p.add(Ui.strutVertikal(Ui.RUANG_8));
+        JLabel psn = new JLabel("<html><div style='width:320px;text-align:center'>"
+                + pesan + "</div></html>");
+        psn.setFont(Ui.font(13f));
+        psn.setForeground(Ui.ABU_TEKS);
+        psn.setAlignmentX(JLabel.CENTER_ALIGNMENT);
+        p.add(psn);
+        if (labelAksi != null && aksi != null) {
+            p.add(Ui.strutVertikal(Ui.RUANG_16));
+            JButton b = Ui.tombolSekunder(labelAksi);
+            b.setAlignmentX(JButton.CENTER_ALIGNMENT);
+            b.addActionListener(aksi);
+            p.add(b);
+        }
+        return p;
+    }
+
+    /** Keadaan memuat seragam. */
+    public static JPanel keadaanMemuat(String pesan) {
+        JPanel p = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 8, 8));
+        p.setOpaque(false);
+        JLabel l = new JLabel(pesan == null ? "Memuat…" : pesan);
+        l.setFont(Ui.font(13f));
+        l.setForeground(Ui.ABU_TEKS);
+        p.add(l);
         return p;
     }
 
