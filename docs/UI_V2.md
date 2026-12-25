@@ -143,3 +143,12 @@ token, factory, dan ikon dalam satu kelas.
   `HalamanDaftarPendaftar.java`, `HalamanDaftarSertifikat.java`,
   `HalamanKelolaEvent.java`, `HalamanKelolaProfil.java`, `HalamanLogin.java`,
   `HalamanNotifikasi.java` — migrasi JOptionPane → DialogBertema.
+## 10. Rollout V3 (ui-v2-presisi)
+
+Token final, shell gelap, dan keputusan UiKit god-class: UiKit.java tetap
+god-class karena pemindahan parsial berisiko merusak referensi; façade Ui.java
+hanya 12 baris. Kunci ukuran tersisa: HalamanDetailUKM (2 titik → konstanta 44),
+HalamanUtamaUKM (2 titik → Integer.MAX_VALUE,34 untuk pil). Disposisi:
+sebelum → sesudah tercatat di laporan §9.5.
+
+Bukti screenshot: screenshots-v3-sesudah/ (1024×640, 1240×780, 1600×900 golden).

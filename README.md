@@ -401,6 +401,8 @@ bukti tampilan pada laporan tugas.
 
 ## Riwayat perbaikan
 
+- **2026-12-25 - Rollout V3 (branch `ui-v2-presisi`).** Retrofit fetch/render split (TugasLatar) pada P003-P018; keadaan kosong/memuat seragam; perbaikan D5-D11 dan R1-R6; matriks screenshot `screenshots-v3-sesudah/`. Build: 93 berkas bersih. Tes: TesKoneksi 17/17 + TesPendaftaran 31/31 + TesPerbaikan 20/20 + TesLayar 41/41 + TesVisualLayout 19/19 + TesNotifikasi 22/22 + TesOtorisasi 42/42 = 192/192. Docs: docs/UI_V2.md, docs/PANDUAN_DEMO_DOSEN.md.
+
 - **2026-12-25 - UI V2 presisi (branch `ui-v2-presisi`).** Redesign boundary tanpa mengganti mesin: token spasi/radius/tinggi input terpusat di `Ui`; dialog bertema `DialogBertema` (pengganti JOptionPane, 0 `show*` tersisa di boundary); helper tugas latar `TugasLatar` (SwingWorker); keadaan kosong/memuat seragam (`Ui.keadaanKosong`, `Ui.keadaanMemuat`); migrasi JOptionPane pada 8 layar; dokumentasi `docs/UI_V2.md` dan `docs/PANDUAN_DEMO_DOSEN.md`. Build: kompilasi bersih (82 berkas). Tes DB: dijalankan bila MySQL tersedia. Screenshot: `screenshots-v2/`. Utang §4.8 tetap ditunda.
 
 - **2026-12-10 - Revisi G: SQL, notifikasi, rekomendasi, status pendaftaran.**

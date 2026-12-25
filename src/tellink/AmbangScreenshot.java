@@ -42,7 +42,9 @@ public final class AmbangScreenshot {
                 "rahasia_admin" };
         String[] peran = { "pengurus", "mahasiswa", "pengurus2", "admin" };
 
-        for (int a = 0; a < akun.length; a++) {
+        int aMulai = 0, aAkhir = akun.length;
+        if (args.length >= 4) { aMulai = Integer.parseInt(args[3]); aAkhir = aMulai + 1; }
+        for (int a = aMulai; a < aAkhir; a++) {
             Sesi sesi = new Sesi();
             String kode = AuthController.tahapKredensial(sesi, akun[a], sandi[a]);
             AuthController.tahapVerifikasi(sesi, akun[a], kode);
@@ -54,8 +56,6 @@ public final class AmbangScreenshot {
             // (sleep di EDT membekukan animasi di tengah fade).
             final tellink.bingkai.BingkaiUtama[] wadah =
                     new tellink.bingkai.BingkaiUtama[1];
-            final java.util.List<Layar>[] daftar =
-                    new java.util.List[1];
             SwingUtilities.invokeAndWait(new Runnable() {
                 @Override public void run() {
                     try {
@@ -67,7 +67,6 @@ public final class AmbangScreenshot {
                             b.validate();
                         }
                         wadah[0] = b;
-                        daftar[0] = kumpulkan(b.getContentPane());
                     } catch (Throwable t) {
                         t.printStackTrace();
                     }
@@ -75,31 +74,29 @@ public final class AmbangScreenshot {
             });
             if (wadah[0] == null) continue;
             final tellink.bingkai.BingkaiUtama b = wadah[0];
-            for (final Layar l : daftar[0]) {
-                if (!("P002".equals(l.kodeLayar()) || "P003".equals(l.kodeLayar())
-                        || "P004".equals(l.kodeLayar()))) {
-                    continue;
-                }
+            String[] kodeLayar = {"P002","P003","P004","P005","P006","P007","P008","P009","P010","P011","P012","P013","P014","P015","P016","P017","P018"};
+            for (final String kodeL : kodeLayar) {
+                // lewati layar yang tidak relevan untuk peran ini
+                if ("mahasiswa".equals(peranFinal) && ("P011".equals(kodeL) || "P015".equals(kodeL) || "P016".equals(kodeL) || "P017".equals(kodeL) || "P018".equals(kodeL))) continue;
+                if (peranFinal.startsWith("pengurus") && "P018".equals(kodeL)) continue;
                 SwingUtilities.invokeAndWait(new Runnable() {
                     @Override public void run() {
                         try {
-                            l.refresh(argumenUntuk(l.kodeLayar()));
+                            b.tampilkan(kodeL, argumenUntuk(kodeL));
                         } catch (Throwable diabaikan) {
                             // layar tetap ditangkap walau refresh bermasalah
                         }
-                        b.tampilkan(l.kodeLayar(), argumenUntuk(l.kodeLayar()));
-                        // P016: pilih pendaftar pertama agar panel detail terisi
-                        if ("P016".equals(l.kodeLayar())) {
+                        if ("P016".equals(kodeL)) {
                             klikKartuPertama(b.getContentPane());
                         }
                     }
                 });
-                                Thread.sleep(2000);
+                                Thread.sleep(1200);
                 SwingUtilities.invokeAndWait(new Runnable() {
                     @Override
                     public void run() {
                         resetGulung(b.getContentPane());
-                        simpan(b, l.kodeLayar() + "-" + peranFinal, folderFinal);
+                        simpan(b, kodeL + "-" + peranFinal, folderFinal);
                     }
                 });
             }

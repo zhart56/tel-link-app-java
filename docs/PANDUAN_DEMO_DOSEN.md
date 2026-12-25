@@ -35,3 +35,5 @@
 - **Pengakuan jujur keterbatasan:** sandi plaintext, brute-force tanpa batas,
   notifikasi di luar transaksi, deteksi duplikat via error code, satu koneksi
   DB, SSO/email/PDF belum ada (lihat `CODE_REVIEW.md` dan README).
+## Catatan V3 (rollout)
+Sidebar gelap, toolbar P002, dua kolom P003, form P011 rata. Screenshot: screenshots-v3-sesudah/.
