@@ -290,41 +290,48 @@ public class HalamanPertanyaanSurvey extends Layar {
 
     @Override
     public void refresh(Object arg) throws java.sql.SQLException {
-        jalankan("memuat pilihan minat", new Tugas() {
-            @Override public void jalankan() throws Exception {
-                SurveyController.HasilIsian hasil = SurveyController.isian(app.sesi());
+        panelPilihan.removeAll();
+        panelPilihan.add(Ui.keadaanMemuat("Memuat pilihan minat…"));
+        panelPilihan.revalidate();
+        panelPilihan.repaint();
+        TugasLatar.jalankan(null, "memuat pilihan minat",
+                new java.util.concurrent.Callable<SurveyController.HasilIsian>() {
+                    @Override public SurveyController.HasilIsian call() throws Exception {
+                        return SurveyController.isian(app.sesi());
+                    }
+                },
+                new TugasLatar.Hasil<SurveyController.HasilIsian>() {
+                    @Override public void sukses(SurveyController.HasilIsian hasil) {
+                        if (app.sesi().mahasiswa() != null) {
+                            labelIdentitas.setText(
+                                    "Nama: " + app.sesi().user().nama
+                                    + "   ·   NIM: " + app.sesi().mahasiswa().nim
+                                    + "   ·   " + app.sesi().mahasiswa().fakultas);
+                        } else {
+                            labelIdentitas.setText("Nama: " + app.sesi().user().nama);
+                        }
 
-                // identitas (bagian 1)
-                if (app.sesi().mahasiswa() != null) {
-                    labelIdentitas.setText(
-                            "Nama: " + app.sesi().user().nama
-                            + "   ·   NIM: " + app.sesi().mahasiswa().nim
-                            + "   ·   " + app.sesi().mahasiswa().fakultas);
-                } else {
-                    labelIdentitas.setText("Nama: " + app.sesi().user().nama);
-                }
+                        panelPilihan.removeAll();
+                        JPanel grid = new JPanel(new GridLayout(0, 2, 14, 14));
+                        grid.setOpaque(false);
+                        grid.setAlignmentX(Component.LEFT_ALIGNMENT);
+                        for (Minat m : hasil.daftarMinat) {
+                            grid.add(kartuMinat(m,
+                                    hasil.dipilih.contains(Integer.valueOf(m.minatId))));
+                        }
+                        panelPilihan.add(grid);
+                        panelPilihan.revalidate();
+                        panelPilihan.repaint();
 
-                // grid minat (bagian 2)
-                panelPilihan.removeAll();
-                JPanel grid = new JPanel(new GridLayout(0, 2, 14, 14));
-                grid.setOpaque(false);
-                grid.setAlignmentX(Component.LEFT_ALIGNMENT);
-                for (Minat m : hasil.daftarMinat) {
-                    grid.add(kartuMinat(m,
-                            hasil.dipilih.contains(Integer.valueOf(m.minatId))));
-                }
-                // Kunci tinggi alami agar GridLayout tidak meregang
-                // setinggi viewport (kartu jadi kurus dan tinggi).
-                Dimension alami = grid.getPreferredSize();
-                grid.setMaximumSize(new Dimension(Integer.MAX_VALUE, alami.height));
-                panelPilihan.add(grid);
-                panelPilihan.revalidate();
-                panelPilihan.repaint();
-
-                isiPrefill(SurveyController.jawabanLanjutan(app.sesi()));
-                tampilkanLangkah();
-            }
-        });
+                        try {
+                            isiPrefill(SurveyController.jawabanLanjutan(app.sesi()));
+                        } catch (Exception diabaikan) { }
+                        tampilkanLangkah();
+                    }
+                    @Override public void galat(Exception e) {
+                        tangani("memuat pilihan minat", e);
+                    }
+                });
     }
 
     /** Isi ulang jawaban bagian 1 & 3 dari data tersimpan (jika ada). */
