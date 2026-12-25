@@ -63,37 +63,42 @@ public class HalamanStatusPendaftaran extends Layar {
 
     @Override
     public void refresh(Object arg) throws java.sql.SQLException {
-        jalankan("memuat status pendaftaran", new Tugas() {
-            @Override public void jalankan() throws Exception {
-                java.util.List<Pendaftaran> daftar =
-                        PendaftaranController.statusSaya(app.sesi());
-                daftarPanel.removeAll();
-                if (daftar.isEmpty()) {
-                    JPanel kosong = Ui.kartu();
-                    kosong.setLayout(new BoxLayout(kosong, BoxLayout.Y_AXIS));
-                    JLabel j = Ui.judul("Belum ada pendaftaran", 15f);
-                    j.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    kosong.add(j);
-                    kosong.add(Box.createVerticalStrut(6));
-                    JLabel k = Ui.teksBungkus(
-                            "Mulai dari menu Beranda untuk menemukan UKM yang Anda minati.",
-                            320);
-                    k.setForeground(Ui.ABU_TEKS);
-                    k.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    kosong.add(k);
-                    daftarPanel.add(kosong);
-                    labelInfo.setText("0 pendaftaran");
-                } else {
-                    for (Pendaftaran p : daftar) {
-                        daftarPanel.add(kartuPendaftaran(p));
-                        daftarPanel.add(Box.createVerticalStrut(10));
+        daftarPanel.removeAll();
+        daftarPanel.add(Ui.keadaanMemuat("Memuat status pendaftaran…"));
+        daftarPanel.revalidate();
+        daftarPanel.repaint();
+        TugasLatar.jalankan(null, "memuat status pendaftaran",
+                new java.util.concurrent.Callable<java.util.List<Pendaftaran>>() {
+                    @Override public java.util.List<Pendaftaran> call() throws Exception {
+                        return PendaftaranController.statusSaya(app.sesi());
                     }
-                    labelInfo.setText(daftar.size() + " pendaftaran tercatat");
-                }
-                daftarPanel.revalidate();
-                daftarPanel.repaint();
-            }
-        });
+                },
+                new TugasLatar.Hasil<java.util.List<Pendaftaran>>() {
+                    @Override public void sukses(java.util.List<Pendaftaran> daftar) {
+                        daftarPanel.removeAll();
+                        if (daftar.isEmpty()) {
+                            daftarPanel.add(Ui.keadaanKosong("Belum ada pendaftaran",
+                                    "Mulai dari menu Beranda untuk menemukan UKM yang Anda minati.",
+                                    "Cari UKM", new java.awt.event.ActionListener() {
+                                        @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                                            app.tampilkan("P002");
+                                        }
+                                    }));
+                            labelInfo.setText("0 pendaftaran");
+                        } else {
+                            for (Pendaftaran p : daftar) {
+                                daftarPanel.add(kartuPendaftaran(p));
+                                daftarPanel.add(Box.createVerticalStrut(10));
+                            }
+                            labelInfo.setText(daftar.size() + " pendaftaran tercatat");
+                        }
+                        daftarPanel.revalidate();
+                        daftarPanel.repaint();
+                    }
+                    @Override public void galat(Exception e) {
+                        tangani("memuat status pendaftaran", e);
+                    }
+                });
     }
 
     /** Kartu status satu pendaftaran. */
@@ -154,9 +159,7 @@ public class HalamanStatusPendaftaran extends Layar {
         kartu.add(kanan);
 
         // Jangan biarkan BoxLayout meregangkan kartu setinggi viewport.
-        Dimension alami = kartu.getPreferredSize();
-        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, alami.height));
-        kartu.setMinimumSize(new Dimension(240, alami.height));
+        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, 220));
         return kartu;
     }
 
