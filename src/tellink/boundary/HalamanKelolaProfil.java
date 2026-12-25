@@ -159,53 +159,38 @@ public class HalamanKelolaProfil extends Layar {
         JPanel luar = new JPanel(new BorderLayout());
         luar.setOpaque(false);
 
-        // Baris formulir: label lebar tetap di kiri, input di kanan —
-        // memakai BorderLayout agar kolom selalu lurus.
-        JPanel form = new JPanel(new GridBagLayout());
+        // Pola form tunggal: label di atas, input di bawah.
+        JPanel form = new JPanel();
         form.setOpaque(false);
-        GridBagConstraints g = new GridBagConstraints();
-        g.insets = new Insets(7, 0, 7, 0);
-        g.anchor = GridBagConstraints.WEST;
-        g.fill = GridBagConstraints.HORIZONTAL;
-
-        g.gridx = 0; g.gridy = 0; g.weightx = 0;
-        form.add(Ui.labelKecil("UKM yang dikelola"), g);
-        g.gridx = 1; g.gridy = 0; g.weightx = 1;
-        form.add(comboUkm, g);
-
-        g.gridx = 0; g.gridy = 1; g.weightx = 0;
-        form.add(Ui.labelKecil("Nama UKM"), g);
-        g.gridx = 1; g.gridy = 1; g.weightx = 1;
-        form.add(kolomNama, g);
-
-        g.gridx = 0; g.gridy = 2; g.weightx = 0;
-        form.add(Ui.labelKecil("Bidang Kegiatan"), g);
-        g.gridx = 1; g.gridy = 2; g.weightx = 1;
-        form.add(comboBidang, g);
-
-        g.gridx = 0; g.gridy = 3; g.weightx = 0;
-        g.anchor = GridBagConstraints.NORTHWEST;
-        form.add(Ui.labelKecil("Deskripsi"), g);
-        g.gridx = 1; g.gridy = 3; g.weightx = 1;
-        form.add(kolomDeskripsi, g);
-        g.anchor = GridBagConstraints.WEST;
-
-        g.gridx = 0; g.gridy = 4; g.weightx = 0;
-        form.add(Ui.labelKecil("Kontak Pengurus"), g);
-        g.gridx = 1; g.gridy = 4; g.weightx = 1;
-        form.add(kolomKontak, g);
-
-        g.gridx = 0; g.gridy = 5; g.weightx = 0;
-        form.add(Ui.labelKecil("Status Rekrutmen"), g);
-        g.gridx = 1; g.gridy = 5; g.weightx = 1;
-        form.add(comboStatus, g);
-
+        form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
+        form.add(Ui.labelKecil("UKM yang dikelola"));
+        form.add(Box.createVerticalStrut(4));
+        form.add(comboUkm);
+        form.add(Box.createVerticalStrut(10));
+        form.add(Ui.labelKecil("Nama UKM"));
+        form.add(Box.createVerticalStrut(4));
+        form.add(kolomNama);
+        form.add(Box.createVerticalStrut(10));
+        form.add(Ui.labelKecil("Bidang Kegiatan"));
+        form.add(Box.createVerticalStrut(4));
+        form.add(comboBidang);
+        form.add(Box.createVerticalStrut(10));
+        form.add(Ui.labelKecil("Deskripsi"));
+        form.add(Box.createVerticalStrut(4));
+        form.add(kolomDeskripsi);
+        form.add(Box.createVerticalStrut(10));
+        form.add(Ui.labelKecil("Kontak Pengurus"));
+        form.add(Box.createVerticalStrut(4));
+        form.add(kolomKontak);
+        form.add(Box.createVerticalStrut(10));
+        form.add(Ui.labelKecil("Status Rekrutmen"));
+        form.add(Box.createVerticalStrut(4));
+        form.add(comboStatus);
+        form.add(Box.createVerticalStrut(12));
         JButton simpan = tombolSimpanProfil;
-        g.gridx = 1; g.gridy = 6; g.weightx = 0;
-        g.fill = GridBagConstraints.NONE;
-        g.insets = new Insets(12, 0, 0, 0);
         simpan.setPreferredSize(new Dimension(190, 42));
-        form.add(simpan, g);
+        simpan.setAlignmentX(Component.LEFT_ALIGNMENT);
+        form.add(simpan);
         simpan.addActionListener(new java.awt.event.ActionListener() {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
                 jalankan("menyimpan profil", new Tugas() {
