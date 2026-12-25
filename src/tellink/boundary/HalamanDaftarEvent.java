@@ -81,59 +81,59 @@ public class HalamanDaftarEvent extends Layar {
     }
 
     private void muat() {
-        jalankan("memuat daftar event", new Tugas() {
-            @Override public void jalankan() throws Exception {
-                UkmPilihan pilihan = (UkmPilihan) comboUkm.getSelectedItem();
-                int filterId = pilihan == null ? 0 : pilihan.ukmId;
-                EventController.HasilDaftarEvent hasil =
-                        EventController.requestDaftarEvent(Integer.valueOf(filterId));
-                // Isi ulang combo dengan ID, bukan nama. Nama UKM dapat
-                // berubah/duplikat; ID adalah kunci filter yang stabil.
-                sedangMuat = true;
-                comboUkm.removeAllItems();
-                comboUkm.addItem(new UkmPilihan(0, "Semua"));
-                for (UKM u : hasil.daftarUkm) {
-                    comboUkm.addItem(new UkmPilihan(u.ukmId, u.namaUKM));
-                }
-                int posisi = 0;
-                for (int i = 0; i < comboUkm.getItemCount(); i++) {
-                    if (comboUkm.getItemAt(i).ukmId == filterId) {
-                        posisi = i;
-                        break;
+        UkmPilihan pilihan = (UkmPilihan) comboUkm.getSelectedItem();
+        final int filterId = pilihan == null ? 0 : pilihan.ukmId;
+        daftarPanel.removeAll();
+        daftarPanel.add(Ui.keadaanMemuat("Memuat daftar event…"));
+        daftarPanel.revalidate();
+        daftarPanel.repaint();
+        TugasLatar.jalankan(null, "memuat daftar event",
+                new java.util.concurrent.Callable<EventController.HasilDaftarEvent>() {
+                    @Override public EventController.HasilDaftarEvent call() throws Exception {
+                        return EventController.requestDaftarEvent(Integer.valueOf(filterId));
                     }
-                }
-                comboUkm.setSelectedIndex(posisi);
-                sedangMuat = false;
+                },
+                new TugasLatar.Hasil<EventController.HasilDaftarEvent>() {
+                    @Override public void sukses(EventController.HasilDaftarEvent hasil) {
+                        sedangMuat = true;
+                        comboUkm.removeAllItems();
+                        comboUkm.addItem(new UkmPilihan(0, "Semua"));
+                        for (UKM u : hasil.daftarUkm) {
+                            comboUkm.addItem(new UkmPilihan(u.ukmId, u.namaUKM));
+                        }
+                        int posisi = 0;
+                        for (int i = 0; i < comboUkm.getItemCount(); i++) {
+                            if (comboUkm.getItemAt(i).ukmId == filterId) {
+                                posisi = i;
+                                break;
+                            }
+                        }
+                        comboUkm.setSelectedIndex(posisi);
+                        sedangMuat = false;
 
-                daftar = hasil.daftarEvent;
-                daftarPanel.removeAll();
-                if (daftar.isEmpty()) {
-                    JPanel kosong = Ui.kartu();
-                    kosong.setLayout(new BoxLayout(kosong, BoxLayout.Y_AXIS));
-                    JLabel j = Ui.judul("Belum ada event", 15f);
-                    j.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    kosong.add(j);
-                    kosong.add(Box.createVerticalStrut(6));
-                    JLabel k = Ui.teksBungkus(
-                            "Belum ada kegiatan yang terdaftar untuk filter ini.", 320);
-                    k.setForeground(Ui.ABU_TEKS);
-                    k.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    kosong.add(k);
-                    daftarPanel.add(kosong);
-                    labelInfo.setText("0 event");
-                } else {
-                    JPanel grid = new JPanel(new GridLayout(0, 2, 14, 14));
-                    grid.setOpaque(false);
-                    for (EventDetail e : daftar) {
-                        grid.add(kartuEvent(e));
+                        daftar = hasil.daftarEvent;
+                        daftarPanel.removeAll();
+                        if (daftar.isEmpty()) {
+                            daftarPanel.add(Ui.keadaanKosong("Belum ada event",
+                                    "Belum ada kegiatan yang terdaftar untuk filter ini.",
+                                    null, null));
+                            labelInfo.setText("0 event");
+                        } else {
+                            JPanel grid = new JPanel(new GridLayout(0, 2, 14, 14));
+                            grid.setOpaque(false);
+                            for (EventDetail e : daftar) {
+                                grid.add(kartuEvent(e));
+                            }
+                            daftarPanel.add(grid);
+                            labelInfo.setText(daftar.size() + " event ditampilkan");
+                        }
+                        daftarPanel.revalidate();
+                        daftarPanel.repaint();
                     }
-                    daftarPanel.add(grid);
-                    labelInfo.setText(daftar.size() + " event ditampilkan");
-                }
-                daftarPanel.revalidate();
-                daftarPanel.repaint();
-            }
-        });
+                    @Override public void galat(Exception e) {
+                        tangani("memuat daftar event", e);
+                    }
+                });
     }
 
     /** Kartu satu event. */

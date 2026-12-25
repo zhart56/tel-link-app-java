@@ -123,6 +123,8 @@ public class HalamanDaftarPendaftar extends Layar {
         comboStatus.addItem("Menunggu Verifikasi");
         comboStatus.addItem("Diterima");
         comboStatus.addItem("Ditolak");
+        // Prioritaskan antrean yang perlu tindakan.
+        comboStatus.setSelectedIndex(1);
 
         tombolTerima.addActionListener(new java.awt.event.ActionListener() {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
@@ -160,44 +162,51 @@ public class HalamanDaftarPendaftar extends Layar {
     }
 
     private void muat() {
-        jalankan("memuat daftar pendaftar", new Tugas() {
-            @Override public void jalankan() throws Exception {
-                if (!app.sesi().bolehPengurus()) {
-                    labelInfo.setText("Halaman ini hanya untuk Pengurus UKM.");
-                    return;
-                }
-                VerifikasiController.HasilPendaftar hasil = VerifikasiController.daftarPendaftar(
-                        app.sesi(), (String) comboStatus.getSelectedItem(), kolomCari.getText());
-                barisData.clear();
-                barisData.addAll(hasil.daftar);
-                daftarPanel.removeAll();
-                terpilih = null;
-                if (hasil.daftar.isEmpty()) {
-                    JPanel kosong = Ui.kartu();
-                    kosong.setLayout(new BoxLayout(kosong, BoxLayout.Y_AXIS));
-                    JLabel j = Ui.judul("Belum ada pendaftar", 15f);
-                    j.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    kosong.add(j);
-                    kosong.add(Box.createVerticalStrut(6));
-                    JLabel k = Ui.teksBungkus(
-                            "Tidak ada pendaftar yang sesuai filter.", 260);
-                    k.setForeground(Ui.ABU_TEKS);
-                    k.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    kosong.add(k);
-                    daftarPanel.add(kosong);
-                } else {
-                    for (Pendaftar p : hasil.daftar) {
-                        daftarPanel.add(kartuPendaftar(p));
-                        daftarPanel.add(Box.createVerticalStrut(8));
+        if (!app.sesi().bolehPengurus()) {
+            labelInfo.setText("Halaman ini hanya untuk Pengurus UKM.");
+            return;
+        }
+        final String statusFilter = (String) comboStatus.getSelectedItem();
+        final String kataCari = kolomCari.getText();
+        daftarPanel.removeAll();
+        daftarPanel.add(Ui.keadaanMemuat("Memuat daftar pendaftar…"));
+        daftarPanel.revalidate();
+        daftarPanel.repaint();
+        TugasLatar.jalankan(null, "memuat daftar pendaftar",
+                new java.util.concurrent.Callable<VerifikasiController.HasilPendaftar>() {
+                    @Override public VerifikasiController.HasilPendaftar call() throws Exception {
+                        return VerifikasiController.daftarPendaftar(app.sesi(), statusFilter, kataCari);
                     }
-                }
-                labelInfo.setText(hasil.daftar.size() + " pendaftar — Anda: "
-                        + hasil.jabatanSaya);
-                tampilkanDetail(null);
-                daftarPanel.revalidate();
-                daftarPanel.repaint();
-            }
-        });
+                },
+                new TugasLatar.Hasil<VerifikasiController.HasilPendaftar>() {
+                    @Override public void sukses(VerifikasiController.HasilPendaftar hasil) {
+                        barisData.clear();
+                        barisData.addAll(hasil.daftar);
+                        daftarPanel.removeAll();
+                        terpilih = null;
+                        if (hasil.daftar.isEmpty()) {
+                            daftarPanel.add(Ui.keadaanKosong("Belum ada pendaftar",
+                                    "Tidak ada pendaftar yang sesuai filter.",
+                                    null, null));
+                        } else {
+                            for (Pendaftar p : hasil.daftar) {
+                                daftarPanel.add(kartuPendaftar(p));
+                                daftarPanel.add(Box.createVerticalStrut(8));
+                            }
+                        }
+                        labelInfo.setText(hasil.daftar.size() + " pendaftar — Anda: "
+                                + hasil.jabatanSaya);
+                        // Detail pendaftar pertama otomatis terisi (controller
+                        // sudah memprioritaskan status "Menunggu Verifikasi").
+                        terpilih = hasil.daftar.isEmpty() ? null : hasil.daftar.get(0);
+                        tampilkanDetail(terpilih);
+                        daftarPanel.revalidate();
+                        daftarPanel.repaint();
+                    }
+                    @Override public void galat(Exception e) {
+                        tangani("memuat daftar pendaftar", e);
+                    }
+                });
     }
 
     /** Baris daftar pendaftar. */
@@ -247,9 +256,7 @@ public class HalamanDaftarPendaftar extends Layar {
 
         // Baris tetap ringkas: tanpa batas tinggi, BoxLayout akan
         // meregangkan kartu setinggi viewport.
-        Dimension alami = kartu.getPreferredSize();
-        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, alami.height));
-        kartu.setMinimumSize(new Dimension(240, alami.height));
+        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, 140));
         return kartu;
     }
 
@@ -290,10 +297,10 @@ public class HalamanDaftarPendaftar extends Layar {
             if ("Ditolak".equals(p.status)) {
                 detailIsi.add(barisBungkus("Alasan Penolakan",
                         p.alasanPenolakan == null || p.alasanPenolakan.isEmpty()
-                                ? "-" : p.alasanPenolakan, 230));
+                                ? "-" : p.alasanPenolakan, 200));
             }
             detailIsi.add(barisBungkus("Motivasi",
-                    p.motivasi == null || p.motivasi.isEmpty() ? "-" : p.motivasi, 230));
+                    p.motivasi == null || p.motivasi.isEmpty() ? "-" : p.motivasi, 200));
             detailIsi.add(baris("Verifikator",
                     p.verifiedBy == null ? "-" : ("user #" + p.verifiedBy)));
 
@@ -314,6 +321,9 @@ public class HalamanDaftarPendaftar extends Layar {
         panelAksi.repaint();
     }
 
+    /** Lebar kolom label panel detail (cukup untuk "Tanggal Daftar"). */
+    private static final int LEBAR_LABEL_DETAIL = 104;
+
     /** Baris label:nilai pada panel detail. */
     private JPanel baris(String judul, String nilai) {
         JPanel p = new JPanel(new BorderLayout(10, 0));
@@ -322,7 +332,7 @@ public class HalamanDaftarPendaftar extends Layar {
         JLabel l = Ui.teks(judul);
         l.setFont(Ui.font(11f, Font.BOLD));
         l.setForeground(Ui.ABU_TEKS);
-        l.setPreferredSize(new Dimension(78, 0));
+        l.setPreferredSize(new Dimension(LEBAR_LABEL_DETAIL, 0));
         p.add(l, BorderLayout.WEST);
         JLabel v = Ui.teks(nilai);
         v.setFont(Ui.font(12f));
@@ -338,7 +348,7 @@ public class HalamanDaftarPendaftar extends Layar {
         JLabel l = Ui.teks(judul);
         l.setFont(Ui.font(11f, Font.BOLD));
         l.setForeground(Ui.ABU_TEKS);
-        l.setPreferredSize(new Dimension(78, 0));
+        l.setPreferredSize(new Dimension(LEBAR_LABEL_DETAIL, 0));
         p.add(l, BorderLayout.WEST);
         JLabel v = new JLabel("<html><div style='width:" + lebar + "px'>"
                 + escapeHtml(nilai) + "</div></html>");
@@ -355,9 +365,7 @@ public class HalamanDaftarPendaftar extends Layar {
     private void verifikasi(final boolean terima) {
         final Pendaftar p = terpilih;
         if (p == null) {
-            javax.swing.JOptionPane.showMessageDialog(this,
-                    "Pilih pendaftar terlebih dahulu.", "Tel-Link",
-                    javax.swing.JOptionPane.INFORMATION_MESSAGE);
+            DialogBertema.pesanPeringatan(this, "Pilih pendaftar terlebih dahulu.");
             return;
         }
 
@@ -365,11 +373,12 @@ public class HalamanDaftarPendaftar extends Layar {
         if (!terima && alasan == null) return;
 
         final String keputusan = terima ? "Diterima" : "Ditolak";
-        int yakin = javax.swing.JOptionPane.showConfirmDialog(this,
+        boolean yakin = DialogBertema.konfirmasi(this,
+                "Konfirmasi Verifikasi",
                 "Tandai pendaftaran #" + p.pendaftaranId + " (" + p.namaPendaftar
                 + ") sebagai " + keputusan + "?",
-                "Konfirmasi Verifikasi", javax.swing.JOptionPane.YES_NO_OPTION);
-        if (yakin != javax.swing.JOptionPane.YES_OPTION) return;
+                "Ya", false);
+        if (!yakin) return;
         jalankan("memverifikasi pendaftaran", new Tugas() {
             @Override public void jalankan() throws Exception {
                 VerifikasiController.verifikasi(app.sesi(), p.pendaftaranId, terima, alasan);
@@ -384,36 +393,8 @@ public class HalamanDaftarPendaftar extends Layar {
 
     /** Minta alasan penolakan yang valid sebelum tindakan dikirim ke controller. */
     private String mintaAlasanPenolakan(Pendaftar p) {
-        JTextArea area = Ui.area(6, 32);
-        area.setText("");
-        JScrollPane gulir = new JScrollPane(area);
-        gulir.setPreferredSize(new Dimension(430, 165));
-
-        JPanel isiDialog = new JPanel(new BorderLayout(0, 8));
-        isiDialog.setOpaque(false);
-        isiDialog.add(new javax.swing.JLabel("Alasan penolakan untuk "
-                + p.namaPendaftar + " (minimal 10 karakter):"),
-                BorderLayout.NORTH);
-        isiDialog.add(gulir, BorderLayout.CENTER);
-
-        int pilihan = javax.swing.JOptionPane.showConfirmDialog(this, isiDialog,
-                "Alasan Penolakan", javax.swing.JOptionPane.OK_CANCEL_OPTION,
-                javax.swing.JOptionPane.WARNING_MESSAGE);
-        if (pilihan != javax.swing.JOptionPane.OK_OPTION) return null;
-
-        String alasan = area.getText() == null ? "" : area.getText().trim();
-        if (alasan.length() < 10) {
-            javax.swing.JOptionPane.showMessageDialog(this,
-                    "Alasan penolakan wajib diisi minimal 10 karakter.",
-                    "Alasan Belum Valid", javax.swing.JOptionPane.ERROR_MESSAGE);
-            return null;
-        }
-        if (alasan.length() > 255) {
-            javax.swing.JOptionPane.showMessageDialog(this,
-                    "Alasan penolakan maksimal 255 karakter.",
-                    "Alasan Terlalu Panjang", javax.swing.JOptionPane.ERROR_MESSAGE);
-            return null;
-        }
-        return alasan;
+        return DialogBertema.inputArea(this, "Alasan Penolakan",
+                "Alasan penolakan untuk " + p.namaPendaftar
+                + " (minimal 10 karakter):", 10, 255);
     }
 }

@@ -57,6 +57,7 @@ public final class TesNotifikasi {
                         + e.getMessage());
             }
         }
+        System.exit(0);
     }
 
     private static void jalankan() throws Exception {

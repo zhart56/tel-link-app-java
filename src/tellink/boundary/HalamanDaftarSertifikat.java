@@ -64,10 +64,8 @@ public class HalamanDaftarSertifikat extends Layar {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
                 Sertifikat s = terpilih;
                 if (s == null) {
-                    javax.swing.JOptionPane.showMessageDialog(
-                            HalamanDaftarSertifikat.this,
-                            "Pilih salah satu sertifikat terlebih dahulu.",
-                            "Tel-Link", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+                    DialogBertema.pesanPeringatan(HalamanDaftarSertifikat.this,
+                            "Pilih salah satu sertifikat terlebih dahulu.");
                     return;
                 }
                 app.tampilkan("P010", Integer.valueOf(s.sertifikatId));
@@ -80,62 +78,64 @@ public class HalamanDaftarSertifikat extends Layar {
 
     @Override
     public void refresh(Object arg) throws java.sql.SQLException {
-        jalankan("memuat sertifikat", new Tugas() {
-            @Override public void jalankan() throws Exception {
-                SertifikatController.HasilSertifikat hasil =
-                        SertifikatController.daftarSertifikat(app.sesi());
-
-                // ---- banner badge ----
-                panelBadge.removeAll();
-                JPanel kiri = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-                kiri.setOpaque(false);
-                kiri.add(Ui.labelKecil("Badge Keaktifan"));
-                if (hasil.badge.isEmpty()) {
-                    JLabel t = Ui.teks("belum ada (butuh minimal 3 kehadiran "
-                            + "terverifikasi dalam satu semester)");
-                    t.setFont(Ui.font(12f));
-                    t.setForeground(Ui.ABU_TEKS);
-                    kiri.add(t);
-                } else {
-                    for (SertifikatController.Badge b : hasil.badge) {
-                        kiri.add(Ui.chip("Badge Keaktifan " + b.label
-                                + " — " + b.jumlah + " kegiatan", Ui.HIJAU));
+        panelBadge.removeAll();
+        daftarPanel.removeAll();
+        daftarPanel.add(Ui.keadaanMemuat("Memuat sertifikat…"));
+        panelBadge.revalidate();
+        daftarPanel.revalidate();
+        panelBadge.repaint();
+        daftarPanel.repaint();
+        TugasLatar.jalankan(null, "memuat sertifikat",
+                new java.util.concurrent.Callable<SertifikatController.HasilSertifikat>() {
+                    @Override public SertifikatController.HasilSertifikat call() throws Exception {
+                        return SertifikatController.daftarSertifikat(app.sesi());
                     }
-                }
-                panelBadge.add(kiri);
-                panelBadge.add(Ui.glueHorizontal());
+                },
+                new TugasLatar.Hasil<SertifikatController.HasilSertifikat>() {
+                    @Override public void sukses(SertifikatController.HasilSertifikat hasil) {
+                        panelBadge.removeAll();
+                        JPanel kiri = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+                        kiri.setOpaque(false);
+                        kiri.add(Ui.labelKecil("Badge Keaktifan"));
+                        if (hasil.badge.isEmpty()) {
+                            JLabel t = Ui.teks("belum ada (butuh minimal 3 kehadiran "
+                                    + "terverifikasi dalam satu semester)");
+                            t.setFont(Ui.font(12f));
+                            t.setForeground(Ui.ABU_TEKS);
+                            kiri.add(t);
+                        } else {
+                            for (SertifikatController.Badge b : hasil.badge) {
+                                kiri.add(Ui.chip("Badge Keaktifan " + b.label
+                                        + " — " + b.jumlah + " kegiatan", Ui.HIJAU));
+                            }
+                        }
+                        panelBadge.add(kiri);
+                        panelBadge.add(Ui.glueHorizontal());
 
-                // ---- daftar sertifikat ----
-                daftarPanel.removeAll();
-                terpilih = null;
-                if (hasil.daftar.isEmpty()) {
-                    JPanel kosong = Ui.kartu();
-                    kosong.setLayout(new BoxLayout(kosong, BoxLayout.Y_AXIS));
-                    JLabel j = Ui.judul("Belum ada badge", 15f);
-                    j.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    kosong.add(j);
-                    kosong.add(Box.createVerticalStrut(6));
-                    JLabel k = Ui.teksBungkus(
-                            "Ikuti kegiatan UKM dan dapatkan minimal 3 kegiatan "
-                            + "terverifikasi untuk menerima Badge Keaktifan.", 340);
-                    k.setForeground(Ui.ABU_TEKS);
-                    k.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    kosong.add(k);
-                    daftarPanel.add(kosong);
-                    labelInfo.setText("0 sertifikat");
-                } else {
-                    for (Sertifikat s : hasil.daftar) {
-                        daftarPanel.add(kartuSertifikat(s));
-                        daftarPanel.add(Box.createVerticalStrut(10));
+                        daftarPanel.removeAll();
+                        terpilih = null;
+                        if (hasil.daftar.isEmpty()) {
+                            daftarPanel.add(Ui.keadaanKosong("Belum ada badge",
+                                    "Ikuti kegiatan UKM dan dapatkan minimal 3 kegiatan "
+                                    + "terverifikasi untuk menerima Badge Keaktifan.",
+                                    null, null));
+                            labelInfo.setText("0 sertifikat");
+                        } else {
+                            for (Sertifikat s : hasil.daftar) {
+                                daftarPanel.add(kartuSertifikat(s));
+                                daftarPanel.add(Box.createVerticalStrut(10));
+                            }
+                            labelInfo.setText(hasil.daftar.size() + " sertifikat diperoleh");
+                        }
+                        panelBadge.revalidate();
+                        panelBadge.repaint();
+                        daftarPanel.revalidate();
+                        daftarPanel.repaint();
                     }
-                    labelInfo.setText(hasil.daftar.size() + " sertifikat diperoleh");
-                }
-                panelBadge.revalidate();
-                panelBadge.repaint();
-                daftarPanel.revalidate();
-                daftarPanel.repaint();
-            }
-        });
+                    @Override public void galat(Exception e) {
+                        tangani("memuat sertifikat", e);
+                    }
+                });
     }
 
     /** Kartu satu sertifikat. */
@@ -185,9 +185,7 @@ public class HalamanDaftarSertifikat extends Layar {
                 app.tampilkan("P010", Integer.valueOf(s.sertifikatId));
             }
         });
-        Dimension alami = kartu.getPreferredSize();
-        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, alami.height));
-        kartu.setMinimumSize(new Dimension(240, alami.height));
+        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, 120));
         return kartu;
     }
 }

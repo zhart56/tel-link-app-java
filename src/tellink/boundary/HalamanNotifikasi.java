@@ -41,18 +41,37 @@ public class HalamanNotifikasi extends Layar {
 
         JButton tandai = Ui.tombolSekunder("Tandai Dibaca");
         JButton semua = Ui.tombolSekunder("Tandai Semua Dibaca");
-        JButton muatUlang = Ui.tombol("Muat Ulang");
+        JButton muatUlang = Ui.tombolSekunder("Muat Ulang");
         JButton hapus = Ui.tombolSekunder("Hapus Notifikasi");
         JButton hapusSemua = Ui.tombolSekunder("Hapus Semua");
+        // gaya bahaya untuk kelompok hapus
+        hapus.setForeground(Ui.MERAH_GELAP);
+        hapusSemua.setForeground(Ui.MERAH_GELAP);
 
-        // Aksi dipisah ke baris kedua agar label dan lima tombol tidak
+        // Aksi dipisah ke baris kedua agar label dan tombol tidak
         // saling menekan pada layar sempit.
         JPanel bar = new JPanel(new BorderLayout(0, 2));
         bar.setOpaque(false);
         JPanel barisInfo = Ui.barisAlat(labelInfo);
         barisInfo.setOpaque(false);
-        JPanel barisAksi = Ui.barisAlat(tandai, semua, muatUlang, hapus, hapusSemua);
+        JPanel kiriAksi = Ui.barisAlat(tandai, semua, muatUlang);
+        kiriAksi.setOpaque(false);
+        JPanel kananAksi = Ui.barisAlat(hapus, hapusSemua);
+        kananAksi.setOpaque(false);
+        // pemisah visual
+        JPanel pemisah = new JPanel();
+        pemisah.setOpaque(true);
+        pemisah.setBackground(Ui.ABU_GARIS);
+        pemisah.setPreferredSize(new Dimension(1, 24));
+        pemisah.setMaximumSize(new Dimension(1, 24));
+        JPanel barisAksi = new JPanel();
         barisAksi.setOpaque(false);
+        barisAksi.setLayout(new BoxLayout(barisAksi, BoxLayout.X_AXIS));
+        barisAksi.add(kiriAksi);
+        barisAksi.add(Box.createHorizontalStrut(8));
+        barisAksi.add(pemisah);
+        barisAksi.add(Box.createHorizontalStrut(8));
+        barisAksi.add(kananAksi);
         bar.add(barisInfo, BorderLayout.NORTH);
         bar.add(barisAksi, BorderLayout.SOUTH);
 
@@ -78,9 +97,8 @@ public class HalamanNotifikasi extends Layar {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
                 final Notifikasi n = terpilih;
                 if (n == null) {
-                    javax.swing.JOptionPane.showMessageDialog(HalamanNotifikasi.this,
-                            "Pilih notifikasi yang ingin ditandai dibaca.",
-                            "Tel-Link", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+                    DialogBertema.pesanPeringatan(HalamanNotifikasi.this,
+                            "Pilih notifikasi yang ingin ditandai dibaca.");
                     return;
                 }
                 jalankan("menandai dibaca", new Tugas() {
@@ -107,24 +125,22 @@ public class HalamanNotifikasi extends Layar {
         });
         muatUlang.addActionListener(new java.awt.event.ActionListener() {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
-                muat();
+                muat(muatUlang);
             }
         });
         hapus.addActionListener(new java.awt.event.ActionListener() {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
                 final Notifikasi n = terpilih;
                 if (n == null) {
-                    javax.swing.JOptionPane.showMessageDialog(HalamanNotifikasi.this,
-                            "Pilih notifikasi yang ingin dihapus.",
-                            "Tel-Link", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+                    DialogBertema.pesanPeringatan(HalamanNotifikasi.this,
+                            "Pilih notifikasi yang ingin dihapus.");
                     return;
                 }
-                int jawaban = javax.swing.JOptionPane.showConfirmDialog(
-                        HalamanNotifikasi.this,
+                boolean jawaban = DialogBertema.konfirmasi(HalamanNotifikasi.this,
+                        "Konfirmasi Hapus",
                         "Hapus notifikasi \"" + n.judul + "\"?",
-                        "Konfirmasi Hapus", javax.swing.JOptionPane.YES_NO_OPTION,
-                        javax.swing.JOptionPane.WARNING_MESSAGE);
-                if (jawaban != javax.swing.JOptionPane.YES_OPTION) return;
+                        "Hapus", true);
+                if (!jawaban) return;
                 jalankan("menghapus notifikasi", new Tugas() {
                     @Override public void jalankan() throws Exception {
                         NotifikasiController.hapusNotifikasi(app.sesi(), n.notifikasiId);
@@ -138,12 +154,11 @@ public class HalamanNotifikasi extends Layar {
         });
         hapusSemua.addActionListener(new java.awt.event.ActionListener() {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
-                int jawaban = javax.swing.JOptionPane.showConfirmDialog(
-                        HalamanNotifikasi.this,
+                boolean jawaban = DialogBertema.konfirmasi(HalamanNotifikasi.this,
+                        "Konfirmasi Hapus Semua",
                         "Hapus semua notifikasi milik Anda? Tindakan ini tidak dapat dibatalkan.",
-                        "Konfirmasi Hapus Semua", javax.swing.JOptionPane.YES_NO_OPTION,
-                        javax.swing.JOptionPane.WARNING_MESSAGE);
-                if (jawaban != javax.swing.JOptionPane.YES_OPTION) return;
+                        "Hapus semua", true);
+                if (!jawaban) return;
                 jalankan("menghapus semua notifikasi", new Tugas() {
                     @Override public void jalankan() throws Exception {
                         NotifikasiController.hapusSemuaNotifikasi(app.sesi());
@@ -166,40 +181,46 @@ public class HalamanNotifikasi extends Layar {
     }
 
     private void muat() {
-        jalankan("memuat notifikasi", new Tugas() {
-            @Override public void jalankan() throws Exception {
-                java.util.List<Notifikasi> daftar =
-                        NotifikasiController.daftarNotifikasi(app.sesi());
-                daftarPanel.removeAll();
-                if (daftar.isEmpty()) {
-                    JPanel kosong = Ui.kartu();
-                    kosong.setLayout(new BoxLayout(kosong, BoxLayout.Y_AXIS));
-                    JLabel j = Ui.judul("Belum ada notifikasi", 15f);
-                    j.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    kosong.add(j);
-                    kosong.add(Box.createVerticalStrut(6));
-                    JLabel k = Ui.teksBungkus(
-                            "Notifikasi otomatis akan muncul di sini saat ada event baru, "
-                            + "rekrutmen, atau hasil verifikasi pendaftaran.", 340);
-                    k.setForeground(Ui.ABU_TEKS);
-                    k.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    kosong.add(k);
-                    daftarPanel.add(kosong);
-                    labelInfo.setText("0 notifikasi");
-                } else {
-                    int belum = 0;
-                    for (Notifikasi n : daftar) {
-                        if (!n.dibaca) belum++;
-                        daftarPanel.add(kartuNotifikasi(n));
-                        daftarPanel.add(Box.createVerticalStrut(10));
+        muat(null);
+    }
+
+    private void muat(java.awt.Component pemicu) {
+        daftarPanel.removeAll();
+        daftarPanel.add(Ui.keadaanMemuat("Memuat notifikasi..."));
+        daftarPanel.revalidate();
+        daftarPanel.repaint();
+        TugasLatar.jalankan(pemicu, "memuat notifikasi",
+                new java.util.concurrent.Callable<java.util.List<Notifikasi>>() {
+                    @Override public java.util.List<Notifikasi> call() throws Exception {
+                        return NotifikasiController.daftarNotifikasi(app.sesi());
                     }
-                    labelInfo.setText(daftar.size() + " notifikasi \u00b7 "
-                            + belum + " belum dibaca");
-                }
-                daftarPanel.revalidate();
-                daftarPanel.repaint();
-            }
-        });
+                },
+                new TugasLatar.Hasil<java.util.List<Notifikasi>>() {
+                    @Override public void sukses(java.util.List<Notifikasi> daftar) {
+                        daftarPanel.removeAll();
+                        if (daftar.isEmpty()) {
+                            daftarPanel.add(Ui.keadaanKosong("Belum ada notifikasi",
+                                    "Notifikasi otomatis akan muncul di sini saat ada event baru, "
+                                    + "rekrutmen, atau hasil verifikasi pendaftaran.",
+                                    null, null));
+                            labelInfo.setText("0 notifikasi");
+                        } else {
+                            int belum = 0;
+                            for (Notifikasi n : daftar) {
+                                if (!n.dibaca) belum++;
+                                daftarPanel.add(kartuNotifikasi(n));
+                                daftarPanel.add(Box.createVerticalStrut(10));
+                            }
+                            labelInfo.setText(daftar.size() + " notifikasi . "
+                                    + belum + " belum dibaca");
+                        }
+                        daftarPanel.revalidate();
+                        daftarPanel.repaint();
+                    }
+                    @Override public void galat(Exception e) {
+                        tangani("memuat notifikasi", e);
+                    }
+                });
     }
 
     /** Kartu satu notifikasi. */
@@ -215,16 +236,22 @@ public class HalamanNotifikasi extends Layar {
         }
 
         // ikon lonceng dalam kotak pink (gaya referensi desain)
-        JComponent kotakIkon = Ui.kotakIkon(Ui.ikonLonceng(Ui.MERAH_TELKOM, 20), 46);
+        String kategoriIkon = n.kategori == null ? "Sistem" : n.kategori;
+        JComponent kotakIkon = Ui.kotakIkon(
+                Ui.ikonLonceng(warnaKategori(kategoriIkon), 20), 46);
 
-        // penanda belum dibaca
+        // penanda belum dibaca (hanya item belum dibaca)
         JPanel titik = new JPanel();
         titik.setOpaque(false);
         titik.setLayout(new BoxLayout(titik, BoxLayout.Y_AXIS));
-        JLabel dot = new JLabel("●");
-        dot.setFont(Ui.font(13f));
-        dot.setForeground(n.dibaca ? Ui.ABU_GARIS : Ui.MERAH_MUDA);
-        titik.add(dot);
+        if (!n.dibaca) {
+            JLabel dot = new JLabel("●");
+            dot.setFont(Ui.font(13f));
+            dot.setForeground(Ui.MERAH_TELKOM);
+            titik.add(dot);
+        } else {
+            titik.add(Box.createVerticalStrut(13));
+        }
         titik.setPreferredSize(new Dimension(14, 20));
         titik.setMaximumSize(new Dimension(14, 20));
 
@@ -292,7 +319,7 @@ public class HalamanNotifikasi extends Layar {
         String tujuan = tujuanUntuk(n);
         String labelTujuan = labelTujuan(tujuan);
 
-        java.util.List<Object> opsi = new java.util.ArrayList<Object>();
+        java.util.List<String> opsi = new java.util.ArrayList<String>();
         if (tujuan != null) opsi.add(labelTujuan);
         if (!n.dibaca) opsi.add("Tandai Dibaca");
         opsi.add("Tutup");
@@ -302,11 +329,8 @@ public class HalamanNotifikasi extends Layar {
                 + "Kategori: " + kategori + "\n"
                 + Format.waktu(n.tanggal) + "  ·  "
                 + (n.dibaca ? "Sudah dibaca" : "Belum dibaca");
-        int pilihan = javax.swing.JOptionPane.showOptionDialog(
-                this, pesanDialog, "Detail Notifikasi",
-                javax.swing.JOptionPane.DEFAULT_OPTION,
-                javax.swing.JOptionPane.INFORMATION_MESSAGE,
-                null, opsi.toArray(new Object[0]), opsi.get(opsi.size() - 1));
+        int pilihan = DialogBertema.pilihan(this, "Detail Notifikasi", pesanDialog,
+                opsi.toArray(new String[0]), opsi.size() - 1);
 
         final boolean tandai = !n.dibaca;
         final boolean bukaTujuan = pilihan == 0 && tujuan != null;

@@ -29,7 +29,7 @@ public class HalamanDetailUKM extends Layar {
 
     private static final long serialVersionUID = 1L;
 
-    private final JPanel isi = new JPanel();
+    private final JPanel isi = new PanelHalamanDetail();
 
     public HalamanDetailUKM(Aplikasi app) {
         super(app, "P003", "Detail UKM");
@@ -37,122 +37,106 @@ public class HalamanDetailUKM extends Layar {
         isi.setLayout(new BoxLayout(isi, BoxLayout.Y_AXIS));
         isi.setOpaque(false);
         isi.setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
-        add(Ui.gulungBebas(isi), BorderLayout.CENTER);
+        javax.swing.JScrollPane sp = Ui.gulungBebas(isi);
+        sp.setHorizontalScrollBarPolicy(
+                javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        add(sp, BorderLayout.CENTER);
     }
 
     @Override
     public void refresh(Object arg) throws java.sql.SQLException {
         final int ukmId = arg instanceof Integer ? ((Integer) arg).intValue() : 0;
-        jalankan("memuat detail UKM", new Tugas() {
-            @Override public void jalankan() throws Exception {
-                Integer userId = app.sesi().sudahMasuk()
-                        ? Integer.valueOf(app.sesi().user().userId) : null;
-                UKMController.DetailUKM d = UKMController.getDetailUKM(ukmId, userId);
-                isi.removeAll();
-                if (d == null) {
-                    // 404 rapi, bukan halaman kosong
-                    isi.add(kosong("Halaman tidak ditemukan",
-                            "UKM yang Anda cari tidak tersedia.",
-                            "Kembali ke Daftar UKM", "P002", null));
-                } else {
-                    gambar(d);
-                }
-                rataKiri(isi);
-                kunciTinggiKartu(isi);
-                isi.revalidate();
-                isi.repaint();
-            }
-        });
+        isi.removeAll();
+        isi.add(Ui.keadaanMemuat("Memuat detail UKM…"));
+        isi.revalidate();
+        isi.repaint();
+        final Integer userId = app.sesi().sudahMasuk()
+                ? Integer.valueOf(app.sesi().user().userId) : null;
+        TugasLatar.jalankan(null, "memuat detail UKM",
+                new java.util.concurrent.Callable<UKMController.DetailUKM>() {
+                    @Override public UKMController.DetailUKM call() throws Exception {
+                        return UKMController.getDetailUKM(ukmId, userId);
+                    }
+                },
+                new TugasLatar.Hasil<UKMController.DetailUKM>() {
+                    @Override public void sukses(UKMController.DetailUKM d) {
+                        isi.removeAll();
+                        if (d == null) {
+                            isi.add(Ui.keadaanKosong("Halaman tidak ditemukan",
+                                    "UKM yang Anda cari tidak tersedia.",
+                                    "Kembali ke Daftar UKM", new java.awt.event.ActionListener() {
+                                        @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                                            app.tampilkan("P002");
+                                        }
+                                    }));
+                        } else {
+                            gambar(d);
+                        }
+                        rataKiri(isi);
+                        isi.revalidate();
+                        isi.repaint();
+                    }
+                    @Override public void galat(Exception e) {
+                        tangani("memuat detail UKM", e);
+                    }
+                });
     }
 
     private void gambar(UKMController.DetailUKM d) {
-        // ----- kepala: monogram + nama + chip -----
-        JPanel kepala = Ui.kartu();
-        kepala.setLayout(new BoxLayout(kepala, BoxLayout.X_AXIS));
-        kepala.setAlignmentX(Component.LEFT_ALIGNMENT);
+        Color pastel = Ui.warnaKategoriLatar(d.ukm.bidangKegiatan);
+        Color teksKat = Ui.warnaKategoriTeks(d.ukm.bidangKegiatan);
 
-        JLabel mono = new JLabel(Format.monogram(d.ukm.namaUKM),
-                javax.swing.SwingConstants.CENTER);
-        mono.setFont(Ui.font(22f, Font.BOLD));
-        mono.setForeground(Color.WHITE);
-        mono.setOpaque(true);
-        mono.setBackground(Ui.MERAH_TELKOM);
-        mono.setPreferredSize(new Dimension(64, 64));
-        mono.setMaximumSize(new Dimension(64, 64));
-        mono.setAlignmentY(Component.TOP_ALIGNMENT);
+        int lebar = 0;
+        java.awt.Container top = isi.getTopLevelAncestor();
+        if (top != null) lebar = top.getWidth();
+        if (lebar <= 0) lebar = isi.getWidth();
+        if (lebar <= 0) lebar = 1240;
+        boolean duaKolom = lebar >= 1240;
 
-        JPanel identitas = new JPanel();
-        identitas.setOpaque(false);
-        identitas.setLayout(new BoxLayout(identitas, BoxLayout.Y_AXIS));
-        identitas.setBorder(BorderFactory.createEmptyBorder(0, 14, 0, 0));
-        identitas.setAlignmentY(Component.TOP_ALIGNMENT);
-        JLabel nama = Ui.judul(d.ukm.namaUKM, 20f);
-        identitas.add(nama);
-        JPanel chipBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 6));
+        JPanel profilKartu = Ui.kartu();
+        profilKartu.setLayout(new BoxLayout(profilKartu, BoxLayout.Y_AXIS));
+        profilKartu.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JPanel tile = new JPanel(new BorderLayout());
+        tile.setOpaque(true);
+        tile.setBackground(pastel);
+        tile.setPreferredSize(new Dimension(72, 72));
+        tile.setMinimumSize(new Dimension(72, 72));
+        tile.setMaximumSize(new Dimension(72, 72));
+        tile.setBorder(new Ui.RoundBorder(pastel, 16, 0));
+        JLabel inisial = new JLabel(Format.monogram(d.ukm.namaUKM), javax.swing.SwingConstants.CENTER);
+        inisial.setFont(Ui.font(24f, Font.BOLD));
+        inisial.setForeground(teksKat);
+        tile.add(inisial, BorderLayout.CENTER);
+        tile.setAlignmentX(Component.LEFT_ALIGNMENT);
+        profilKartu.add(tile);
+        profilKartu.add(Box.createVerticalStrut(Ui.RUANG_8));
+        JLabel nama = Ui.judul(d.ukm.namaUKM, 18f);
+        nama.setAlignmentX(Component.LEFT_ALIGNMENT);
+        profilKartu.add(nama);
+        JPanel chipBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
         chipBar.setOpaque(false);
-        chipBar.add(Ui.chip(d.ukm.bidangKegiatan, new Color(0x55, 0x5F, 0x6B)));
+        chipBar.setAlignmentX(Component.LEFT_ALIGNMENT);
+        chipBar.add(Ui.chip(d.ukm.bidangKegiatan, teksKat));
         chipBar.add(Ui.chip("Rekrutmen: " + d.ukm.statusRekrutmen(),
                 Ui.warnaStatus(d.ukm.status)));
-        identitas.add(chipBar);
+        profilKartu.add(chipBar);
 
-        kepala.add(mono);
-        kepala.add(identitas);
-        isi.add(kepala);
-        isi.add(Box.createVerticalStrut(12));
-
-        // ----- deskripsi + kontak -----
-        JPanel teks = Ui.kartu();
-        teks.setLayout(new BoxLayout(teks, BoxLayout.Y_AXIS));
-        teks.setAlignmentX(Component.LEFT_ALIGNMENT);
-        teks.add(Ui.judul("Tentang UKM", 14f));
-        teks.add(Box.createVerticalStrut(8));
+        JPanel tentang = Ui.kartu();
+        tentang.setLayout(new BoxLayout(tentang, BoxLayout.Y_AXIS));
+        tentang.setAlignmentX(Component.LEFT_ALIGNMENT);
+        tentang.add(Ui.judul("Tentang UKM", 16f));
+        tentang.add(Box.createVerticalStrut(Ui.RUANG_8));
         JLabel isiDeskripsi = Ui.teksBungkus(
                 d.ukm.deskripsi == null || d.ukm.deskripsi.isEmpty()
-                        ? "-" : d.ukm.deskripsi, 620);
-        isiDeskripsi.setForeground(Ui.ABU_TEKS);
-        teks.add(isiDeskripsi);
-        teks.add(Box.createVerticalStrut(12));
-        teks.add(Ui.judul("Kontak Pengurus", 14f));
-        teks.add(Box.createVerticalStrut(6));
-        JLabel kontak = Ui.teks(d.ukm.kontakPengurus == null ? "-" : d.ukm.kontakPengurus);
-        teks.add(kontak);
-        isi.add(teks);
-        isi.add(Box.createVerticalStrut(12));
+                        ? "-" : d.ukm.deskripsi, duaKolom ? 520 : 760);
+        isiDeskripsi.setForeground(Ui.MUTED);
+        tentang.add(isiDeskripsi);
 
-        // ----- media sosial -----
-        JPanel medsosPanel = Ui.kartu();
-        medsosPanel.setLayout(new BoxLayout(medsosPanel, BoxLayout.Y_AXIS));
-        medsosPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        medsosPanel.add(Ui.judul("Media Sosial", 14f));
-        medsosPanel.add(Box.createVerticalStrut(8));
-        if (d.medsos.isEmpty()) {
-            medsosPanel.add(Ui.teks("Belum ada tautan media sosial."));
-        } else {
-            for (MediaSosial m : d.medsos) {
-                JPanel baris = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
-                baris.setOpaque(false);
-                baris.add(Ui.chip(m.platform, new Color(0x55, 0x5F, 0x6B)));
-                String urlTampil = m.url == null ? "" : m.url;
-                if (urlTampil.length() > 48) {
-                    urlTampil = urlTampil.substring(0, 45) + "...";
-                }
-                JLabel t = Ui.teks((m.username == null ? "" : m.username)
-                        + (urlTampil.isEmpty() ? "" : "  —  " + urlTampil));
-                t.setForeground(Ui.ABU_TEKS);
-                t.setFont(Ui.font(12f));
-                baris.add(t);
-                medsosPanel.add(baris);
-            }
-        }
-        isi.add(medsosPanel);
-        isi.add(Box.createVerticalStrut(12));
-
-        // ----- agenda kegiatan -----
         JPanel agenda = Ui.kartu();
         agenda.setLayout(new BoxLayout(agenda, BoxLayout.Y_AXIS));
         agenda.setAlignmentX(Component.LEFT_ALIGNMENT);
-        agenda.add(Ui.judul("Agenda Kegiatan", 14f));
-        agenda.add(Box.createVerticalStrut(8));
+        agenda.add(Ui.judul("Agenda Kegiatan", 16f));
+        agenda.add(Box.createVerticalStrut(Ui.RUANG_8));
         if (d.agenda.isEmpty()) {
             agenda.add(Ui.teks("Belum ada event terjadwal untuk UKM ini."));
         } else {
@@ -169,7 +153,7 @@ public class HalamanDetailUKM extends Layar {
                 JLabel t = Ui.teks(Format.tanggal(e.tanggal) + "  ·  "
                         + (e.lokasi == null ? "-" : e.lokasi));
                 t.setFont(Ui.font(11.5f));
-                t.setForeground(Ui.ABU_TEKS);
+                t.setForeground(Ui.MUTED);
                 kiri.add(t);
                 baris.add(kiri, BorderLayout.CENTER);
                 JLabel kapasitas = Ui.teks(e.kapasitas + " peserta");
@@ -179,42 +163,159 @@ public class HalamanDetailUKM extends Layar {
                 agenda.add(baris);
             }
         }
-        isi.add(agenda);
-        isi.add(Box.createVerticalGlue());
-        isi.add(Box.createVerticalStrut(14));
 
-        // ----- aksi: daftar / status -----
-        JPanel aksi = Ui.barisAlatRataKanan();
+        JPanel kontakKartu = Ui.kartu();
+        kontakKartu.setLayout(new BoxLayout(kontakKartu, BoxLayout.Y_AXIS));
+        kontakKartu.setAlignmentX(Component.LEFT_ALIGNMENT);
+        kontakKartu.add(Ui.judul("Kontak & Media Sosial", 16f));
+        kontakKartu.add(Box.createVerticalStrut(Ui.RUANG_8));
+        JLabel kontak = Ui.teks(d.ukm.kontakPengurus == null ? "-" : d.ukm.kontakPengurus);
+        kontakKartu.add(kontak);
+        kontakKartu.add(Box.createVerticalStrut(Ui.RUANG_8));
+        if (d.medsos.isEmpty()) {
+            kontakKartu.add(Ui.teks("Belum ada tautan media sosial."));
+        } else {
+            // Susunan vertikal: chip platform, lalu handle, lalu URL.
+            // Label membungkus mengikuti lebar kartu (dihitung dari lebar
+            // viewport saat render), bukan angka tebakan.
+            int lebarKartu = duaKolom
+                    ? Math.max(200, (int) (lebar * 0.35) - 40)
+                    : Math.max(200, lebar - 80);
+            for (MediaSosial m : d.medsos) {
+                JPanel baris = new JPanel();
+                baris.setOpaque(false);
+                baris.setLayout(new BoxLayout(baris, BoxLayout.Y_AXIS));
+                baris.setAlignmentX(Component.LEFT_ALIGNMENT);
+                JLabel chip = Ui.chip(m.platform, new Color(0x55, 0x5F, 0x6B));
+                chip.setAlignmentX(Component.LEFT_ALIGNMENT);
+                baris.add(chip);
+                baris.add(Box.createVerticalStrut(Ui.RUANG_4));
+                if (m.username != null && !m.username.trim().isEmpty()) {
+                    JLabel handle = Ui.teksBungkus(m.username.trim(), lebarKartu);
+                    handle.setFont(Ui.font(12f));
+                    handle.setForeground(Ui.MUTED);
+                    handle.setAlignmentX(Component.LEFT_ALIGNMENT);
+                    baris.add(handle);
+                    baris.add(Box.createVerticalStrut(2));
+                }
+                if (m.url != null && !m.url.trim().isEmpty()) {
+                    JLabel urlLbl = Ui.teksBungkus(m.url.trim(), lebarKartu);
+                    urlLbl.setFont(Ui.font(11.5f));
+                    urlLbl.setForeground(Ui.ABU_LEMBUT);
+                    urlLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
+                    baris.add(urlLbl);
+                }
+                kontakKartu.add(baris);
+                kontakKartu.add(Box.createVerticalStrut(Ui.RUANG_8));
+            }
+        }
+
+        JPanel aksiKartu = Ui.kartu();
+        aksiKartu.setLayout(new BoxLayout(aksiKartu, BoxLayout.Y_AXIS));
+        aksiKartu.setAlignmentX(Component.LEFT_ALIGNMENT);
+        aksiKartu.add(Ui.judul("Aksi", 16f));
+        aksiKartu.add(Box.createVerticalStrut(Ui.RUANG_8));
         if (d.pendaftaranSaya != null) {
-            JPanel kiri = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-            kiri.setOpaque(false);
-            kiri.add(Ui.chip("Anda sudah mendaftar: " + d.pendaftaranSaya.status,
+            JPanel statusPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+            statusPanel.setOpaque(false);
+            statusPanel.add(Ui.chip("Anda sudah mendaftar: " + d.pendaftaranSaya.status,
                     Ui.warnaStatus(d.pendaftaranSaya.status)));
-            aksi.add(kiri);
+            aksiKartu.add(statusPanel);
         } else if ("Aktif".equals(d.ukm.status)) {
             JButton daftar = Ui.tombol("Daftar Sekarang");
             final int id = d.ukm.ukmId;
+            daftar.setAlignmentX(Component.LEFT_ALIGNMENT);
+            daftar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
             daftar.addActionListener(new java.awt.event.ActionListener() {
                 @Override public void actionPerformed(java.awt.event.ActionEvent e) {
                     app.tampilkan("P004", Integer.valueOf(id));
                 }
             });
-            aksi.add(daftar);
+            aksiKartu.add(daftar);
         } else {
-            JPanel kiri = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-            kiri.setOpaque(false);
-            kiri.add(Ui.chip("Pendaftaran sedang ditutup", Ui.MERAH_MUDA));
-            aksi.add(kiri);
+            aksiKartu.add(Ui.chip("Pendaftaran sedang ditutup", Ui.MERAH_MUDA));
         }
+        aksiKartu.add(Box.createVerticalStrut(Ui.RUANG_8));
         JButton kembali = Ui.tombolSekunder("Kembali ke Daftar UKM");
+        kembali.setAlignmentX(Component.LEFT_ALIGNMENT);
+        kembali.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
         kembali.addActionListener(new java.awt.event.ActionListener() {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
                 app.tampilkan("P002");
             }
         });
-        aksi.add(kembali);
-        isi.add(aksi);
-        isi.add(Box.createVerticalStrut(8));
+        aksiKartu.add(kembali);
+
+        if (duaKolom) {
+            JPanel baris = new JPanel(new java.awt.GridBagLayout());
+            baris.setOpaque(false);
+            baris.setAlignmentX(Component.LEFT_ALIGNMENT);
+            java.awt.GridBagConstraints gc = new java.awt.GridBagConstraints();
+            gc.gridy = 0;
+            gc.fill = java.awt.GridBagConstraints.BOTH;
+            gc.weighty = 1;
+            gc.gridx = 0;
+            gc.weightx = 0.65;
+            gc.insets = new java.awt.Insets(0, 0, 0, Ui.RUANG_16);
+            JPanel kiri = new JPanel();
+            kiri.setOpaque(false);
+            kiri.setLayout(new BoxLayout(kiri, BoxLayout.Y_AXIS));
+            kiri.add(tentang);
+            kiri.add(Box.createVerticalStrut(Ui.RUANG_12));
+            kiri.add(agenda);
+            baris.add(kiri, gc);
+            gc.gridx = 1;
+            gc.weightx = 0.35;
+            gc.insets = new java.awt.Insets(0, 0, 0, 0);
+            JPanel kanan = new JPanel();
+            kanan.setOpaque(false);
+            kanan.setLayout(new BoxLayout(kanan, BoxLayout.Y_AXIS));
+            kanan.add(profilKartu);
+            kanan.add(Box.createVerticalStrut(Ui.RUANG_12));
+            kanan.add(kontakKartu);
+            kanan.add(Box.createVerticalStrut(Ui.RUANG_12));
+            kanan.add(aksiKartu);
+            baris.add(kanan, gc);
+            isi.add(baris);
+        } else {
+            isi.add(profilKartu);
+            isi.add(Box.createVerticalStrut(Ui.RUANG_12));
+            isi.add(tentang);
+            isi.add(Box.createVerticalStrut(Ui.RUANG_12));
+            isi.add(agenda);
+            isi.add(Box.createVerticalStrut(Ui.RUANG_12));
+            isi.add(kontakKartu);
+            isi.add(Box.createVerticalStrut(Ui.RUANG_12));
+            isi.add(aksiKartu);
+        }
+        isi.add(Box.createVerticalStrut(Ui.RUANG_8));
+    }
+
+    /** Panel isi yang mengikuti lebar viewport (mencegah scrollbar horizontal). */
+    private static class PanelHalamanDetail extends JPanel implements javax.swing.Scrollable {
+        private static final long serialVersionUID = 1L;
+
+        PanelHalamanDetail() {
+            setOpaque(false);
+            setLayout(new javax.swing.BoxLayout(this, javax.swing.BoxLayout.Y_AXIS));
+            setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 20, 16, 20));
+        }
+
+        @Override public Dimension getPreferredScrollableViewportSize() {
+            return getPreferredSize();
+        }
+        @Override public int getScrollableUnitIncrement(java.awt.Rectangle r, int o, int d) {
+            return 16;
+        }
+        @Override public int getScrollableBlockIncrement(java.awt.Rectangle r, int o, int d) {
+            return 100;
+        }
+        @Override public boolean getScrollableTracksViewportWidth() {
+            return true;
+        }
+        @Override public boolean getScrollableTracksViewportHeight() {
+            return false;
+        }
     }
 
     /**

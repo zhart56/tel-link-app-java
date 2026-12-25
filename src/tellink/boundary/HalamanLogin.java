@@ -66,7 +66,7 @@ public class HalamanLogin extends JFrame {
     private final JButton tombolDaftar = Ui.tombol("Daftar Sekarang");
     private final JButton tombolKembaliLogin = Ui.tombolSekunder("Kembali ke Login");
     private final JButton tombolBukaDaftar =
-            Ui.tombolSekunder("Belum punya akun? Daftar di sini");
+            new JButton("Belum punya akun? Daftar di sini");
     private final JPanel panelDaftar = new PanelIsi();
     private final JTextField kolomDaftarNama =
             Ui.kolom(18, TINGGI_KOLOM, FONT_KOLOM);
@@ -215,6 +215,26 @@ public class HalamanLogin extends JFrame {
         }
         tombolDemo.setAlignmentX(Component.LEFT_ALIGNMENT);
         tombolDemo.setFont(Ui.font(13f, Font.BOLD));
+
+        // "Belum punya akun? Daftar di sini" sebagai teks-link tenang (bukan kotak outline)
+        tombolBukaDaftar.setUI(new javax.swing.plaf.basic.BasicButtonUI());
+        tombolBukaDaftar.setContentAreaFilled(false);
+        tombolBukaDaftar.setBorderPainted(false);
+        tombolBukaDaftar.setFocusPainted(false);
+        tombolBukaDaftar.setOpaque(false);
+        tombolBukaDaftar.setForeground(Ui.LABEL);
+        tombolBukaDaftar.setFont(Ui.font(13f));
+        tombolBukaDaftar.setCursor(java.awt.Cursor.getPredefinedCursor(
+                java.awt.Cursor.HAND_CURSOR));
+        tombolBukaDaftar.setBorder(BorderFactory.createEmptyBorder(4, 0, 4, 0));
+        tombolBukaDaftar.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override public void mouseEntered(java.awt.event.MouseEvent e) {
+                tombolBukaDaftar.setForeground(Ui.MERAH_TELKOM);
+            }
+            @Override public void mouseExited(java.awt.event.MouseEvent e) {
+                tombolBukaDaftar.setForeground(Ui.LABEL);
+            }
+        });
         int tinggiDemo = Math.max(46, tombolDemo.getPreferredSize().height);
         tombolDemo.setPreferredSize(new Dimension(0, tinggiDemo));
         tombolDemo.setMinimumSize(new Dimension(0, tinggiDemo));
@@ -240,10 +260,11 @@ public class HalamanLogin extends JFrame {
         panel.setPreferredSize(new Dimension(530, 0));
         panel.setBorder(BorderFactory.createEmptyBorder(40, 44, 34, 44));
 
-        // konten kiri ditengahkan vertikal (referensi: justify-center)
+        // konten kiri ditengahkan vertikal dengan glue antar-kelompok
         panel.add(Box.createVerticalGlue());
         panel.add(barisLogo());
-        panel.add(jarak(22));
+        panel.add(Box.createVerticalGlue());
+        panel.add(jarak(12));
 
         JLabel judul = new JLabel("<html>Satu Ruang untuk<br/>Semua UKM Kampusmu</html>");
         judul.setFont(Ui.font(32f, Font.BOLD));
@@ -264,16 +285,19 @@ public class HalamanLogin extends JFrame {
         deskripsi.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
         panel.add(deskripsi);
 
-        panel.add(jarak(22));
+        panel.add(Box.createVerticalGlue());
+        panel.add(jarak(12));
         manfaat(panel, "Katalog UKM lengkap dalam satu genggaman");
         panel.add(jarak(11));
         manfaat(panel, "Daftar UKM & event secara online");
         panel.add(jarak(11));
         manfaat(panel, "Kumpulkan badge digital keaktifan");
 
-        panel.add(jarak(24));
+        panel.add(Box.createVerticalGlue());
+        panel.add(jarak(12));
         panel.add(gridMini());
-        panel.add(jarak(20));
+        panel.add(Box.createVerticalGlue());
+        panel.add(jarak(12));
         panel.add(figurTestimoni());
         panel.add(Box.createVerticalGlue());
 
@@ -351,14 +375,14 @@ public class HalamanLogin extends JFrame {
         p.setBorder(BorderFactory.createEmptyBorder(13, 13, 13, 13));
         p.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        PanelKaca ikon = new PanelKaca(10);
+        PanelKaca ikon = new PanelKaca(Ui.PUTIH, 10);
         ikon.setLayout(new BorderLayout());
         ikon.setPreferredSize(new Dimension(38, 38));
         ikon.setMinimumSize(new Dimension(38, 38));
         ikon.setMaximumSize(new Dimension(38, 38));
         JLabel in = new JLabel(inisial, SwingConstants.CENTER);
         in.setFont(Ui.font(14.5f, Font.BOLD));
-        in.setForeground(Ui.MERAH_TELKOM);
+        in.setForeground(Ui.MERAH_GELAP);
         ikon.add(in, BorderLayout.CENTER);
 
         JLabel n = new JLabel(nama);
@@ -407,7 +431,7 @@ public class HalamanLogin extends JFrame {
         avatar.setMaximumSize(new Dimension(40, 40));
         JLabel inisial = new JLabel("BS", SwingConstants.CENTER);
         inisial.setFont(Ui.font(12.5f, Font.BOLD));
-        inisial.setForeground(Ui.MERAH_TELKOM);
+        inisial.setForeground(Ui.MERAH_GELAP);
         avatar.add(inisial, BorderLayout.CENTER);
 
         JPanel info = new JPanel();
@@ -470,10 +494,22 @@ public class HalamanLogin extends JFrame {
         panel.add(labelSubjudul);
         panel.add(jarak(20));
 
-        panel.add(kartuForm());
-        panel.add(Box.createVerticalGlue());
-        panel.add(jarak(14));
-        panel.add(panelBawah());
+        // kolom form terpusat maks 440px (V3)
+        JPanel wadahForm = new JPanel();
+        wadahForm.setOpaque(false);
+        wadahForm.setLayout(new BoxLayout(wadahForm, BoxLayout.X_AXIS));
+        wadahForm.setAlignmentX(Component.LEFT_ALIGNMENT);
+        wadahForm.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
+        JPanel kolomForm = new JPanel();
+        kolomForm.setOpaque(false);
+        kolomForm.setLayout(new BoxLayout(kolomForm, BoxLayout.Y_AXIS));
+        kolomForm.setPreferredSize(new Dimension(440, 10));
+        kolomForm.setMaximumSize(new Dimension(440, Integer.MAX_VALUE));
+        kolomForm.add(kartuForm());
+        wadahForm.add(Box.createHorizontalGlue());
+        wadahForm.add(kolomForm);
+        wadahForm.add(Box.createHorizontalGlue());
+        panel.add(wadahForm);
 
         return panel;
     }
@@ -482,12 +518,12 @@ public class HalamanLogin extends JFrame {
     private JPanel panelBawah() {
         JPanel p = new JPanel(new BorderLayout(12, 0));
         p.setOpaque(true);
-        p.setBackground(Ui.MERAH_LATAR);
+        p.setBackground(new Color(0xF9, 0xFA, 0xFB));
         p.setBorder(BorderFactory.createCompoundBorder(
                 new Ui.RoundBorder(Ui.ABU_GARIS, 14, 1),
-                BorderFactory.createEmptyBorder(12, 16, 12, 16)));
+                BorderFactory.createEmptyBorder(10, 14, 10, 14)));
         p.setAlignmentX(Component.LEFT_ALIGNMENT);
-        p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 70));
+        p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 48));
 
         JLabel badge = new JLabel("AKUN KAMPUS");
         badge.setFont(Ui.font(11f, Font.BOLD));
@@ -643,6 +679,9 @@ public class HalamanLogin extends JFrame {
         panelKredensial.add(tombolDemo);
 
         panelKredensial.add(jarak(8));
+        tombolBukaDaftar.setText(
+                "<html><div style='width:360px'>Belum punya akun? Daftar di sini</div></html>");
+        tombolBukaDaftar.setMaximumSize(new Dimension(400, 28));
         panelKredensial.add(tombolBukaDaftar);
 
         // --- isi Daftar Akun ---
@@ -743,15 +782,24 @@ public class HalamanLogin extends JFrame {
         panelAksi.setMaximumSize(new Dimension(Integer.MAX_VALUE, 120));
         kartu.add(panelAksi);
 
+        kartu.setAlignmentX(Component.CENTER_ALIGNMENT);
+        kartu.setMaximumSize(new Dimension(440, Integer.MAX_VALUE));
         kartu.add(jarak(16));
         JLabel catatan = new JLabel(
-                "Dengan masuk, kamu menyetujui Ketentuan Layanan Tel-Link · Kampus Aktif");
+                "<html><div style='text-align:center'>"
+                + "Dengan masuk, kamu menyetujui Ketentuan Layanan<br/>"
+                + "Tel-Link · Kampus Aktif"
+                + "</div></html>");
+        // Bungkus di dalam lebar kolom form (440px); alignmentX kiri agar
+        // tidak tergeser oleh BoxLayout yang mencampur alignment anak.
         catatan.setFont(Ui.font(12.5f));
         catatan.setForeground(Ui.ABU_LEMBUT);
         catatan.setHorizontalAlignment(SwingConstants.CENTER);
         catatan.setAlignmentX(Component.LEFT_ALIGNMENT);
-        catatan.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
+        catatan.setMaximumSize(new Dimension(440, Integer.MAX_VALUE));
         kartu.add(catatan);
+        kartu.add(jarak(14));
+        kartu.add(panelBawah());
 
         return kartu;
     }
@@ -1058,23 +1106,9 @@ public class HalamanLogin extends JFrame {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
                     RenderingHints.VALUE_ANTIALIAS_ON);
             int w = getWidth(), h = getHeight();
-            // gradasi 160deg: #991B1B -> #DC2626 52% -> #F43F5E
-            g2.setPaint(new GradientPaint(0, 0, Ui.MERAH_PEKAT, w, h, Ui.MERAH_TERANG));
+            // gradasi halus #7A1216 -> #B91C1C -> #DC2626
+            g2.setPaint(new GradientPaint(0, 0, new Color(0x7A, 0x12, 0x16), w, h, Ui.PRIMARY));
             g2.fillRect(0, 0, w, h);
-
-            // pola titik
-            g2.setColor(new Color(0xFF, 0xFF, 0xFF, 34));
-            for (int y = 10; y < h; y += 18) {
-                for (int x = 10; x < w; x += 18) {
-                    g2.fillOval(x, y, 2, 2);
-                }
-            }
-            // cincin dekoratif bergerak sangat halus
-            int mengambang = (int) Math.round(Math.sin(fase) * 7d);
-            g2.setColor(new Color(0xFF, 0xFF, 0xFF, 22));
-            g2.fillOval(w - 170, -70 + mengambang, 210, 210);
-            g2.setColor(new Color(0xFF, 0xFF, 0xFF, 16));
-            g2.fillOval(-80, h - 150 - mengambang, 190, 190);
             g2.dispose();
             super.paintComponent(g);
         }
@@ -1226,11 +1260,9 @@ public class HalamanLogin extends JFrame {
                     angkatan,
                     rahasiaDaftar,
                     kolomKodeDaftar.getText().trim());
-            javax.swing.JOptionPane.showMessageDialog(this,
+            DialogBertema.pesanSukses(this,
                     "Akun berhasil dibuat. Silakan masuk dengan NIM/email "
-                            + "dan kata sandi yang baru dibuat.",
-                    "Pendaftaran Berhasil",
-                    javax.swing.JOptionPane.INFORMATION_MESSAGE);
+                            + "dan kata sandi yang baru dibuat.");
             modeDaftar = false;
             tahap = 1;
             sesi.setTantanganOtp(null);

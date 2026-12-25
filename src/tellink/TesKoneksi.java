@@ -149,6 +149,7 @@ public final class TesKoneksi {
 
             System.out.println();
             System.out.println("SEMUA TES LOLOS - basis data dan seluruh kueri entity siap.");
+            System.exit(0);
         } catch (Exception e) {
             System.out.println();
             System.out.println("TES BERHENTI: " + e.getMessage());

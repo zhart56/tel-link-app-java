@@ -36,6 +36,7 @@ public class HalamanKelolaEvent extends Layar {
 
     private final JTextField kolomNama = Ui.kolom(18);
     private final JTextField kolomTanggal = Ui.kolom(10);
+    private final JLabel labelGalatTanggal = new JLabel(" ");
     private final JTextField kolomLokasi = Ui.kolom(16);
     private final JTextField kolomKapasitas = Ui.kolom(6);
     private final JLabel labelEdit = Ui.teks("Mode: tambah event baru");
@@ -68,7 +69,7 @@ public class HalamanKelolaEvent extends Layar {
     public HalamanKelolaEvent(Aplikasi app) {
         super(app, "P017", "Kelola Event UKM");
 
-        kolomTanggal.setToolTipText("Format YYYY-MM-DD");
+        kolomTanggal.setToolTipText("Format DD/MM/YYYY, contoh 25/12/2026");
         kolomKapasitas.setToolTipText("Jumlah peserta");
         comboKehadiran.setPreferredSize(new Dimension(220, 36));
 
@@ -112,9 +113,13 @@ public class HalamanKelolaEvent extends Layar {
         JPanel barisTanggal = new JPanel(new java.awt.GridLayout(1, 2, 10, 0));
         barisTanggal.setOpaque(false);
         barisTanggal.setAlignmentX(Component.LEFT_ALIGNMENT);
-        barisTanggal.add(kolomForm("Tanggal (YYYY-MM-DD) *", kolomTanggal));
+        barisTanggal.add(kolomForm("Tanggal (dd/MM/yyyy) *", kolomTanggal));
         barisTanggal.add(kolomForm("Kapasitas *", kolomKapasitas));
         form.add(barisTanggal);
+        labelGalatTanggal.setFont(Ui.font(11f));
+        labelGalatTanggal.setForeground(Ui.MERAH_GELAP);
+        labelGalatTanggal.setAlignmentX(Component.LEFT_ALIGNMENT);
+        form.add(labelGalatTanggal);
         form.add(Box.createVerticalStrut(8));
 
         form.add(Ui.labelKecil("Lokasi *"));
@@ -238,74 +243,74 @@ public class HalamanKelolaEvent extends Layar {
     }
 
     private void muat() {
-        jalankan("memuat kelola event", new Tugas() {
-            @Override public void jalankan() throws Exception {
-                if (!app.sesi().bolehPengurus()) {
-                    labelEdit.setText("Halaman ini hanya untuk Pengurus UKM.");
-                    bolehKelola = false;
-                    aturHakAkses();
-                    return;
-                }
-                bolehKelola = app.sesi().bolehKelolaEvent();
-                aturHakAkses();
-                EventKelolaController.HasilKelola hasil =
-                        EventKelolaController.bukaKelola(app.sesi());
-                barisData.clear();
-                barisData.addAll(hasil.daftar);
-
-                // daftar event sebagai kartu
-                daftarEventPanel.removeAll();
-                kartuTerpilih = null;
-                terpilihEvent = null;
-                if (hasil.daftar.isEmpty()) {
-                    JPanel kosong = Ui.kartu();
-                    kosong.setLayout(new BoxLayout(kosong, BoxLayout.Y_AXIS));
-                    JLabel l = Ui.teks("Belum ada event. Tambahkan event pertama Anda.");
-                    l.setForeground(Ui.ABU_TEKS);
-                    l.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    kosong.add(l);
-                    Dimension alami = kosong.getPreferredSize();
-                    kosong.setMaximumSize(
-                            new Dimension(Integer.MAX_VALUE, alami.height));
-                    daftarEventPanel.add(kosong);
-                } else {
-                    for (Event e : hasil.daftar) {
-                        daftarEventPanel.add(kartuEvent(e));
-                        daftarEventPanel.add(Box.createVerticalStrut(8));
+        if (!app.sesi().bolehPengurus()) {
+            labelEdit.setText("Halaman ini hanya untuk Pengurus UKM.");
+            bolehKelola = false;
+            aturHakAkses();
+            return;
+        }
+        bolehKelola = app.sesi().bolehKelolaEvent();
+        aturHakAkses();
+        daftarEventPanel.removeAll();
+        daftarEventPanel.add(Ui.keadaanMemuat("Memuat kelola event..."));
+        daftarEventPanel.revalidate();
+        daftarEventPanel.repaint();
+        TugasLatar.jalankan(null, "memuat kelola event",
+                new java.util.concurrent.Callable<EventKelolaController.HasilKelola>() {
+                    @Override public EventKelolaController.HasilKelola call() throws Exception {
+                        return EventKelolaController.bukaKelola(app.sesi());
                     }
-                }
-                rataKiri(daftarEventPanel);
+                },
+                new TugasLatar.Hasil<EventKelolaController.HasilKelola>() {
+                    @Override public void sukses(EventKelolaController.HasilKelola hasil) {
+                        barisData.clear();
+                        barisData.addAll(hasil.daftar);
 
-                // combo event untuk kehadiran
-                comboKehadiran.removeAllItems();
-                for (Event e : hasil.daftar) {
-                    comboKehadiran.addItem(new EventPilihan(e.eventId, e.namaEvent));
-                }
+                        daftarEventPanel.removeAll();
+                        kartuTerpilih = null;
+                        terpilihEvent = null;
+                        if (hasil.daftar.isEmpty()) {
+                            daftarEventPanel.add(Ui.keadaanKosong("Belum ada event",
+                                    "Tambahkan event pertama Anda.", null, null));
+                        } else {
+                            for (Event e : hasil.daftar) {
+                                daftarEventPanel.add(kartuEvent(e));
+                                daftarEventPanel.add(Box.createVerticalStrut(8));
+                            }
+                        }
+                        rataKiri(daftarEventPanel);
 
-                // kandidat peserta: anggota diterima
-                panelAnggota.removeAll();
-                if (hasil.anggota.isEmpty()) {
-                    JLabel l = Ui.teks("Belum ada anggota diterima pada UKM ini.");
-                    l.setForeground(Ui.ABU_TEKS);
-                    l.setFont(Ui.font(11.5f));
-                    panelAnggota.add(l);
-                } else {
-                    for (Pendaftar p : hasil.anggota) {
-                        JCheckBox c = new JCheckBox(p.namaPendaftar
-                                + (p.nim == null ? "" : " (" + p.nim + ")"));
-                        c.setOpaque(false);
-                        c.setFont(Ui.font(12f));
-                        c.setName(String.valueOf(p.userId));
-                        panelAnggota.add(c);
+                        comboKehadiran.removeAllItems();
+                        for (Event e : hasil.daftar) {
+                            comboKehadiran.addItem(new EventPilihan(e.eventId, e.namaEvent));
+                        }
+
+                        panelAnggota.removeAll();
+                        if (hasil.anggota.isEmpty()) {
+                            JLabel l = Ui.teks("Belum ada anggota diterima pada UKM ini.");
+                            l.setForeground(Ui.ABU_TEKS);
+                            l.setFont(Ui.font(11.5f));
+                            panelAnggota.add(l);
+                        } else {
+                            for (Pendaftar p : hasil.anggota) {
+                                JCheckBox c = new JCheckBox(p.namaPendaftar
+                                        + (p.nim == null ? "" : " (" + p.nim + ")"));
+                                c.setOpaque(false);
+                                c.setFont(Ui.font(12f));
+                                c.setName(String.valueOf(p.userId));
+                                panelAnggota.add(c);
+                            }
+                        }
+                        daftarEventPanel.revalidate();
+                        daftarEventPanel.repaint();
+                        rataKiri(panelAnggota);
+                        panelAnggota.revalidate();
+                        panelAnggota.repaint();
                     }
-                }
-                daftarEventPanel.revalidate();
-                daftarEventPanel.repaint();
-                rataKiri(panelAnggota);
-                panelAnggota.revalidate();
-                panelAnggota.repaint();
-            }
-        });
+                    @Override public void galat(Exception e) {
+                        tangani("memuat kelola event", e);
+                    }
+                });
     }
 
     /** Kolom formulir: label kecil + input di dalam panel vertikal. */
@@ -402,22 +407,56 @@ public class HalamanKelolaEvent extends Layar {
     private void isiForm(Event e) {
         editId = Integer.valueOf(e.eventId);
         kolomNama.setText(e.namaEvent);
-        kolomTanggal.setText(e.tanggal);
+        kolomTanggal.setText(keTampilanTanggal(e.tanggal));
         kolomLokasi.setText(e.lokasi);
         kolomKapasitas.setText(String.valueOf(e.kapasitas));
         labelEdit.setText("Mode: ubah event #" + e.eventId);
+    }
+
+    /** Konversi tanggal basis data (YYYY-MM-DD) ke tampilan DD/MM/YYYY. */
+    private static String keTampilanTanggal(String iso) {
+        if (iso == null || iso.trim().isEmpty()) return "";
+        String s = iso.trim();
+        if (s.length() == 10 && s.charAt(4) == '-' && s.charAt(7) == '-') {
+            return s.substring(8, 10) + "/" + s.substring(5, 7) + "/" + s.substring(0, 4);
+        }
+        return s;
+    }
+
+    /** Konversi input DD/MM/YYYY ke format basis data YYYY-MM-DD; null bila tidak valid. */
+    private static String keFormatBasisData(String tampil) {
+        if (tampil == null || tampil.trim().isEmpty()) return null;
+        String s = tampil.trim();
+        if (s.length() != 10 || s.charAt(2) != '/' || s.charAt(5) != '/') return null;
+        String dd = s.substring(0, 2);
+        String mm = s.substring(3, 5);
+        String yyyy = s.substring(6, 10);
+        for (int i = 0; i < dd.length(); i++) if (!Character.isDigit(dd.charAt(i))) return null;
+        for (int i = 0; i < mm.length(); i++) if (!Character.isDigit(mm.charAt(i))) return null;
+        for (int i = 0; i < yyyy.length(); i++) if (!Character.isDigit(yyyy.charAt(i))) return null;
+        int d = Integer.parseInt(dd);
+        int m = Integer.parseInt(mm);
+        if (d < 1 || d > 31 || m < 1 || m > 12) return null;
+        return yyyy + "-" + mm + "-" + dd;
     }
 
     private void resetForm() {
         editId = null;
         kolomNama.setText("");
         kolomTanggal.setText("");
+        labelGalatTanggal.setText(" ");
         kolomLokasi.setText("");
         kolomKapasitas.setText("");
         labelEdit.setText("Mode: tambah event baru");
     }
 
     private void simpanEvent() {
+        labelGalatTanggal.setText(" ");
+        String tanggalSimpan = keFormatBasisData(kolomTanggal.getText().trim());
+        if (tanggalSimpan == null) {
+            labelGalatTanggal.setText("Tanggal harus DD/MM/YYYY yang valid.");
+            return;
+        }
         jalankan("menyimpan event", new Tugas() {
             @Override public void jalankan() throws Exception {
                 int kapasitas = 0;
@@ -425,7 +464,7 @@ public class HalamanKelolaEvent extends Layar {
                     kapasitas = Integer.parseInt(kolomKapasitas.getText().trim());
                 } catch (NumberFormatException diabaikan) { }
                 String pesan = EventKelolaController.simpanEvent(app.sesi(), editId,
-                        kolomNama.getText(), kolomTanggal.getText(), kolomLokasi.getText(),
+                        kolomNama.getText(), tanggalSimpan, kolomLokasi.getText(),
                         kapasitas);
                 app.setFlash("sukses", pesan);
                 resetForm();
@@ -437,15 +476,14 @@ public class HalamanKelolaEvent extends Layar {
     private void hapusTerpilih() {
         final Event e = terpilihEvent;
         if (e == null) {
-            javax.swing.JOptionPane.showMessageDialog(this,
-                    "Pilih event terlebih dahulu.", "Tel-Link",
-                    javax.swing.JOptionPane.INFORMATION_MESSAGE);
+            DialogBertema.pesanPeringatan(this, "Pilih event terlebih dahulu.");
             return;
         }
-        int yakin = javax.swing.JOptionPane.showConfirmDialog(this,
+        boolean yakin = DialogBertema.konfirmasi(this,
+                "Konfirmasi Hapus",
                 "Hapus event \"" + e.namaEvent + "\"?",
-                "Konfirmasi Hapus", javax.swing.JOptionPane.YES_NO_OPTION);
-        if (yakin != javax.swing.JOptionPane.YES_OPTION) return;
+                "Hapus", true);
+        if (!yakin) return;
         jalankan("menghapus event", new Tugas() {
             @Override public void jalankan() throws Exception {
                 EventKelolaController.hapusEvent(app.sesi(), e.eventId);
@@ -472,9 +510,8 @@ public class HalamanKelolaEvent extends Layar {
             }
         }
         if (hadir.isEmpty()) {
-            javax.swing.JOptionPane.showMessageDialog(this,
-                    "Centang minimal satu anggota yang hadir.", "Tel-Link",
-                    javax.swing.JOptionPane.WARNING_MESSAGE);
+            DialogBertema.pesanPeringatan(this,
+                    "Centang minimal satu anggota yang hadir.");
             return;
         }
         final int[] ids = new int[hadir.size()];

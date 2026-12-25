@@ -67,12 +67,20 @@ public class HalamanKelolaProfil extends Layar {
         kolomNama.setBackground(Ui.ABU_SOFT);
         kolomNama.setForeground(Ui.TEKS);
         kolomNama.setDisabledTextColor(Ui.TEKS);
-        comboUkm.setPreferredSize(new Dimension(220, 36));
-        comboBidang.setPreferredSize(new Dimension(240, 36));
-        comboStatus.setPreferredSize(new Dimension(160, 36));
         comboStatus.addItem("Buka");
         comboStatus.addItem("Tutup");
-        kolomDeskripsi.setPreferredSize(new Dimension(420, 110));
+        // semua input tinggi tetap, lebar mengikuti kolom form (maks 720px)
+        for (javax.swing.JComboBox<?> c : new javax.swing.JComboBox<?>[] {comboUkm, comboBidang, comboStatus}) {
+            c.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+            c.setMinimumSize(new Dimension(0, 36));
+            c.setPreferredSize(new Dimension(0, 36));
+            c.setAlignmentX(Component.LEFT_ALIGNMENT);
+        }
+        kolomNama.setMaximumSize(new Dimension(Integer.MAX_VALUE, Ui.TINGGI_INPUT));
+        kolomKontak.setMaximumSize(new Dimension(Integer.MAX_VALUE, Ui.TINGGI_INPUT));
+        kolomDeskripsi.setMaximumSize(new Dimension(Integer.MAX_VALUE, 88));
+        kolomDeskripsi.setPreferredSize(new Dimension(0, 88));
+        kolomDeskripsi.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         final JPanel isiTab = new JPanel(new java.awt.CardLayout());
         isiTab.setOpaque(false);
@@ -107,9 +115,9 @@ public class HalamanKelolaProfil extends Layar {
         bilahTab.add(tabProfil);
         bilahTab.add(tabMedsos);
 
-        JPanel tengah = new JPanel(new BorderLayout(0, 12));
+        JPanel tengah = new JPanel(new BorderLayout(0, 8));
         tengah.setBackground(Ui.ABU_LATAR);
-        tengah.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
+        tengah.setBorder(BorderFactory.createEmptyBorder(10, 18, 10, 18));
         tengah.add(bilahTab, BorderLayout.NORTH);
         tengah.add(isiTab, BorderLayout.CENTER);
         add(tengah, BorderLayout.CENTER);
@@ -159,53 +167,42 @@ public class HalamanKelolaProfil extends Layar {
         JPanel luar = new JPanel(new BorderLayout());
         luar.setOpaque(false);
 
-        // Baris formulir: label lebar tetap di kiri, input di kanan —
-        // memakai BorderLayout agar kolom selalu lurus.
-        JPanel form = new JPanel(new GridBagLayout());
+        // Pola form tunggal: label di atas, input di bawah, kolom terbatas 720px.
+        JPanel form = new JPanel();
         form.setOpaque(false);
-        GridBagConstraints g = new GridBagConstraints();
-        g.insets = new Insets(7, 0, 7, 0);
-        g.anchor = GridBagConstraints.WEST;
-        g.fill = GridBagConstraints.HORIZONTAL;
-
-        g.gridx = 0; g.gridy = 0; g.weightx = 0;
-        form.add(Ui.labelKecil("UKM yang dikelola"), g);
-        g.gridx = 1; g.gridy = 0; g.weightx = 1;
-        form.add(comboUkm, g);
-
-        g.gridx = 0; g.gridy = 1; g.weightx = 0;
-        form.add(Ui.labelKecil("Nama UKM"), g);
-        g.gridx = 1; g.gridy = 1; g.weightx = 1;
-        form.add(kolomNama, g);
-
-        g.gridx = 0; g.gridy = 2; g.weightx = 0;
-        form.add(Ui.labelKecil("Bidang Kegiatan"), g);
-        g.gridx = 1; g.gridy = 2; g.weightx = 1;
-        form.add(comboBidang, g);
-
-        g.gridx = 0; g.gridy = 3; g.weightx = 0;
-        g.anchor = GridBagConstraints.NORTHWEST;
-        form.add(Ui.labelKecil("Deskripsi"), g);
-        g.gridx = 1; g.gridy = 3; g.weightx = 1;
-        form.add(kolomDeskripsi, g);
-        g.anchor = GridBagConstraints.WEST;
-
-        g.gridx = 0; g.gridy = 4; g.weightx = 0;
-        form.add(Ui.labelKecil("Kontak Pengurus"), g);
-        g.gridx = 1; g.gridy = 4; g.weightx = 1;
-        form.add(kolomKontak, g);
-
-        g.gridx = 0; g.gridy = 5; g.weightx = 0;
-        form.add(Ui.labelKecil("Status Rekrutmen"), g);
-        g.gridx = 1; g.gridy = 5; g.weightx = 1;
-        form.add(comboStatus, g);
-
+        form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
+        form.setMaximumSize(new Dimension(720, Integer.MAX_VALUE));
+        form.setAlignmentX(Component.LEFT_ALIGNMENT);
+        form.add(Ui.labelKecil("UKM yang dikelola"));
+        form.add(Box.createVerticalStrut(3));
+        form.add(comboUkm);
+        form.add(Box.createVerticalStrut(4));
+        form.add(Ui.labelKecil("Nama UKM"));
+        form.add(Box.createVerticalStrut(3));
+        form.add(kolomNama);
+        form.add(Box.createVerticalStrut(4));
+        form.add(Ui.labelKecil("Bidang Kegiatan"));
+        form.add(Box.createVerticalStrut(3));
+        form.add(comboBidang);
+        form.add(Box.createVerticalStrut(4));
+        form.add(Ui.labelKecil("Deskripsi"));
+        form.add(Box.createVerticalStrut(3));
+        form.add(kolomDeskripsi);
+        form.add(Box.createVerticalStrut(4));
+        // Kontak & Status rekrutmen sejajar dua kolom (field pendek).
+        JPanel barisDua = new JPanel(new java.awt.GridLayout(1, 2, 12, 0));
+        barisDua.setOpaque(false);
+        barisDua.setAlignmentX(Component.LEFT_ALIGNMENT);
+        barisDua.setMaximumSize(new Dimension(Integer.MAX_VALUE, 64));
+        barisDua.add(kolomForm("Kontak Pengurus", kolomKontak));
+        barisDua.add(kolomForm("Status Rekrutmen", comboStatus));
+        form.add(barisDua);
+        form.add(Box.createVerticalStrut(8));
         JButton simpan = tombolSimpanProfil;
-        g.gridx = 1; g.gridy = 6; g.weightx = 0;
-        g.fill = GridBagConstraints.NONE;
-        g.insets = new Insets(12, 0, 0, 0);
         simpan.setPreferredSize(new Dimension(190, 42));
-        form.add(simpan, g);
+        simpan.setMaximumSize(new Dimension(190, 42));
+        simpan.setAlignmentX(Component.LEFT_ALIGNMENT);
+        form.add(simpan);
         simpan.addActionListener(new java.awt.event.ActionListener() {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
                 jalankan("menyimpan profil", new Tugas() {
@@ -215,9 +212,8 @@ public class HalamanKelolaProfil extends Layar {
                                 kolomDeskripsi.getText(), kolomKontak.getText(),
                                 (String) comboStatus.getSelectedItem());
                         // pop-up sukses sesuai mockup P011
-                        javax.swing.JOptionPane.showMessageDialog(HalamanKelolaProfil.this,
-                                "Profil UKM Berhasil Diperbarui", "Tel-Link",
-                                javax.swing.JOptionPane.INFORMATION_MESSAGE);
+                        DialogBertema.pesanSukses(HalamanKelolaProfil.this,
+                                "Profil UKM Berhasil Diperbarui");
                         muatProfil();
                     }
                 });
@@ -228,7 +224,7 @@ public class HalamanKelolaProfil extends Layar {
         bungkus.setLayout(new BoxLayout(bungkus, BoxLayout.Y_AXIS));
         JLabel judul = Ui.judul("Kelola Profil Organisasi", 15f);
         bungkus.add(judul);
-        bungkus.add(Box.createVerticalStrut(4));
+        bungkus.add(Box.createVerticalStrut(2));
         JLabel ket = Ui.teks("Perbarui bidang kegiatan, deskripsi, kontak, dan status rekrutmen UKM Anda.");
         ket.setFont(Ui.font(12f));
         ket.setForeground(Ui.ABU_TEKS);
@@ -236,12 +232,36 @@ public class HalamanKelolaProfil extends Layar {
         labelHak.setFont(Ui.font(11.5f));
         labelHak.setForeground(Ui.ABU_TEKS);
         bungkus.add(labelHak);
-        bungkus.add(Box.createVerticalStrut(16));
+        bungkus.add(Box.createVerticalStrut(4));
         form.setAlignmentX(Component.LEFT_ALIGNMENT);
         bungkus.add(form);
 
         luar.add(bungkus, BorderLayout.NORTH);
-        return luar;
+        // Tab profil dapat digulung pada jendela pendek (1024x640) agar tombol
+        // Simpan Perubahan tetap dapat dicapai; pada 1240x780 tampil utuh.
+        JScrollPane gulir = Ui.gulungBebas(luar);
+        gulir.setBorder(BorderFactory.createEmptyBorder());
+        gulir.getViewport().setBackground(Ui.ABU_LATAR);
+        gulir.setHorizontalScrollBarPolicy(
+                javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        JPanel wadah = new JPanel(new BorderLayout());
+        wadah.setOpaque(false);
+        wadah.add(gulir, BorderLayout.CENTER);
+        return wadah;
+    }
+
+    /** Satu kolom form label-di-atas untuk baris dua kolom. */
+    private static JPanel kolomForm(String teks, javax.swing.JComponent input) {
+        JPanel p = new JPanel();
+        p.setOpaque(false);
+        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
+        JLabel l = Ui.labelKecil(teks);
+        l.setAlignmentX(Component.LEFT_ALIGNMENT);
+        p.add(l);
+        p.add(Box.createVerticalStrut(3));
+        input.setAlignmentX(Component.LEFT_ALIGNMENT);
+        p.add(input);
+        return p;
     }
 
     // ---------- tab media sosial ----------
@@ -279,15 +299,15 @@ public class HalamanKelolaProfil extends Layar {
         form.add(Ui.labelKecil("Platform"));
         form.add(Box.createVerticalStrut(4));
         form.add(comboPlatform);
-        form.add(Box.createVerticalStrut(10));
+        form.add(Box.createVerticalStrut(6));
         form.add(Ui.labelKecil("Username"));
         form.add(Box.createVerticalStrut(4));
         form.add(kolomUsername);
-        form.add(Box.createVerticalStrut(10));
+        form.add(Box.createVerticalStrut(6));
         form.add(Ui.labelKecil("URL"));
         form.add(Box.createVerticalStrut(4));
         form.add(kolomUrl);
-        form.add(Box.createVerticalStrut(12));
+        form.add(Box.createVerticalStrut(8));
 
         JButton tambah = tombolTambahMedsos;
         tambah.addActionListener(new java.awt.event.ActionListener() {
@@ -327,73 +347,82 @@ public class HalamanKelolaProfil extends Layar {
     }
 
     private void muatProfil() {
-        jalankan("memuat profil UKM", new Tugas() {
-            @Override public void jalankan() throws Exception {
-                if (!app.sesi().bolehPengurus()) {
-                    kolomNama.setText("Halaman ini hanya untuk Pengurus UKM.");
-                    return;
-                }
-                DashboardController.ProfilInfo info = DashboardController.bukaProfil(app.sesi());
-                // combo UKM dikelola
-                comboUkm.removeAllItems();
-                for (PengurusUKM p : app.sesi().pengurus()) {
-                    comboUkm.addItem(new UkPilihan(p.ukmId, p.namaUKM));
-                }
-                for (int i = 0; i < comboUkm.getItemCount(); i++) {
-                    UkPilihan u = (UkPilihan) comboUkm.getItemAt(i);
-                    if (u.ukmId == app.sesi().ukmAktif()) comboUkm.setSelectedIndex(i);
-                }
-                UKM ukm = info.ukm;
-                kolomNama.setText(ukm == null ? "-" : ukm.namaUKM);
-                comboBidang.removeAllItems();
-                if (ukm != null) comboBidang.addItem(ukm.bidangKegiatan);
-                for (String b : info.bidangList) {
-                    if (ukm == null || !b.equals(ukm.bidangKegiatan)) comboBidang.addItem(b);
-                }
-                kolomDeskripsi.setText(ukm == null || ukm.deskripsi == null ? "" : ukm.deskripsi);
-                kolomKontak.setText(ukm == null || ukm.kontakPengurus == null ? "" : ukm.kontakPengurus);
-                comboStatus.setSelectedItem(ukm == null ? "Buka" : ukm.statusRekrutmen());
-                // FR-04/FR-07: profil = Ketua; media sosial = Ketua+Pengurus.
-                boolean bolehUbahProfil = app.sesi().bolehUbahProfil();
-                boolean bolehMedsos = app.sesi().bolehUbahMedsos();
-                tombolSimpanProfil.setEnabled(bolehUbahProfil);
-                tombolTambahMedsos.setEnabled(bolehMedsos);
-                labelHak.setText(bolehUbahProfil ? " "
-                        : "Profil organisasi hanya dapat diubah oleh "
-                          + "Ketua UKM (admin utama).");
-                labelHakMedsos.setText(bolehMedsos ? " "
-                        : "Media sosial hanya dapat dikelola oleh Ketua dan "
-                          + "Pengurus UKM.");
-            }
-        });
+        if (!app.sesi().bolehPengurus()) {
+            kolomNama.setText("Halaman ini hanya untuk Pengurus UKM.");
+            return;
+        }
+        TugasLatar.jalankan(null, "memuat profil UKM",
+                new java.util.concurrent.Callable<DashboardController.ProfilInfo>() {
+                    @Override public DashboardController.ProfilInfo call() throws Exception {
+                        return DashboardController.bukaProfil(app.sesi());
+                    }
+                },
+                new TugasLatar.Hasil<DashboardController.ProfilInfo>() {
+                    @Override public void sukses(DashboardController.ProfilInfo info) {
+                        comboUkm.removeAllItems();
+                        for (PengurusUKM p : app.sesi().pengurus()) {
+                            comboUkm.addItem(new UkPilihan(p.ukmId, p.namaUKM));
+                        }
+                        for (int i = 0; i < comboUkm.getItemCount(); i++) {
+                            UkPilihan u = (UkPilihan) comboUkm.getItemAt(i);
+                            if (u.ukmId == app.sesi().ukmAktif()) comboUkm.setSelectedIndex(i);
+                        }
+                        UKM ukm = info.ukm;
+                        kolomNama.setText(ukm == null ? "-" : ukm.namaUKM);
+                        comboBidang.removeAllItems();
+                        if (ukm != null) comboBidang.addItem(ukm.bidangKegiatan);
+                        for (String b : info.bidangList) {
+                            if (ukm == null || !b.equals(ukm.bidangKegiatan)) comboBidang.addItem(b);
+                        }
+                        kolomDeskripsi.setText(ukm == null || ukm.deskripsi == null ? "" : ukm.deskripsi);
+                        kolomKontak.setText(ukm == null || ukm.kontakPengurus == null ? "" : ukm.kontakPengurus);
+                        comboStatus.setSelectedItem(ukm == null ? "Buka" : ukm.statusRekrutmen());
+                        boolean bolehUbahProfil = app.sesi().bolehUbahProfil();
+                        boolean bolehMedsos = app.sesi().bolehUbahMedsos();
+                        tombolSimpanProfil.setEnabled(bolehUbahProfil);
+                        tombolTambahMedsos.setEnabled(bolehMedsos);
+                        labelHak.setText(bolehUbahProfil ? " "
+                                : "Profil organisasi hanya dapat diubah oleh "
+                                  + "Ketua UKM (admin utama).");
+                        labelHakMedsos.setText(bolehMedsos ? " "
+                                : "Media sosial hanya dapat dikelola oleh Ketua dan "
+                                  + "Pengurus UKM.");
+                    }
+                    @Override public void galat(Exception e) {
+                        tangani("memuat profil UKM", e);
+                    }
+                });
     }
 
     private void muatMedsos() {
-        jalankan("memuat media sosial", new Tugas() {
-            @Override public void jalankan() throws Exception {
-                if (!app.sesi().bolehPengurus()) return;
-                java.util.List<MediaSosial> daftar = DashboardController.daftarMedsos(app.sesi());
-                daftarMedsos.removeAll();
-                idMedsos.clear();
-                if (daftar.isEmpty()) {
-                    JPanel kosong = Ui.kartu();
-                    kosong.setLayout(new BoxLayout(kosong, BoxLayout.Y_AXIS));
-                    JLabel l = Ui.teks("Belum ada tautan media sosial.");
-                    l.setForeground(Ui.ABU_TEKS);
-                    l.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    kosong.add(l);
-                    daftarMedsos.add(kosong);
-                } else {
-                    for (MediaSosial m : daftar) {
-                        idMedsos.add(Integer.valueOf(m.mediaSosialId));
-                        daftarMedsos.add(kartuMedsos(m));
-                        daftarMedsos.add(Box.createVerticalStrut(8));
+        if (!app.sesi().bolehPengurus()) return;
+        TugasLatar.jalankan(null, "memuat media sosial",
+                new java.util.concurrent.Callable<java.util.List<MediaSosial>>() {
+                    @Override public java.util.List<MediaSosial> call() throws Exception {
+                        return DashboardController.daftarMedsos(app.sesi());
                     }
-                }
-                daftarMedsos.revalidate();
-                daftarMedsos.repaint();
-            }
-        });
+                },
+                new TugasLatar.Hasil<java.util.List<MediaSosial>>() {
+                    @Override public void sukses(java.util.List<MediaSosial> daftar) {
+                        daftarMedsos.removeAll();
+                        idMedsos.clear();
+                        if (daftar.isEmpty()) {
+                            daftarMedsos.add(Ui.keadaanKosong("Belum ada tautan media sosial",
+                                    "Belum ada tautan media sosial.", null, null));
+                        } else {
+                            for (MediaSosial m : daftar) {
+                                idMedsos.add(Integer.valueOf(m.mediaSosialId));
+                                daftarMedsos.add(kartuMedsos(m));
+                                daftarMedsos.add(Box.createVerticalStrut(8));
+                            }
+                        }
+                        daftarMedsos.revalidate();
+                        daftarMedsos.repaint();
+                    }
+                    @Override public void galat(Exception e) {
+                        tangani("memuat media sosial", e);
+                    }
+                });
     }
 
     /** Kartu satu tautan media sosial. */
