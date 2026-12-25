@@ -67,12 +67,20 @@ public class HalamanKelolaProfil extends Layar {
         kolomNama.setBackground(Ui.ABU_SOFT);
         kolomNama.setForeground(Ui.TEKS);
         kolomNama.setDisabledTextColor(Ui.TEKS);
-        comboUkm.setPreferredSize(new Dimension(220, 36));
-        comboBidang.setPreferredSize(new Dimension(240, 36));
-        comboStatus.setPreferredSize(new Dimension(160, 36));
         comboStatus.addItem("Buka");
         comboStatus.addItem("Tutup");
-        kolomDeskripsi.setPreferredSize(new Dimension(420, 110));
+        // semua input tinggi tetap, lebar mengikuti kolom form (maks 720px)
+        for (javax.swing.JComboBox<?> c : new javax.swing.JComboBox<?>[] {comboUkm, comboBidang, comboStatus}) {
+            c.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+            c.setMinimumSize(new Dimension(0, 36));
+            c.setPreferredSize(new Dimension(0, 36));
+            c.setAlignmentX(Component.LEFT_ALIGNMENT);
+        }
+        kolomNama.setMaximumSize(new Dimension(Integer.MAX_VALUE, Ui.TINGGI_INPUT));
+        kolomKontak.setMaximumSize(new Dimension(Integer.MAX_VALUE, Ui.TINGGI_INPUT));
+        kolomDeskripsi.setMaximumSize(new Dimension(Integer.MAX_VALUE, 110));
+        kolomDeskripsi.setPreferredSize(new Dimension(0, 110));
+        kolomDeskripsi.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         final JPanel isiTab = new JPanel(new java.awt.CardLayout());
         isiTab.setOpaque(false);
@@ -159,10 +167,12 @@ public class HalamanKelolaProfil extends Layar {
         JPanel luar = new JPanel(new BorderLayout());
         luar.setOpaque(false);
 
-        // Pola form tunggal: label di atas, input di bawah.
+        // Pola form tunggal: label di atas, input di bawah, kolom terbatas 720px.
         JPanel form = new JPanel();
         form.setOpaque(false);
         form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
+        form.setMaximumSize(new Dimension(720, Integer.MAX_VALUE));
+        form.setAlignmentX(Component.LEFT_ALIGNMENT);
         form.add(Ui.labelKecil("UKM yang dikelola"));
         form.add(Box.createVerticalStrut(4));
         form.add(comboUkm);
@@ -189,6 +199,7 @@ public class HalamanKelolaProfil extends Layar {
         form.add(Box.createVerticalStrut(12));
         JButton simpan = tombolSimpanProfil;
         simpan.setPreferredSize(new Dimension(190, 42));
+        simpan.setMaximumSize(new Dimension(190, 42));
         simpan.setAlignmentX(Component.LEFT_ALIGNMENT);
         form.add(simpan);
         simpan.addActionListener(new java.awt.event.ActionListener() {
