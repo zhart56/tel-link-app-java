@@ -50,31 +50,36 @@ public class HalamanDetailUKM extends Layar {
         isi.add(Ui.keadaanMemuat("Memuat detail UKM…"));
         isi.revalidate();
         isi.repaint();
-        jalankan("memuat detail UKM", new Tugas() {
-            @Override public void jalankan() throws Exception {
-                Integer userId = app.sesi().sudahMasuk()
-                        ? Integer.valueOf(app.sesi().user().userId) : null;
-                UKMController.DetailUKM d = UKMController.getDetailUKM(ukmId, userId);
-                isi.removeAll();
-                if (d == null) {
-                    // 404 rapi, bukan halaman kosong
-                    isi.add(Ui.keadaanKosong("Halaman tidak ditemukan",
-                            "UKM yang Anda cari tidak tersedia.",
-                            "Kembali ke Daftar UKM", new java.awt.event.ActionListener() {
-                                @Override public void actionPerformed(java.awt.event.ActionEvent e) {
-                                    app.tampilkan("P002");
-                                }
-                            }));
-                } else {
-                    gambar(d);
-                }
-                rataKiri(isi);
-                // jangan kunci tinggi kartu dari preferred saat konstruksi:
-                // kartu Kontak harus bisa tumbuh bila handle/URL membungkus
-                isi.revalidate();
-                isi.repaint();
-            }
-        });
+        final Integer userId = app.sesi().sudahMasuk()
+                ? Integer.valueOf(app.sesi().user().userId) : null;
+        TugasLatar.jalankan(null, "memuat detail UKM",
+                new java.util.concurrent.Callable<UKMController.DetailUKM>() {
+                    @Override public UKMController.DetailUKM call() throws Exception {
+                        return UKMController.getDetailUKM(ukmId, userId);
+                    }
+                },
+                new TugasLatar.Hasil<UKMController.DetailUKM>() {
+                    @Override public void sukses(UKMController.DetailUKM d) {
+                        isi.removeAll();
+                        if (d == null) {
+                            isi.add(Ui.keadaanKosong("Halaman tidak ditemukan",
+                                    "UKM yang Anda cari tidak tersedia.",
+                                    "Kembali ke Daftar UKM", new java.awt.event.ActionListener() {
+                                        @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                                            app.tampilkan("P002");
+                                        }
+                                    }));
+                        } else {
+                            gambar(d);
+                        }
+                        rataKiri(isi);
+                        isi.revalidate();
+                        isi.repaint();
+                    }
+                    @Override public void galat(Exception e) {
+                        tangani("memuat detail UKM", e);
+                    }
+                });
     }
 
     private void gambar(UKMController.DetailUKM d) {
@@ -220,7 +225,7 @@ public class HalamanDetailUKM extends Layar {
             JButton daftar = Ui.tombol("Daftar Sekarang");
             final int id = d.ukm.ukmId;
             daftar.setAlignmentX(Component.LEFT_ALIGNMENT);
-            daftar.setMaximumSize(new Dimension(Integer.MAX_VALUE, daftar.getPreferredSize().height));
+            daftar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
             daftar.addActionListener(new java.awt.event.ActionListener() {
                 @Override public void actionPerformed(java.awt.event.ActionEvent e) {
                     app.tampilkan("P004", Integer.valueOf(id));
@@ -233,7 +238,7 @@ public class HalamanDetailUKM extends Layar {
         aksiKartu.add(Box.createVerticalStrut(Ui.RUANG_8));
         JButton kembali = Ui.tombolSekunder("Kembali ke Daftar UKM");
         kembali.setAlignmentX(Component.LEFT_ALIGNMENT);
-        kembali.setMaximumSize(new Dimension(Integer.MAX_VALUE, kembali.getPreferredSize().height));
+        kembali.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
         kembali.addActionListener(new java.awt.event.ActionListener() {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
                 app.tampilkan("P002");
