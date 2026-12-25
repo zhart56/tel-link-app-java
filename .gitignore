@@ -8,11 +8,15 @@ build/
 screenshots-ui/
 
 # File pribadi IDE (NetBeans)
-nbproject/private/
+**/nbproject/private/
 
 # Cache Python untuk skrip bantu SQL
 __pycache__/
 *.pyc
+
+# Dokumen lokal (tidak masuk git)
+/dokumen/
+/dokumen resmi/
 
 # File sementara Office / OS
 ~$*
