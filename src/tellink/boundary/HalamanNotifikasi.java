@@ -181,40 +181,42 @@ public class HalamanNotifikasi extends Layar {
     }
 
     private void muat() {
-        jalankan("memuat notifikasi", new Tugas() {
-            @Override public void jalankan() throws Exception {
-                java.util.List<Notifikasi> daftar =
-                        NotifikasiController.daftarNotifikasi(app.sesi());
-                daftarPanel.removeAll();
-                if (daftar.isEmpty()) {
-                    JPanel kosong = Ui.kartu();
-                    kosong.setLayout(new BoxLayout(kosong, BoxLayout.Y_AXIS));
-                    JLabel j = Ui.judul("Belum ada notifikasi", 15f);
-                    j.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    kosong.add(j);
-                    kosong.add(Box.createVerticalStrut(6));
-                    JLabel k = Ui.teksBungkus(
-                            "Notifikasi otomatis akan muncul di sini saat ada event baru, "
-                            + "rekrutmen, atau hasil verifikasi pendaftaran.", 340);
-                    k.setForeground(Ui.ABU_TEKS);
-                    k.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    kosong.add(k);
-                    daftarPanel.add(kosong);
-                    labelInfo.setText("0 notifikasi");
-                } else {
-                    int belum = 0;
-                    for (Notifikasi n : daftar) {
-                        if (!n.dibaca) belum++;
-                        daftarPanel.add(kartuNotifikasi(n));
-                        daftarPanel.add(Box.createVerticalStrut(10));
+        daftarPanel.removeAll();
+        daftarPanel.add(Ui.keadaanMemuat("Memuat notifikasi..."));
+        daftarPanel.revalidate();
+        daftarPanel.repaint();
+        TugasLatar.jalankan(null, "memuat notifikasi",
+                new java.util.concurrent.Callable<java.util.List<Notifikasi>>() {
+                    @Override public java.util.List<Notifikasi> call() throws Exception {
+                        return NotifikasiController.daftarNotifikasi(app.sesi());
                     }
-                    labelInfo.setText(daftar.size() + " notifikasi \u00b7 "
-                            + belum + " belum dibaca");
-                }
-                daftarPanel.revalidate();
-                daftarPanel.repaint();
-            }
-        });
+                },
+                new TugasLatar.Hasil<java.util.List<Notifikasi>>() {
+                    @Override public void sukses(java.util.List<Notifikasi> daftar) {
+                        daftarPanel.removeAll();
+                        if (daftar.isEmpty()) {
+                            daftarPanel.add(Ui.keadaanKosong("Belum ada notifikasi",
+                                    "Notifikasi otomatis akan muncul di sini saat ada event baru, "
+                                    + "rekrutmen, atau hasil verifikasi pendaftaran.",
+                                    null, null));
+                            labelInfo.setText("0 notifikasi");
+                        } else {
+                            int belum = 0;
+                            for (Notifikasi n : daftar) {
+                                if (!n.dibaca) belum++;
+                                daftarPanel.add(kartuNotifikasi(n));
+                                daftarPanel.add(Box.createVerticalStrut(10));
+                            }
+                            labelInfo.setText(daftar.size() + " notifikasi . "
+                                    + belum + " belum dibaca");
+                        }
+                        daftarPanel.revalidate();
+                        daftarPanel.repaint();
+                    }
+                    @Override public void galat(Exception e) {
+                        tangani("memuat notifikasi", e);
+                    }
+                });
     }
 
     /** Kartu satu notifikasi. */
