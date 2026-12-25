@@ -88,7 +88,7 @@ public class HalamanStatistik extends Layar {
             return;
         }
         panelAngka.removeAll();
-        panelAngka.add(Ui.keadaanMemuat("Memuat statistik…"), gridAtas(0, false));
+        panelAngka.add(Ui.keadaanMemuat("Memuat statistik..."), gridAtas(0, false));
         panelAngka.revalidate();
         panelAngka.repaint();
         TugasLatar.jalankan(null, "memuat statistik",

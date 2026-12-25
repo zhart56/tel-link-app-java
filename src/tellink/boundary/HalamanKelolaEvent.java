@@ -252,7 +252,7 @@ public class HalamanKelolaEvent extends Layar {
         bolehKelola = app.sesi().bolehKelolaEvent();
         aturHakAkses();
         daftarEventPanel.removeAll();
-        daftarEventPanel.add(Ui.keadaanMemuat("Memuat kelola event…"));
+        daftarEventPanel.add(Ui.keadaanMemuat("Memuat kelola event..."));
         daftarEventPanel.revalidate();
         daftarEventPanel.repaint();
         TugasLatar.jalankan(null, "memuat kelola event",
