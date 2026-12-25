@@ -196,7 +196,10 @@ public class HalamanDaftarPendaftar extends Layar {
                         }
                         labelInfo.setText(hasil.daftar.size() + " pendaftar — Anda: "
                                 + hasil.jabatanSaya);
-                        tampilkanDetail(null);
+                        // Detail pendaftar pertama otomatis terisi (controller
+                        // sudah memprioritaskan status "Menunggu Verifikasi").
+                        terpilih = hasil.daftar.isEmpty() ? null : hasil.daftar.get(0);
+                        tampilkanDetail(terpilih);
                         daftarPanel.revalidate();
                         daftarPanel.repaint();
                     }

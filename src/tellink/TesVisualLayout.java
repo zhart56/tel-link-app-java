@@ -412,6 +412,226 @@ public final class TesVisualLayout {
         SwingUtilities.invokeAndWait(new Runnable() {
             @Override public void run() { frame.dispose(); }
         });
+
+        // ================================================================
+        // Shell pengurus (andi, Ketua UKM Basket) — P011, P015, P008
+        // ================================================================
+        Sesi sesiP = new Sesi();
+        String kodeP = AuthController.tahapKredensial(sesiP,
+                "andi@student.ac.id", "rahasia_andi");
+        AuthController.tahapVerifikasi(sesiP, "andi@student.ac.id", kodeP);
+        final Sesi sesiPFinal = sesiP;
+        final Object[] bingkaiP = new Object[1];
+        SwingUtilities.invokeAndWait(new Runnable() {
+            @Override public void run() {
+                try {
+                    bingkaiP[0] = new tellink.bingkai.BingkaiUtama(sesiPFinal);
+                } catch (Throwable t) {
+                    galat.add("BingkaiUtama pengurus: " + t);
+                }
+            }
+        });
+        cek("BingkaiUtama pengurus (andi) dibangun", bingkaiP[0] != null);
+        if (bingkaiP[0] != null) {
+            final JFrame frameP = (JFrame) bingkaiP[0];
+            SwingUtilities.invokeAndWait(new Runnable() {
+                @Override public void run() {
+                    frameP.setVisible(true);
+                    frameP.setSize(1240, 780);
+                    frameP.validate();
+                }
+            });
+            Thread.sleep(300);
+            tellink.bingkai.BingkaiUtama bp = (tellink.bingkai.BingkaiUtama) frameP;
+            List<Layar> layarP = kumpulkanLayar(frameP);
+            final Layar p011 = cari(layarP, "P011");
+            final Layar p015 = cari(layarP, "P015");
+            final Layar p008 = cari(layarP, "P008");
+
+            // ---- F2: P011 tombol Simpan Perubahan ----
+            bp.tampilkan("P011", null);
+            Thread.sleep(700);
+            final int[] p011a = new int[4];
+            SwingUtilities.invokeAndWait(new Runnable() {
+                @Override public void run() {
+                    frameP.validate();
+                    JButton simpan = cariTombol(p011, "Simpan Perubahan");
+                    if (simpan == null) { p011a[0] = -1; return; }
+                    java.awt.Point pt = SwingUtilities.convertPoint(
+                            simpan, 0, 0, frameP.getContentPane());
+                    boolean utuh = pt.x >= 0 && pt.y >= 0
+                            && pt.x + simpan.getWidth() <= frameP.getContentPane().getWidth()
+                            && pt.y + simpan.getHeight() <= frameP.getContentPane().getHeight();
+                    // viewport gulir P011
+                    java.awt.Container induk = simpan.getParent();
+                    javax.swing.JScrollPane sp = null;
+                    while (induk != null) {
+                        if (induk instanceof javax.swing.JScrollPane) {
+                            sp = (javax.swing.JScrollPane) induk; break;
+                        }
+                        induk = induk.getParent();
+                    }
+                    int gulir = sp == null ? -1
+                            : sp.getVerticalScrollBar().getValue();
+                    p011a[0] = utuh && sp != null && gulir == 0 ? 1 : 0;
+                    p011a[1] = pt.y + (simpan == null ? 0 : simpan.getHeight());
+                    p011a[2] = frameP.getContentPane().getHeight();
+                    p011a[3] = gulir;
+                }
+            });
+            cek("P011 (1240x780) tombol Simpan Perubahan utuh tanpa menggulir "
+                    + "(bawah " + p011a[1] + " <= " + p011a[2] + ", gulir " + p011a[3] + ")",
+                    p011a[0] == 1);
+
+            // P011 pada 1024x640: wajib dapat dicapai lewat gulir vertikal.
+            SwingUtilities.invokeAndWait(new Runnable() {
+                @Override public void run() {
+                    frameP.setSize(1024, 640);
+                    frameP.validate();
+                }
+            });
+            bp.tampilkan("P011", null);
+            Thread.sleep(700);
+            final int[] p011b = new int[4];
+            SwingUtilities.invokeAndWait(new Runnable() {
+                @Override public void run() {
+                    frameP.validate();
+                    JButton simpan = cariTombol(p011, "Simpan Perubahan");
+                    if (simpan == null) { p011b[0] = -1; return; }
+                    java.awt.Container induk = simpan.getParent();
+                    javax.swing.JScrollPane sp = null;
+                    while (induk != null) {
+                        if (induk instanceof javax.swing.JScrollPane) {
+                            sp = (javax.swing.JScrollPane) induk; break;
+                        }
+                        induk = induk.getParent();
+                    }
+                    if (sp == null) { p011b[0] = -2; return; }
+                    javax.swing.JViewport vp = sp.getViewport();
+                    simpan.scrollRectToVisible(new java.awt.Rectangle(
+                            0, 0, simpan.getWidth(), simpan.getHeight()));
+                    java.awt.Point pt = SwingUtilities.convertPoint(simpan, 0, 0, vp);
+                    boolean terlihat = pt.y >= 0
+                            && pt.y + simpan.getHeight() <= vp.getHeight();
+                    p011b[0] = terlihat ? 1 : 0;
+                    p011b[1] = sp.getVerticalScrollBar().getValue();
+                    p011b[2] = sp.getVerticalScrollBar().getMaximum();
+                    p011b[3] = pt.y;
+                }
+            });
+            cek("P011 (1024x640) tombol Simpan Perubahan tercapai lewat gulir "
+                    + "(scroll " + p011b[1] + "/" + p011b[2] + ", y " + p011b[3] + ")",
+                    p011b[0] == 1);
+
+            // kembali ke 1240x780 untuk P015/P008
+            SwingUtilities.invokeAndWait(new Runnable() {
+                @Override public void run() {
+                    frameP.setSize(1240, 780);
+                    frameP.validate();
+                }
+            });
+
+            // ---- F3: P015 celah combo -> grid statistik (0..16px) ----
+            bp.tampilkan("P015", null);
+            Thread.sleep(800);
+            final int[] p015a = new int[2];
+            SwingUtilities.invokeAndWait(new Runnable() {
+                @Override public void run() {
+                    frameP.validate();
+                    try {
+                        java.lang.reflect.Field fC = tellink.boundary.HalamanStatistik.class
+                                .getDeclaredField("comboUkm");
+                        fC.setAccessible(true);
+                        javax.swing.JComboBox<?> combo = (javax.swing.JComboBox<?>) fC.get(p015);
+                        java.lang.reflect.Field fP = tellink.boundary.HalamanStatistik.class
+                                .getDeclaredField("panelAngka");
+                        fP.setAccessible(true);
+                        JPanel panelAngka = (JPanel) fP.get(p015);
+                        java.awt.Point pc = SwingUtilities.convertPoint(combo, 0, 0, p015);
+                        int bawahCombo = pc.y + combo.getHeight();
+                        if (panelAngka.getComponentCount() == 0) { p015a[0] = 999; return; }
+                        Component pertama = panelAngka.getComponent(0);
+                        java.awt.Point pf = SwingUtilities.convertPoint(pertama, 0, 0, p015);
+                        p015a[0] = pf.y - bawahCombo;
+                        p015a[1] = panelAngka.getComponentCount();
+                    } catch (Exception e) {
+                        galat.add("P015 reflect: " + e);
+                        p015a[0] = 999;
+                    }
+                }
+            });
+            cek("P015 celah combo UKM -> grid statistik >= 0 (terukur " + p015a[0] + ")",
+                    p015a[0] >= 0 && p015a[0] != 999);
+            cek("P015 celah combo UKM -> grid statistik <= 16px (terukur " + p015a[0] + ")",
+                    p015a[0] >= 0 && p015a[0] <= 16);
+
+            // ---- F5(b): keadaan memuat P015 terpasang sebelum fetch ----
+            final int[] p015Memuat = new int[1];
+            SwingUtilities.invokeAndWait(new Runnable() {
+                @Override public void run() {
+                    try {
+                        p015.refresh(null);
+                    } catch (Exception e) {
+                        galat.add("P015 refresh: " + e);
+                    }
+                    p015Memuat[0] = adaLabelMulai(p015, "Memuat statistik") ? 1 : 0;
+                }
+            });
+            cek("P015 keadaan memuat terpasang sebelum data selesai dimuat",
+                    p015Memuat[0] == 1);
+            Thread.sleep(800);
+
+            // ---- F5(b): P008 memuat + pemicu nonaktif selama fetch ----
+            bp.tampilkan("P008", null);
+            Thread.sleep(700);
+            final int[] p008a = new int[2];
+            SwingUtilities.invokeAndWait(new Runnable() {
+                @Override public void run() {
+                    frameP.validate();
+                    JButton muat = cariTombol(p008, "Muat Ulang");
+                    if (muat == null) { p008a[0] = -1; return; }
+                    muat.doClick();
+                    p008a[0] = !muat.isEnabled() ? 1 : 0;
+                    p008a[1] = adaLabelMulai(p008, "Memuat notifikasi") ? 1 : 0;
+                }
+            });
+            cek("P008 panel memuat terpasang saat Muat Ulang memicu fetch",
+                    p008a[1] == 1);
+            cek("P008 pemicu Muat Ulang nonaktif selama fetch",
+                    p008a[0] == 1);
+            Thread.sleep(900);
+            final int[] p008b = new int[2];
+            SwingUtilities.invokeAndWait(new Runnable() {
+                @Override public void run() {
+                    JButton muat = cariTombol(p008, "Muat Ulang");
+                    p008b[0] = (muat != null && muat.isEnabled()) ? 1 : 0;
+                    p008b[1] = adaLabelMulai(p008, "Memuat notifikasi") ? 0 : 1;
+                }
+            });
+            cek("P008 pemicu Muat Ulang aktif lagi setelah fetch selesai",
+                    p008b[0] == 1);
+            cek("P008 keadaan memuat hilang setelah data tampil",
+                    p008b[1] == 1);
+
+            SwingUtilities.invokeAndWait(new Runnable() {
+                @Override public void run() { frameP.dispose(); }
+            });
+        }
+    }
+
+    private static JButton cariTombol(Component akar, String teks) {
+        for (JButton b : kumpulkan(akar, JButton.class)) {
+            if (teks.equals(b.getText())) return b;
+        }
+        return null;
+    }
+
+    private static boolean adaLabelMulai(Component akar, String awalan) {
+        for (javax.swing.JLabel l : kumpulkan(akar, javax.swing.JLabel.class)) {
+            String t = l.getText();
+            if (t != null && t.startsWith(awalan)) return true;
+        }
+        return false;
     }
 
     private static Layar cari(List<Layar> list, String kode) {

@@ -125,7 +125,7 @@ public class HalamanNotifikasi extends Layar {
         });
         muatUlang.addActionListener(new java.awt.event.ActionListener() {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
-                muat();
+                muat(muatUlang);
             }
         });
         hapus.addActionListener(new java.awt.event.ActionListener() {
@@ -181,11 +181,15 @@ public class HalamanNotifikasi extends Layar {
     }
 
     private void muat() {
+        muat(null);
+    }
+
+    private void muat(java.awt.Component pemicu) {
         daftarPanel.removeAll();
         daftarPanel.add(Ui.keadaanMemuat("Memuat notifikasi..."));
         daftarPanel.revalidate();
         daftarPanel.repaint();
-        TugasLatar.jalankan(null, "memuat notifikasi",
+        TugasLatar.jalankan(pemicu, "memuat notifikasi",
                 new java.util.concurrent.Callable<java.util.List<Notifikasi>>() {
                     @Override public java.util.List<Notifikasi> call() throws Exception {
                         return NotifikasiController.daftarNotifikasi(app.sesi());
