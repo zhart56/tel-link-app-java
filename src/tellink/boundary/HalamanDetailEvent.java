@@ -37,34 +37,46 @@ public class HalamanDetailEvent extends Layar {
     @Override
     public void refresh(Object arg) throws java.sql.SQLException {
         final int eventId = arg instanceof Integer ? ((Integer) arg).intValue() : 0;
-        jalankan("memuat detail event", new Tugas() {
-            @Override public void jalankan() throws Exception {
-                EventDetail ev = EventController.getDetailEvent(eventId);
-                isi.removeAll();
-                if (ev == null) {
-                    JPanel kosong = Ui.kartu();
-                    kosong.setLayout(new BoxLayout(kosong, BoxLayout.Y_AXIS));
-                    JLabel j = Ui.judul("Halaman tidak ditemukan", 16f);
-                    j.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    kosong.add(j);
-                    isi.add(kosong);
-                } else {
-                    isi.add(kartuEvent(ev));
-                }
-                isi.add(Box.createVerticalStrut(14));
-                JPanel aksi = Ui.barisAlatRataKanan();
-                JButton kembali = Ui.tombolSekunder("Kembali ke Daftar Event");
-                kembali.addActionListener(new java.awt.event.ActionListener() {
-                    @Override public void actionPerformed(java.awt.event.ActionEvent e) {
-                        app.tampilkan("P006");
+        isi.removeAll();
+        isi.add(Ui.keadaanMemuat("Memuat detail event..."));
+        isi.revalidate();
+        isi.repaint();
+        TugasLatar.jalankan(null, "memuat detail event",
+                new java.util.concurrent.Callable<EventDetail>() {
+                    @Override public EventDetail call() throws Exception {
+                        return EventController.getDetailEvent(eventId);
+                    }
+                },
+                new TugasLatar.Hasil<EventDetail>() {
+                    @Override public void sukses(EventDetail ev) {
+                        isi.removeAll();
+                        if (ev == null) {
+                            JPanel kosong = Ui.kartu();
+                            kosong.setLayout(new BoxLayout(kosong, BoxLayout.Y_AXIS));
+                            JLabel j = Ui.judul("Halaman tidak ditemukan", 16f);
+                            j.setAlignmentX(Component.CENTER_ALIGNMENT);
+                            kosong.add(j);
+                            isi.add(kosong);
+                        } else {
+                            isi.add(kartuEvent(ev));
+                        }
+                        isi.add(Box.createVerticalStrut(14));
+                        JPanel aksi = Ui.barisAlatRataKanan();
+                        JButton kembali = Ui.tombolSekunder("Kembali ke Daftar Event");
+                        kembali.addActionListener(new java.awt.event.ActionListener() {
+                            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                                app.tampilkan("P006");
+                            }
+                        });
+                        aksi.add(kembali);
+                        isi.add(aksi);
+                        isi.revalidate();
+                        isi.repaint();
+                    }
+                    @Override public void galat(Exception e) {
+                        tangani("memuat detail event", e);
                     }
                 });
-                aksi.add(kembali);
-                isi.add(aksi);
-                isi.revalidate();
-                isi.repaint();
-            }
-        });
     }
 
     /** Kartu utama berisi detail event. */
