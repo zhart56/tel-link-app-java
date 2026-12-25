@@ -170,17 +170,38 @@ public class HalamanDetailUKM extends Layar {
         if (d.medsos.isEmpty()) {
             kontakKartu.add(Ui.teks("Belum ada tautan media sosial."));
         } else {
+            // Susunan vertikal: chip platform, lalu handle, lalu URL.
+            // Label membungkus mengikuti lebar kartu (dihitung dari lebar
+            // viewport saat render), bukan angka tebakan.
+            int lebarKartu = duaKolom
+                    ? Math.max(200, (int) (lebar * 0.35) - 40)
+                    : Math.max(200, lebar - 80);
             for (MediaSosial m : d.medsos) {
-                JPanel baris = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
+                JPanel baris = new JPanel();
                 baris.setOpaque(false);
-                baris.add(Ui.chip(m.platform, new Color(0x55, 0x5F, 0x6B)));
-                String urlTampil = m.url == null ? "" : m.url;
-                JLabel t = new JLabel((m.username == null ? "" : m.username)
-                        + (urlTampil.isEmpty() ? "" : "  —  " + urlTampil));
-                t.setForeground(Ui.MUTED);
-                t.setFont(Ui.font(12f));
-                baris.add(t);
+                baris.setLayout(new BoxLayout(baris, BoxLayout.Y_AXIS));
+                baris.setAlignmentX(Component.LEFT_ALIGNMENT);
+                JLabel chip = Ui.chip(m.platform, new Color(0x55, 0x5F, 0x6B));
+                chip.setAlignmentX(Component.LEFT_ALIGNMENT);
+                baris.add(chip);
+                baris.add(Box.createVerticalStrut(Ui.RUANG_4));
+                if (m.username != null && !m.username.trim().isEmpty()) {
+                    JLabel handle = Ui.teksBungkus(m.username.trim(), lebarKartu);
+                    handle.setFont(Ui.font(12f));
+                    handle.setForeground(Ui.MUTED);
+                    handle.setAlignmentX(Component.LEFT_ALIGNMENT);
+                    baris.add(handle);
+                    baris.add(Box.createVerticalStrut(2));
+                }
+                if (m.url != null && !m.url.trim().isEmpty()) {
+                    JLabel urlLbl = Ui.teksBungkus(m.url.trim(), lebarKartu);
+                    urlLbl.setFont(Ui.font(11.5f));
+                    urlLbl.setForeground(Ui.ABU_LEMBUT);
+                    urlLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
+                    baris.add(urlLbl);
+                }
                 kontakKartu.add(baris);
+                kontakKartu.add(Box.createVerticalStrut(Ui.RUANG_8));
             }
         }
 
