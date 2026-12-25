@@ -680,18 +680,14 @@ public class HalamanUtamaUKM extends Layar {
             super(teks);
             this.aktif = aktif;
             setFont(Ui.font(11.5f, Font.BOLD));
-            setForeground(aktif ? Ui.MERAH_GELAP : Ui.PUTIH);
+            setForeground(aktif ? Ui.MERAH_GELAP : Ui.MUTED);
             setContentAreaFilled(false);
             setBorderPainted(false);
             setFocusPainted(false);
             setOpaque(false);
             setBorder(BorderFactory.createEmptyBorder(7, 14, 7, 14));
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            // tinggi pil mengikuti font (minimum 32) agar teks tak terpotong
-            int lebar = super.getPreferredSize().width;
-            int tinggi = Math.max(28, super.getPreferredSize().height);
-            setPreferredSize(new Dimension(lebar, tinggi));
-            setMaximumSize(new Dimension(lebar, tinggi));
+            // biarkan layout manager (FlowLayout) yang menghitung ukuran alami
             addMouseListener(new java.awt.event.MouseAdapter() {
                 @Override public void mouseEntered(java.awt.event.MouseEvent e) {
                     hover = true;
@@ -709,12 +705,18 @@ public class HalamanUtamaUKM extends Layar {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
                     RenderingHints.VALUE_ANTIALIAS_ON);
             int w = getWidth(), h = getHeight();
-            g2.setColor(aktif ? Ui.PUTIH
-                    : (hover ? new Color(0xFF, 0xFF, 0xFF, 70)
-                            : new Color(0xFF, 0xFF, 0xFF, 40)));
+            Color latar;
+            if (aktif) {
+                latar = Ui.DANGER_SOFT;
+            } else if (hover) {
+                latar = new Color(0xF2, 0xF4, 0xF7);
+            } else {
+                latar = Ui.PUTIH;
+            }
+            g2.setColor(latar);
             g2.fillRoundRect(0, 0, w - 1, h - 1, h, h);
             if (!aktif) {
-                g2.setColor(new Color(0xFF, 0xFF, 0xFF, 90));
+                g2.setColor(Ui.BORDER);
                 g2.drawRoundRect(0, 0, w - 1, h - 1, h, h);
             }
             g2.setFont(getFont());
