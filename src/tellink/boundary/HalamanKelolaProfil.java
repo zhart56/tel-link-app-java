@@ -322,73 +322,82 @@ public class HalamanKelolaProfil extends Layar {
     }
 
     private void muatProfil() {
-        jalankan("memuat profil UKM", new Tugas() {
-            @Override public void jalankan() throws Exception {
-                if (!app.sesi().bolehPengurus()) {
-                    kolomNama.setText("Halaman ini hanya untuk Pengurus UKM.");
-                    return;
-                }
-                DashboardController.ProfilInfo info = DashboardController.bukaProfil(app.sesi());
-                // combo UKM dikelola
-                comboUkm.removeAllItems();
-                for (PengurusUKM p : app.sesi().pengurus()) {
-                    comboUkm.addItem(new UkPilihan(p.ukmId, p.namaUKM));
-                }
-                for (int i = 0; i < comboUkm.getItemCount(); i++) {
-                    UkPilihan u = (UkPilihan) comboUkm.getItemAt(i);
-                    if (u.ukmId == app.sesi().ukmAktif()) comboUkm.setSelectedIndex(i);
-                }
-                UKM ukm = info.ukm;
-                kolomNama.setText(ukm == null ? "-" : ukm.namaUKM);
-                comboBidang.removeAllItems();
-                if (ukm != null) comboBidang.addItem(ukm.bidangKegiatan);
-                for (String b : info.bidangList) {
-                    if (ukm == null || !b.equals(ukm.bidangKegiatan)) comboBidang.addItem(b);
-                }
-                kolomDeskripsi.setText(ukm == null || ukm.deskripsi == null ? "" : ukm.deskripsi);
-                kolomKontak.setText(ukm == null || ukm.kontakPengurus == null ? "" : ukm.kontakPengurus);
-                comboStatus.setSelectedItem(ukm == null ? "Buka" : ukm.statusRekrutmen());
-                // FR-04/FR-07: profil = Ketua; media sosial = Ketua+Pengurus.
-                boolean bolehUbahProfil = app.sesi().bolehUbahProfil();
-                boolean bolehMedsos = app.sesi().bolehUbahMedsos();
-                tombolSimpanProfil.setEnabled(bolehUbahProfil);
-                tombolTambahMedsos.setEnabled(bolehMedsos);
-                labelHak.setText(bolehUbahProfil ? " "
-                        : "Profil organisasi hanya dapat diubah oleh "
-                          + "Ketua UKM (admin utama).");
-                labelHakMedsos.setText(bolehMedsos ? " "
-                        : "Media sosial hanya dapat dikelola oleh Ketua dan "
-                          + "Pengurus UKM.");
-            }
-        });
+        if (!app.sesi().bolehPengurus()) {
+            kolomNama.setText("Halaman ini hanya untuk Pengurus UKM.");
+            return;
+        }
+        TugasLatar.jalankan(null, "memuat profil UKM",
+                new java.util.concurrent.Callable<DashboardController.ProfilInfo>() {
+                    @Override public DashboardController.ProfilInfo call() throws Exception {
+                        return DashboardController.bukaProfil(app.sesi());
+                    }
+                },
+                new TugasLatar.Hasil<DashboardController.ProfilInfo>() {
+                    @Override public void sukses(DashboardController.ProfilInfo info) {
+                        comboUkm.removeAllItems();
+                        for (PengurusUKM p : app.sesi().pengurus()) {
+                            comboUkm.addItem(new UkPilihan(p.ukmId, p.namaUKM));
+                        }
+                        for (int i = 0; i < comboUkm.getItemCount(); i++) {
+                            UkPilihan u = (UkPilihan) comboUkm.getItemAt(i);
+                            if (u.ukmId == app.sesi().ukmAktif()) comboUkm.setSelectedIndex(i);
+                        }
+                        UKM ukm = info.ukm;
+                        kolomNama.setText(ukm == null ? "-" : ukm.namaUKM);
+                        comboBidang.removeAllItems();
+                        if (ukm != null) comboBidang.addItem(ukm.bidangKegiatan);
+                        for (String b : info.bidangList) {
+                            if (ukm == null || !b.equals(ukm.bidangKegiatan)) comboBidang.addItem(b);
+                        }
+                        kolomDeskripsi.setText(ukm == null || ukm.deskripsi == null ? "" : ukm.deskripsi);
+                        kolomKontak.setText(ukm == null || ukm.kontakPengurus == null ? "" : ukm.kontakPengurus);
+                        comboStatus.setSelectedItem(ukm == null ? "Buka" : ukm.statusRekrutmen());
+                        boolean bolehUbahProfil = app.sesi().bolehUbahProfil();
+                        boolean bolehMedsos = app.sesi().bolehUbahMedsos();
+                        tombolSimpanProfil.setEnabled(bolehUbahProfil);
+                        tombolTambahMedsos.setEnabled(bolehMedsos);
+                        labelHak.setText(bolehUbahProfil ? " "
+                                : "Profil organisasi hanya dapat diubah oleh "
+                                  + "Ketua UKM (admin utama).");
+                        labelHakMedsos.setText(bolehMedsos ? " "
+                                : "Media sosial hanya dapat dikelola oleh Ketua dan "
+                                  + "Pengurus UKM.");
+                    }
+                    @Override public void galat(Exception e) {
+                        tangani("memuat profil UKM", e);
+                    }
+                });
     }
 
     private void muatMedsos() {
-        jalankan("memuat media sosial", new Tugas() {
-            @Override public void jalankan() throws Exception {
-                if (!app.sesi().bolehPengurus()) return;
-                java.util.List<MediaSosial> daftar = DashboardController.daftarMedsos(app.sesi());
-                daftarMedsos.removeAll();
-                idMedsos.clear();
-                if (daftar.isEmpty()) {
-                    JPanel kosong = Ui.kartu();
-                    kosong.setLayout(new BoxLayout(kosong, BoxLayout.Y_AXIS));
-                    JLabel l = Ui.teks("Belum ada tautan media sosial.");
-                    l.setForeground(Ui.ABU_TEKS);
-                    l.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    kosong.add(l);
-                    daftarMedsos.add(kosong);
-                } else {
-                    for (MediaSosial m : daftar) {
-                        idMedsos.add(Integer.valueOf(m.mediaSosialId));
-                        daftarMedsos.add(kartuMedsos(m));
-                        daftarMedsos.add(Box.createVerticalStrut(8));
+        if (!app.sesi().bolehPengurus()) return;
+        TugasLatar.jalankan(null, "memuat media sosial",
+                new java.util.concurrent.Callable<java.util.List<MediaSosial>>() {
+                    @Override public java.util.List<MediaSosial> call() throws Exception {
+                        return DashboardController.daftarMedsos(app.sesi());
                     }
-                }
-                daftarMedsos.revalidate();
-                daftarMedsos.repaint();
-            }
-        });
+                },
+                new TugasLatar.Hasil<java.util.List<MediaSosial>>() {
+                    @Override public void sukses(java.util.List<MediaSosial> daftar) {
+                        daftarMedsos.removeAll();
+                        idMedsos.clear();
+                        if (daftar.isEmpty()) {
+                            daftarMedsos.add(Ui.keadaanKosong("Belum ada tautan media sosial",
+                                    "Belum ada tautan media sosial.", null, null));
+                        } else {
+                            for (MediaSosial m : daftar) {
+                                idMedsos.add(Integer.valueOf(m.mediaSosialId));
+                                daftarMedsos.add(kartuMedsos(m));
+                                daftarMedsos.add(Box.createVerticalStrut(8));
+                            }
+                        }
+                        daftarMedsos.revalidate();
+                        daftarMedsos.repaint();
+                    }
+                    @Override public void galat(Exception e) {
+                        tangani("memuat media sosial", e);
+                    }
+                });
     }
 
     /** Kartu satu tautan media sosial. */
