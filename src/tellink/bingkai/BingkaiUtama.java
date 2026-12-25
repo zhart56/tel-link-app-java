@@ -158,7 +158,7 @@ public class BingkaiUtama extends JFrame implements Aplikasi {
         PanelSidebar sisi = new PanelSidebar();
         sisi.setPreferredSize(new Dimension(Ui.LEBAR_SIDEBAR, 0));
         sisi.setLayout(new BoxLayout(sisi, BoxLayout.Y_AXIS));
-        sisi.setBorder(BorderFactory.createEmptyBorder(16, 14, 12, 14));
+        sisi.setBorder(BorderFactory.createEmptyBorder(20, 14, 12, 14));
 
         // ---- logo ----
         JPanel logo = new JPanel();
@@ -168,7 +168,7 @@ public class BingkaiUtama extends JFrame implements Aplikasi {
 
         JLabel monogram = new JLabel("TL", SwingConstants.CENTER);
         monogram.setFont(Ui.font(15f, Font.BOLD));
-        monogram.setForeground(Ui.MERAH_TELKOM);
+        monogram.setForeground(Ui.PRIMARY);
 
         PanelBulat kotakLogo = new PanelBulat(14);
         kotakLogo.setLayout(new BorderLayout());
@@ -182,11 +182,11 @@ public class BingkaiUtama extends JFrame implements Aplikasi {
         judulLogo.setLayout(new BoxLayout(judulLogo, BoxLayout.Y_AXIS));
         JLabel namaLogo = new JLabel("Tel-Link");
         namaLogo.setFont(Ui.font(18f, Font.BOLD));
-        namaLogo.setForeground(Ui.PUTIH);
+        namaLogo.setForeground(Ui.SIDEBAR_TEKS);
         judulLogo.add(namaLogo);
         JLabel subLogo = new JLabel("Kampus Aktif • Semangat Baru");
         subLogo.setFont(Ui.font(10f));
-        subLogo.setForeground(new Color(0xFF, 0xD5, 0xDD));
+        subLogo.setForeground(Ui.SIDEBAR_MUTED);
         judulLogo.add(subLogo);
 
         logo.add(kotakLogo);
@@ -255,7 +255,7 @@ public class BingkaiUtama extends JFrame implements Aplikasi {
         JLabel versi = new JLabel("Tel-Link v1.0 · Kampus Aktif",
                 SwingConstants.CENTER);
         versi.setFont(Ui.font(9.5f));
-        versi.setForeground(new Color(0xFF, 0xD5, 0xDD));
+        versi.setForeground(Ui.SIDEBAR_MUTED);
         versi.setAlignmentX(JLabel.CENTER_ALIGNMENT);
         versi.setPreferredSize(new Dimension(LEBAR_MENU, 14));
         versi.setMinimumSize(new Dimension(LEBAR_MENU, 14));
@@ -295,11 +295,11 @@ public class BingkaiUtama extends JFrame implements Aplikasi {
         info.setOpaque(false);
         info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
 
-        labelPengguna.setForeground(Ui.PUTIH);
+        labelPengguna.setForeground(Ui.SIDEBAR_TEKS);
         labelPengguna.setFont(Ui.font(12.5f, Font.BOLD));
         info.add(labelPengguna);
         info.add(Box.createVerticalStrut(2));
-        labelPeran.setForeground(new Color(0xFF, 0xD5, 0xDD));
+        labelPeran.setForeground(Ui.SIDEBAR_MUTED);
         labelPeran.setFont(Ui.font(10f));
         info.add(labelPeran);
 
@@ -311,8 +311,8 @@ public class BingkaiUtama extends JFrame implements Aplikasi {
     /** Judul kelompok menu di sidebar. */
     private JLabel heading(String teks) {
         JLabel l = new JLabel(teks);
-        l.setFont(Ui.font(9.5f, Font.BOLD));
-        l.setForeground(new Color(0xFF, 0xC2, 0xCC));
+        l.setFont(Ui.font(10.5f, Font.BOLD));
+        l.setForeground(Ui.SIDEBAR_MUTED);
         l.setBorder(BorderFactory.createEmptyBorder(9, 12, 5, 0));
         l.setAlignmentX(JLabel.CENTER_ALIGNMENT);
         l.setPreferredSize(new Dimension(LEBAR_MENU, 28));
@@ -375,7 +375,7 @@ public class BingkaiUtama extends JFrame implements Aplikasi {
         atas.setBackground(Ui.PUTIH);
         atas.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, Ui.ABU_GARIS),
-                BorderFactory.createEmptyBorder(13, 24, 13, 24)));
+                BorderFactory.createEmptyBorder(14, 24, 14, 24)));
 
         JPanel kiriJudul = new JPanel();
         kiriJudul.setOpaque(false);
@@ -386,8 +386,8 @@ public class BingkaiUtama extends JFrame implements Aplikasi {
                 labelJudul.getPreferredSize().height));
         labelJudul.setAlignmentX(Component.LEFT_ALIGNMENT);
         kiriJudul.add(labelJudul);
-        labelSubjudul.setFont(Ui.font(12f));
-        labelSubjudul.setForeground(Ui.ABU_TEKS);
+        labelSubjudul.setFont(Ui.font(12.5f));
+        labelSubjudul.setForeground(Ui.MUTED);
         labelSubjudul.setMaximumSize(new Dimension(Integer.MAX_VALUE,
                 labelSubjudul.getPreferredSize().height));
         labelSubjudul.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -556,11 +556,11 @@ public class BingkaiUtama extends JFrame implements Aplikasi {
                 Ui.TombolModern m = (Ui.TombolModern) b;
                 m.setTitikAktif(aktif);
                 if (aktif) {
-                    m.setWarnaLatar(Ui.PUTIH);
-                    m.setWarnaTeks(Ui.MERAH_GELAP);
+                    m.setWarnaLatar(Ui.PRIMARY);
+                    m.setWarnaTeks(Ui.PUTIH);
                 } else {
                     m.setWarnaLatar(new Color(0x00, 0x00, 0x00, 0));
-                    m.setWarnaTeks(new Color(0xFF, 0xFF, 0xFF));
+                    m.setWarnaTeks(Ui.SIDEBAR_TEKS);
                 }
             }
         }
@@ -750,7 +750,7 @@ public class BingkaiUtama extends JFrame implements Aplikasi {
             int w = getWidth();
             int h = getHeight();
             g2.setPaint(new java.awt.GradientPaint(
-                    0, 0, Ui.MERAH_PEKAT, 0, h, Ui.MERAH_TERANG));
+                    0, 0, Ui.MERAH_PEKAT, 0, h, Ui.MERAH_SIDEBAR));
             g2.fillRect(0, 0, w, h);
             g2.dispose();
             super.paintComponent(g);
