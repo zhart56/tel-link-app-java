@@ -596,6 +596,8 @@ public class HalamanPertanyaanSurvey extends Layar {
             r[i].setOpaque(false);
             r[i].setFocusPainted(false);
             r[i].setActionCommand(teks[i]);
+            r[i].setPreferredSize(new Dimension(0, 36));
+            r[i].setMinimumSize(new Dimension(0, 36));
             grup.add(r[i]);
         }
         return r;
@@ -607,6 +609,8 @@ public class HalamanPertanyaanSurvey extends Layar {
         c.setFont(Ui.font(13.5f));
         c.setOpaque(false);
         c.setFocusPainted(false);
+        c.setPreferredSize(new Dimension(0, 36));
+        c.setMinimumSize(new Dimension(0, 36));
         return c;
     }
 
