@@ -41,7 +41,7 @@ public class HalamanNotifikasi extends Layar {
 
         JButton tandai = Ui.tombolSekunder("Tandai Dibaca");
         JButton semua = Ui.tombolSekunder("Tandai Semua Dibaca");
-        JButton muatUlang = Ui.tombol("Muat Ulang");
+        JButton muatUlang = Ui.tombolSekunder("Muat Ulang");
         JButton hapus = Ui.tombolSekunder("Hapus Notifikasi");
         JButton hapusSemua = Ui.tombolSekunder("Hapus Semua");
 
@@ -211,7 +211,9 @@ public class HalamanNotifikasi extends Layar {
         }
 
         // ikon lonceng dalam kotak pink (gaya referensi desain)
-        JComponent kotakIkon = Ui.kotakIkon(Ui.ikonLonceng(Ui.MERAH_TELKOM, 20), 46);
+        String kategoriIkon = n.kategori == null ? "Sistem" : n.kategori;
+        JComponent kotakIkon = Ui.kotakIkon(
+                Ui.ikonLonceng(warnaKategori(kategoriIkon), 20), 46);
 
         // penanda belum dibaca
         JPanel titik = new JPanel();
