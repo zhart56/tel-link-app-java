@@ -243,7 +243,7 @@ public class HalamanNotifikasi extends Layar {
         if (!n.dibaca) {
             JLabel dot = new JLabel("●");
             dot.setFont(Ui.font(13f));
-            dot.setForeground(Ui.MERAH_MUDA);
+            dot.setForeground(Ui.MERAH_TELKOM);
             titik.add(dot);
         } else {
             titik.add(Box.createVerticalStrut(13));

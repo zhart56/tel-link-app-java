@@ -529,7 +529,7 @@ public class HalamanUtamaUKM extends Layar {
             LabelPil kategori = new LabelPil(u.bidangKegiatan == null
                     ? "UKM" : u.bidangKegiatan, Ui.PUTIH, gelap(dasar),
                     10.5f, 5, 4, 11);
-            kategori.setMaximumSize(kategori.getPreferredSize());
+            kategori.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
             barisAtas.add(kategori, BorderLayout.WEST);
 
             // Status memakai pil solid seperti kategori agar terbaca jelas:
@@ -538,7 +538,7 @@ public class HalamanUtamaUKM extends Layar {
             LabelPil status = new LabelPil("Rekrutmen " + u.statusRekrutmen(),
                     buka ? Ui.PUTIH : new Color(0x00, 0x00, 0x00, 150),
                     buka ? Ui.MERAH_GELAP : Ui.PUTIH, 10.5f, 5, 10, 11);
-            status.setMaximumSize(status.getPreferredSize());
+            status.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
             barisAtas.add(status, BorderLayout.EAST);
             add(barisAtas);
 

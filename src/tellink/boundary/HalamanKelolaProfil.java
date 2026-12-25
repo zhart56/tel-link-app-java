@@ -176,27 +176,27 @@ public class HalamanKelolaProfil extends Layar {
         form.add(Ui.labelKecil("UKM yang dikelola"));
         form.add(Box.createVerticalStrut(4));
         form.add(comboUkm);
-        form.add(Box.createVerticalStrut(10));
+        form.add(Box.createVerticalStrut(6));
         form.add(Ui.labelKecil("Nama UKM"));
         form.add(Box.createVerticalStrut(4));
         form.add(kolomNama);
-        form.add(Box.createVerticalStrut(10));
+        form.add(Box.createVerticalStrut(6));
         form.add(Ui.labelKecil("Bidang Kegiatan"));
         form.add(Box.createVerticalStrut(4));
         form.add(comboBidang);
-        form.add(Box.createVerticalStrut(10));
+        form.add(Box.createVerticalStrut(6));
         form.add(Ui.labelKecil("Deskripsi"));
         form.add(Box.createVerticalStrut(4));
         form.add(kolomDeskripsi);
-        form.add(Box.createVerticalStrut(10));
+        form.add(Box.createVerticalStrut(6));
         form.add(Ui.labelKecil("Kontak Pengurus"));
         form.add(Box.createVerticalStrut(4));
         form.add(kolomKontak);
-        form.add(Box.createVerticalStrut(10));
+        form.add(Box.createVerticalStrut(6));
         form.add(Ui.labelKecil("Status Rekrutmen"));
         form.add(Box.createVerticalStrut(4));
         form.add(comboStatus);
-        form.add(Box.createVerticalStrut(12));
+        form.add(Box.createVerticalStrut(8));
         JButton simpan = tombolSimpanProfil;
         simpan.setPreferredSize(new Dimension(190, 42));
         simpan.setMaximumSize(new Dimension(190, 42));
@@ -231,7 +231,7 @@ public class HalamanKelolaProfil extends Layar {
         labelHak.setFont(Ui.font(11.5f));
         labelHak.setForeground(Ui.ABU_TEKS);
         bungkus.add(labelHak);
-        bungkus.add(Box.createVerticalStrut(16));
+        bungkus.add(Box.createVerticalStrut(8));
         form.setAlignmentX(Component.LEFT_ALIGNMENT);
         bungkus.add(form);
 
@@ -274,15 +274,15 @@ public class HalamanKelolaProfil extends Layar {
         form.add(Ui.labelKecil("Platform"));
         form.add(Box.createVerticalStrut(4));
         form.add(comboPlatform);
-        form.add(Box.createVerticalStrut(10));
+        form.add(Box.createVerticalStrut(6));
         form.add(Ui.labelKecil("Username"));
         form.add(Box.createVerticalStrut(4));
         form.add(kolomUsername);
-        form.add(Box.createVerticalStrut(10));
+        form.add(Box.createVerticalStrut(6));
         form.add(Ui.labelKecil("URL"));
         form.add(Box.createVerticalStrut(4));
         form.add(kolomUrl);
-        form.add(Box.createVerticalStrut(12));
+        form.add(Box.createVerticalStrut(8));
 
         JButton tambah = tombolTambahMedsos;
         tambah.addActionListener(new java.awt.event.ActionListener() {

@@ -680,8 +680,8 @@ public class HalamanLogin extends JFrame {
 
         panelKredensial.add(jarak(8));
         tombolBukaDaftar.setText(
-                "<html><div style='width:400px'>Belum punya akun? Daftar di sini</div></html>");
-        tombolBukaDaftar.setMaximumSize(new Dimension(440, 28));
+                "<html><div style='width:360px'>Belum punya akun? Daftar di sini</div></html>");
+        tombolBukaDaftar.setMaximumSize(new Dimension(400, 28));
         panelKredensial.add(tombolBukaDaftar);
 
         // --- isi Daftar Akun ---
@@ -786,15 +786,14 @@ public class HalamanLogin extends JFrame {
         kartu.setMaximumSize(new Dimension(440, Integer.MAX_VALUE));
         kartu.add(jarak(16));
         JLabel catatan = new JLabel(
-                "<html><div style='width:400px;text-align:center'>"
+                "<html><div style='width:360px;text-align:center'>"
                 + "Dengan masuk, kamu menyetujui Ketentuan Layanan Tel-Link · Kampus Aktif"
                 + "</div></html>");
         catatan.setMaximumSize(new Dimension(440, Integer.MAX_VALUE));
         catatan.setFont(Ui.font(12.5f));
         catatan.setForeground(Ui.ABU_LEMBUT);
         catatan.setHorizontalAlignment(SwingConstants.CENTER);
-        catatan.setAlignmentX(Component.LEFT_ALIGNMENT);
-        catatan.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
+        catatan.setAlignmentX(Component.CENTER_ALIGNMENT);
         kartu.add(catatan);
         kartu.add(jarak(14));
         kartu.add(panelBawah());

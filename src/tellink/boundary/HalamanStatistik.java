@@ -245,7 +245,7 @@ public class HalamanStatistik extends Layar {
 
         kartu.add(kiri, BorderLayout.CENTER);
         // catatan menempel pada kartu engagement, terbungkus penuh
-        JLabel lblCatatanKartu = Ui.teksBungkus(catatan, 520);
+        JLabel lblCatatanKartu = Ui.teksBungkus(catatan, 420);
         lblCatatanKartu.setFont(Ui.font(11f));
         lblCatatanKartu.setForeground(Ui.ABU_TEKS);
         lblCatatanKartu.setAlignmentX(Component.LEFT_ALIGNMENT);
