@@ -66,7 +66,7 @@ public class HalamanLogin extends JFrame {
     private final JButton tombolDaftar = Ui.tombol("Daftar Sekarang");
     private final JButton tombolKembaliLogin = Ui.tombolSekunder("Kembali ke Login");
     private final JButton tombolBukaDaftar =
-            Ui.tombolSekunder("Belum punya akun? Daftar di sini");
+            new JButton("Belum punya akun? Daftar di sini");
     private final JPanel panelDaftar = new PanelIsi();
     private final JTextField kolomDaftarNama =
             Ui.kolom(18, TINGGI_KOLOM, FONT_KOLOM);
@@ -217,14 +217,24 @@ public class HalamanLogin extends JFrame {
         tombolDemo.setFont(Ui.font(13f, Font.BOLD));
 
         // "Belum punya akun? Daftar di sini" sebagai teks-link tenang (bukan kotak outline)
+        tombolBukaDaftar.setUI(new javax.swing.plaf.basic.BasicButtonUI());
         tombolBukaDaftar.setContentAreaFilled(false);
         tombolBukaDaftar.setBorderPainted(false);
         tombolBukaDaftar.setFocusPainted(false);
         tombolBukaDaftar.setOpaque(false);
-        tombolBukaDaftar.setForeground(Ui.MERAH_TELKOM);
+        tombolBukaDaftar.setForeground(Ui.LABEL);
         tombolBukaDaftar.setFont(Ui.font(13f));
         tombolBukaDaftar.setCursor(java.awt.Cursor.getPredefinedCursor(
                 java.awt.Cursor.HAND_CURSOR));
+        tombolBukaDaftar.setBorder(BorderFactory.createEmptyBorder(4, 0, 4, 0));
+        tombolBukaDaftar.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override public void mouseEntered(java.awt.event.MouseEvent e) {
+                tombolBukaDaftar.setForeground(Ui.MERAH_TELKOM);
+            }
+            @Override public void mouseExited(java.awt.event.MouseEvent e) {
+                tombolBukaDaftar.setForeground(Ui.LABEL);
+            }
+        });
         int tinggiDemo = Math.max(46, tombolDemo.getPreferredSize().height);
         tombolDemo.setPreferredSize(new Dimension(0, tinggiDemo));
         tombolDemo.setMinimumSize(new Dimension(0, tinggiDemo));
@@ -500,9 +510,6 @@ public class HalamanLogin extends JFrame {
         wadahForm.add(kolomForm);
         wadahForm.add(Box.createHorizontalGlue());
         panel.add(wadahForm);
-        panel.add(jarak(14));
-        panel.add(panelBawah());
-        panel.add(Box.createVerticalGlue());
 
         return panel;
     }
@@ -783,6 +790,8 @@ public class HalamanLogin extends JFrame {
         catatan.setAlignmentX(Component.LEFT_ALIGNMENT);
         catatan.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
         kartu.add(catatan);
+        kartu.add(jarak(14));
+        kartu.add(panelBawah());
 
         return kartu;
     }
