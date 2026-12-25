@@ -62,7 +62,7 @@ public class FormulirPendaftaran extends Layar {
     private final JLabel ringkasan = kotakInfo();
     private final JLabel judulUKM = new JLabel(" ");
 
-    private final JPanel navigasi = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+    private final JPanel navigasi = new JPanel(new BorderLayout(8, 0));
     private final JButton kiri = Ui.tombolSekunder("< Sebelumnya");
     private final JButton kanan = Ui.tombol("Lanjut >");
     private final JButton kirim = Ui.tombol("Kirim Pendaftaran");
@@ -90,7 +90,7 @@ public class FormulirPendaftaran extends Layar {
         // ----- langkah 1: data diri -----
         JPanel satu = Ui.kartu();
         satu.setLayout(new BoxLayout(satu, BoxLayout.Y_AXIS));
-        satu.add(judulLangkah("Langkah 1 dari 3 - Data Diri"));
+        satu.add(judulLangkah("Data Diri"));
         satu.add(baris("Nama", labelNama));
         satu.add(baris("NIM", labelNim));
         satu.add(baris("Fakultas", labelFakultas));
@@ -104,7 +104,7 @@ public class FormulirPendaftaran extends Layar {
         gulungMotivasi.setPreferredSize(AREA);
         JPanel dua = Ui.kartu();
         dua.setLayout(new BoxLayout(dua, BoxLayout.Y_AXIS));
-        dua.add(judulLangkah("Langkah 2 dari 3 - Motivasi"));
+        dua.add(judulLangkah("Motivasi"));
         dua.add(baris("Ceritakan alasan ingin bergabung", gulungMotivasi));
         dua.add(keterangan("Tuliskan singkat saja (2-4 kalimat)."));
         panelLangkah.add(dua, "2");
@@ -112,7 +112,7 @@ public class FormulirPendaftaran extends Layar {
         // ----- langkah 3: konfirmasi -----
         JPanel tiga = Ui.kartu();
         tiga.setLayout(new BoxLayout(tiga, BoxLayout.Y_AXIS));
-        tiga.add(judulLangkah("Langkah 3 dari 3 - Konfirmasi"));
+        tiga.add(judulLangkah("Konfirmasi"));
         tiga.add(ringkasan);
         tiga.add(keterangan("Dengan menekan tombol Kirim, data pendaftaran disimpan"
                 + "<br>dengan status awal <b>Menunggu Verifikasi</b> dan Pengurus UKM"
@@ -149,9 +149,16 @@ public class FormulirPendaftaran extends Layar {
         panelProgress.add(progress);
 
         navigasi.setOpaque(false);
-        navigasi.add(kiri);
-        navigasi.add(kanan);
-        navigasi.add(kirim);
+        navigasi.setBorder(BorderFactory.createEmptyBorder(Ui.RUANG_8, 0, 0, 0));
+        JPanel navKiri = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        navKiri.setOpaque(false);
+        navKiri.add(kiri);
+        navigasi.add(navKiri, BorderLayout.WEST);
+        JPanel navKanan = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        navKanan.setOpaque(false);
+        navKanan.add(kanan);
+        navKanan.add(kirim);
+        navigasi.add(navKanan, BorderLayout.EAST);
 
         JPanel tengah = new JPanel(new BorderLayout(0, 10));
         tengah.setBackground(Ui.ABU_LATAR);
@@ -327,12 +334,12 @@ public class FormulirPendaftaran extends Layar {
     /** Kotak nilai baca-saja (abu muda, bergaris) — meniru input terisi. */
     private static JLabel kotakNilai(String teks) {
         JLabel l = new JLabel(teks);
-        l.setFont(Ui.font(13f));
-        l.setForeground(TEKS_GELAP);
-        l.setBackground(Ui.ABU_SOFT);
+        l.setFont(Ui.font(13f, Font.ITALIC));
+        l.setForeground(Ui.ABU_TEKS);
+        l.setBackground(new Color(0xEE, 0xEE, 0xEE));
         l.setOpaque(true);
         l.setBorder(BorderFactory.createCompoundBorder(
-                new Ui.RoundBorder(Ui.ABU_GARIS, 10, 1),
+                new Ui.RoundBorder(new Color(0xC9, 0xCD, 0xD3), 10, 1),
                 BorderFactory.createEmptyBorder(9, 12, 9, 12)));
         l.setPreferredSize(KOTAK);
         return l;

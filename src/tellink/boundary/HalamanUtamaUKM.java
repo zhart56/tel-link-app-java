@@ -64,9 +64,9 @@ public class HalamanUtamaUKM extends Layar {
 
         pasangPetunjuk(kolomCari);
         kolomCari.setToolTipText("Cari nama UKM atau bidang kegiatan (FR-11)");
-        kolomCari.setPreferredSize(new Dimension(0, 46));
-        kolomCari.setMinimumSize(new Dimension(0, 46));
-        kolomCari.setMaximumSize(new Dimension(Integer.MAX_VALUE, 46));
+        kolomCari.setPreferredSize(new Dimension(0, 40));
+        kolomCari.setMinimumSize(new Dimension(0, 40));
+        kolomCari.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
 
         chipPanel.setOpaque(false);
         chipPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -112,7 +112,7 @@ public class HalamanUtamaUKM extends Layar {
     private JPanel hero() {
         JPanel hero = new PanelHeroBulat();
         hero.setLayout(new BoxLayout(hero, BoxLayout.Y_AXIS));
-        hero.setBorder(BorderFactory.createEmptyBorder(22, 26, 22, 26));
+        hero.setBorder(BorderFactory.createEmptyBorder(Ui.RUANG_8, Ui.RUANG_16, Ui.RUANG_8, Ui.RUANG_16));
         hero.setAlignmentX(Component.LEFT_ALIGNMENT);
         // tanpa penjepit tinggi: isi hero mengikuti font agar chip/pil
         // tidak terpotong pada tampilan ber-DPI tinggi
@@ -122,48 +122,63 @@ public class HalamanUtamaUKM extends Layar {
         eyebrow.setAlignmentX(Component.LEFT_ALIGNMENT);
         hero.add(eyebrow);
 
-        hero.add(Box.createVerticalStrut(12));
+        hero.add(Box.createVerticalStrut(Ui.RUANG_4));
 
         JLabel judul = new JLabel("Jelajahi UKM");
-        judul.setFont(Ui.font(26f, Font.BOLD));
+        judul.setFont(Ui.font(18f, Font.BOLD));
         judul.setForeground(Ui.PUTIH);
         judul.setAlignmentX(Component.LEFT_ALIGNMENT);
         hero.add(judul);
 
         JLabel sub = new JLabel(
                 "Temukan komunitasmu. Gabung, latihan, dan naik level bareng!");
-        sub.setFont(Ui.font(13f));
+        sub.setFont(Ui.font(12.5f));
         sub.setForeground(new Color(0xFF, 0xE2, 0xE8));
         sub.setAlignmentX(Component.LEFT_ALIGNMENT);
         hero.add(sub);
 
-        hero.add(Box.createVerticalStrut(16));
+        hero.add(Box.createVerticalStrut(Ui.RUANG_4));
 
         JPanel barisCari = new JPanel();
         barisCari.setOpaque(false);
         barisCari.setLayout(new BoxLayout(barisCari, BoxLayout.X_AXIS));
         barisCari.setAlignmentX(Component.LEFT_ALIGNMENT);
-        barisCari.setMaximumSize(new Dimension(Integer.MAX_VALUE, 46));
+        barisCari.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
 
         barisCari.add(kolomCari);
         barisCari.add(Box.createHorizontalStrut(10));
 
-        JButton cari = Ui.tombolSekunder("Cari");
+        JButton cari = Ui.tombol("Cari");
         if (cari instanceof Ui.TombolModern) {
             ((Ui.TombolModern) cari).setPil(true);
         }
-        cari.setPreferredSize(new Dimension(96, 46));
-        cari.setMinimumSize(new Dimension(96, 46));
-        cari.setMaximumSize(new Dimension(96, 46));
+        cari.setPreferredSize(new Dimension(88, 40));
+        cari.setMinimumSize(new Dimension(88, 40));
+        cari.setMaximumSize(new Dimension(88, 40));
         cari.addActionListener(new java.awt.event.ActionListener() {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
-                muat();
+                TugasLatar.jalankan(cari, "memuat daftar UKM",
+                        new java.util.concurrent.Callable<Void>() {
+                            @Override public Void call() throws Exception {
+                                javax.swing.SwingUtilities.invokeAndWait(
+                                        new Runnable() {
+                                            @Override public void run() { muat(); }
+                                        });
+                                return null;
+                            }
+                        },
+                        new TugasLatar.Hasil<Void>() {
+                            @Override public void sukses(Void nilai) { }
+                            @Override public void galat(Exception e) {
+                                tangani("memuat daftar UKM", e);
+                            }
+                        });
             }
         });
         barisCari.add(cari);
 
         hero.add(barisCari);
-        hero.add(Box.createVerticalStrut(12));
+        hero.add(Box.createVerticalStrut(Ui.RUANG_4));
         hero.add(chipPanel);
         return hero;
     }
@@ -238,7 +253,16 @@ public class HalamanUtamaUKM extends Layar {
     private void perbaruiDaftar() {
         wadahKartu.removeAll();
         if (daftarUkm.isEmpty()) {
-            wadahKartu.add(kosong(), BorderLayout.CENTER);
+            wadahKartu.add(Ui.keadaanKosong("Belum ada UKM yang cocok",
+                    "Coba kata kunci lain atau pilih kategori berbeda.",
+                    "Tampilkan Semua", new java.awt.event.ActionListener() {
+                        @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                            kolomCari.setText(PETUNJUK);
+                            kolomCari.setForeground(Ui.ABU_LEMBUT);
+                            bidangAktif = "Semua";
+                            muat();
+                        }
+                    }), BorderLayout.CENTER);
             labelInfo.setText("0 UKM ditemukan");
         } else {
             JPanel grid = new JPanel(new GridLayout(0, 3, 16, 16));
@@ -547,7 +571,7 @@ public class HalamanUtamaUKM extends Layar {
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             // tinggi pil mengikuti font (minimum 32) agar teks tak terpotong
             int lebar = super.getPreferredSize().width;
-            int tinggi = Math.max(32, super.getPreferredSize().height);
+            int tinggi = Math.max(28, super.getPreferredSize().height);
             setPreferredSize(new Dimension(lebar, tinggi));
             setMaximumSize(new Dimension(lebar, tinggi));
             addMouseListener(new java.awt.event.MouseAdapter() {

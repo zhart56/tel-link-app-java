@@ -29,6 +29,8 @@ public final class AmbangLogin {
         tellink.util.MigrasiBasisData.terapkan();
         final String folder = args.length > 0 ? args[0] : "screenshots";
         new File(folder).mkdirs();
+        final int wFrame = args.length >= 3 ? Integer.parseInt(args[1]) : 0;
+        final int hFrame = args.length >= 3 ? Integer.parseInt(args[2]) : 0;
 
         SwingUtilities.invokeAndWait(new Runnable() {
             @Override public void run() {
@@ -36,6 +38,9 @@ public final class AmbangLogin {
                     loginRef = new HalamanLogin(new Sesi(), new Runnable() {
                         @Override public void run() { }
                     });
+                    if (wFrame > 0 && hFrame > 0) {
+                        loginRef.setSize(wFrame, hFrame);
+                    }
                     loginRef.setVisible(true);
                     Thread.sleep(500);
                     simpan(loginRef, new File(folder, "P001.png"));

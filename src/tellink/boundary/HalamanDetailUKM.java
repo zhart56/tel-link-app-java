@@ -51,9 +51,13 @@ public class HalamanDetailUKM extends Layar {
                 isi.removeAll();
                 if (d == null) {
                     // 404 rapi, bukan halaman kosong
-                    isi.add(kosong("Halaman tidak ditemukan",
+                    isi.add(Ui.keadaanKosong("Halaman tidak ditemukan",
                             "UKM yang Anda cari tidak tersedia.",
-                            "Kembali ke Daftar UKM", "P002", null));
+                            "Kembali ke Daftar UKM", new java.awt.event.ActionListener() {
+                                @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                                    app.tampilkan("P002");
+                                }
+                            }));
                 } else {
                     gambar(d);
                 }
@@ -133,11 +137,8 @@ public class HalamanDetailUKM extends Layar {
                 baris.setOpaque(false);
                 baris.add(Ui.chip(m.platform, new Color(0x55, 0x5F, 0x6B)));
                 String urlTampil = m.url == null ? "" : m.url;
-                if (urlTampil.length() > 48) {
-                    urlTampil = urlTampil.substring(0, 45) + "...";
-                }
-                JLabel t = Ui.teks((m.username == null ? "" : m.username)
-                        + (urlTampil.isEmpty() ? "" : "  —  " + urlTampil));
+                JLabel t = Ui.teksBungkus((m.username == null ? "" : m.username)
+                        + (urlTampil.isEmpty() ? "" : "  —  " + urlTampil), 560);
                 t.setForeground(Ui.ABU_TEKS);
                 t.setFont(Ui.font(12f));
                 baris.add(t);
@@ -180,31 +181,43 @@ public class HalamanDetailUKM extends Layar {
             }
         }
         isi.add(agenda);
-        isi.add(Box.createVerticalGlue());
+        isi.add(Box.createVerticalStrut(Ui.RUANG_8));
         isi.add(Box.createVerticalStrut(14));
 
-        // ----- aksi: daftar / status -----
-        JPanel aksi = Ui.barisAlatRataKanan();
+        // ----- status pendaftaran (bila sudah terdaftar) -----
         if (d.pendaftaranSaya != null) {
-            JPanel kiri = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-            kiri.setOpaque(false);
-            kiri.add(Ui.chip("Anda sudah mendaftar: " + d.pendaftaranSaya.status,
+            JPanel statusPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+            statusPanel.setOpaque(false);
+            statusPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+            statusPanel.add(Ui.chip("Anda sudah mendaftar: " + d.pendaftaranSaya.status,
                     Ui.warnaStatus(d.pendaftaranSaya.status)));
-            aksi.add(kiri);
-        } else if ("Aktif".equals(d.ukm.status)) {
-            JButton daftar = Ui.tombol("Daftar Sekarang");
-            final int id = d.ukm.ukmId;
-            daftar.addActionListener(new java.awt.event.ActionListener() {
-                @Override public void actionPerformed(java.awt.event.ActionEvent e) {
-                    app.tampilkan("P004", Integer.valueOf(id));
-                }
-            });
-            aksi.add(daftar);
-        } else {
-            JPanel kiri = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-            kiri.setOpaque(false);
-            kiri.add(Ui.chip("Pendaftaran sedang ditutup", Ui.MERAH_MUDA));
-            aksi.add(kiri);
+            isi.add(statusPanel);
+            isi.add(Box.createVerticalStrut(Ui.RUANG_8));
+        }
+
+        // ----- aksi: daftar / status / kembali -----
+        JPanel aksi = new JPanel();
+        aksi.setOpaque(false);
+        aksi.setLayout(new BoxLayout(aksi, BoxLayout.X_AXIS));
+        aksi.setAlignmentX(Component.LEFT_ALIGNMENT);
+        if (d.pendaftaranSaya == null) {
+            if ("Aktif".equals(d.ukm.status)) {
+                JButton daftar = Ui.tombol("Daftar Sekarang");
+                final int id = d.ukm.ukmId;
+                daftar.addActionListener(new java.awt.event.ActionListener() {
+                    @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                        app.tampilkan("P004", Integer.valueOf(id));
+                    }
+                });
+                aksi.add(daftar);
+                aksi.add(Box.createHorizontalStrut(Ui.RUANG_8));
+            } else {
+                JPanel kiri = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+                kiri.setOpaque(false);
+                kiri.add(Ui.chip("Pendaftaran sedang ditutup", Ui.MERAH_MUDA));
+                aksi.add(kiri);
+                aksi.add(Box.createHorizontalStrut(Ui.RUANG_8));
+            }
         }
         JButton kembali = Ui.tombolSekunder("Kembali ke Daftar UKM");
         kembali.addActionListener(new java.awt.event.ActionListener() {
@@ -214,7 +227,7 @@ public class HalamanDetailUKM extends Layar {
         });
         aksi.add(kembali);
         isi.add(aksi);
-        isi.add(Box.createVerticalStrut(8));
+        isi.add(Box.createVerticalStrut(Ui.RUANG_8));
     }
 
     /**

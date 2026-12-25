@@ -275,7 +275,7 @@ public class HalamanLogin extends JFrame {
         panel.add(gridMini());
         panel.add(jarak(20));
         panel.add(figurTestimoni());
-        panel.add(Box.createVerticalGlue());
+        panel.add(Box.createVerticalStrut(Ui.RUANG_12));
 
         return panel;
     }
@@ -358,7 +358,7 @@ public class HalamanLogin extends JFrame {
         ikon.setMaximumSize(new Dimension(38, 38));
         JLabel in = new JLabel(inisial, SwingConstants.CENTER);
         in.setFont(Ui.font(14.5f, Font.BOLD));
-        in.setForeground(Ui.MERAH_TELKOM);
+        in.setForeground(Ui.MERAH_PEKAT);
         ikon.add(in, BorderLayout.CENTER);
 
         JLabel n = new JLabel(nama);

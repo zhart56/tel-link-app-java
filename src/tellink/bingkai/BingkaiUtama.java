@@ -484,7 +484,7 @@ public class BingkaiUtama extends JFrame implements Aplikasi {
 
     /** Judul ringkas untuk header (gaya dashboard referensi). */
     private static String judulHeader(String kodeLayar) {
-        if ("P002".equals(kodeLayar)) return "Jelajahi UKM";
+        if ("P002".equals(kodeLayar)) return "Beranda";
         if ("P003".equals(kodeLayar)) return "Detail UKM";
         if ("P004".equals(kodeLayar)) return "Formulir Pendaftaran";
         if ("P005".equals(kodeLayar)) return "Status Pendaftaran";

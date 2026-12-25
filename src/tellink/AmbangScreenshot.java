@@ -30,6 +30,8 @@ public final class AmbangScreenshot {
         tellink.util.MigrasiBasisData.terapkan();
         final String folder = args.length > 0 ? args[0] : "screenshots";
         new File(folder).mkdirs();
+        final int wFrame = args.length >= 3 ? Integer.parseInt(args[1]) : 0;
+        final int hFrame = args.length >= 3 ? Integer.parseInt(args[2]) : 0;
 
         // Empat mode: andi = Ketua UKM Basket ("-pengurus"),
         // budi = Mahasiswa, rizky = Pengurus UKM Basket ("-pengurus2"),
@@ -60,6 +62,10 @@ public final class AmbangScreenshot {
                         tellink.bingkai.BingkaiUtama b =
                                 new tellink.bingkai.BingkaiUtama(sesiFinal);
                         b.setVisible(true);
+                        if (wFrame > 0 && hFrame > 0) {
+                            b.setSize(wFrame, hFrame);
+                            b.validate();
+                        }
                         wadah[0] = b;
                         daftar[0] = kumpulkan(b.getContentPane());
                     } catch (Throwable t) {
@@ -70,6 +76,10 @@ public final class AmbangScreenshot {
             if (wadah[0] == null) continue;
             final tellink.bingkai.BingkaiUtama b = wadah[0];
             for (final Layar l : daftar[0]) {
+                if (!("P002".equals(l.kodeLayar()) || "P003".equals(l.kodeLayar())
+                        || "P004".equals(l.kodeLayar()))) {
+                    continue;
+                }
                 SwingUtilities.invokeAndWait(new Runnable() {
                     @Override public void run() {
                         try {
