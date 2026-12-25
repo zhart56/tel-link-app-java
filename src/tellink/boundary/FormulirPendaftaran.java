@@ -10,6 +10,11 @@ import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.BasicStroke;
+import java.awt.FontMetrics;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -63,6 +68,7 @@ public class FormulirPendaftaran extends Layar {
     private final JLabel judulUKM = new JLabel(" ");
 
     private final JPanel navigasi = new JPanel(new BorderLayout(8, 0));
+    private final JPanel panelStepper = new PanelStepper();
     private final JButton kiri = Ui.tombolSekunder("< Sebelumnya");
     private final JButton kanan = Ui.tombol("Lanjut >");
     private final JButton kirim = Ui.tombol("Kirim Pendaftaran");
@@ -91,9 +97,9 @@ public class FormulirPendaftaran extends Layar {
         JPanel satu = Ui.kartu();
         satu.setLayout(new BoxLayout(satu, BoxLayout.Y_AXIS));
         satu.add(judulLangkah("Data Diri"));
-        satu.add(baris("Nama", labelNama));
-        satu.add(baris("NIM", labelNim));
-        satu.add(baris("Fakultas", labelFakultas));
+        satu.add(baris("Nama (otomatis dari akun)", labelNama));
+        satu.add(baris("NIM (otomatis dari akun)", labelNim));
+        satu.add(baris("Fakultas (otomatis dari akun)", labelFakultas));
         satu.add(baris("Kontak yang bisa dihubungi", kolomKontak));
         satu.add(keterangan("Data diri diambil otomatis dari akun;"
                 + "<br>hanya kontak yang perlu Anda isi."));
@@ -119,12 +125,17 @@ public class FormulirPendaftaran extends Layar {
                 + "<br>menerima notifikasi."));
         panelLangkah.add(tiga, "3");
 
-        // Kartu langkah diperlebar (760px) dan ditengahkan agar formulir
-        // tidak sempit di kiri; wadah FlowLayout CENTER.
+        // Kartu langkah selebar kolom (680px) dan ditengahkan.
         for (JPanel kartu : new JPanel[] { satu, dua, tiga }) {
-            kartu.setPreferredSize(new Dimension(760,
+            kartu.setPreferredSize(new Dimension(680,
+                    kartu.getPreferredSize().height));
+            kartu.setMaximumSize(new Dimension(680,
                     kartu.getPreferredSize().height));
         }
+        panelLangkah.setPreferredSize(new Dimension(680,
+                panelLangkah.getPreferredSize().height));
+        panelLangkah.setMaximumSize(new Dimension(680,
+                panelLangkah.getPreferredSize().height));
         JPanel wadah = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
         wadah.setOpaque(false);
         wadah.add(panelLangkah);
@@ -149,7 +160,9 @@ public class FormulirPendaftaran extends Layar {
         panelProgress.add(progress);
 
         navigasi.setOpaque(false);
-        navigasi.setBorder(BorderFactory.createEmptyBorder(Ui.RUANG_8, 0, 0, 0));
+        navigasi.setBorder(BorderFactory.createEmptyBorder(6, 0, 0, 0));
+        navigasi.setPreferredSize(new Dimension(680, navigasi.getPreferredSize().height));
+        navigasi.setMaximumSize(new Dimension(680, navigasi.getPreferredSize().height));
         JPanel navKiri = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         navKiri.setOpaque(false);
         navKiri.add(kiri);
@@ -160,13 +173,32 @@ public class FormulirPendaftaran extends Layar {
         navKanan.add(kirim);
         navigasi.add(navKanan, BorderLayout.EAST);
 
+        JPanel stepper = panelStepper;
+
+        JPanel kolom = new JPanel();
+        kolom.setOpaque(false);
+        kolom.setLayout(new BoxLayout(kolom, BoxLayout.Y_AXIS));
+        kolom.setMaximumSize(new Dimension(680, Integer.MAX_VALUE));
+        stepper.setAlignmentX(Component.LEFT_ALIGNMENT);
+        kolom.add(stepper);
+        kolom.add(Box.createVerticalStrut(4));
+        wadah.setAlignmentX(Component.LEFT_ALIGNMENT);
+        kolom.add(wadah);
+        kolom.add(Box.createVerticalStrut(Ui.RUANG_12));
+        navigasi.setAlignmentX(Component.LEFT_ALIGNMENT);
+        kolom.add(navigasi);
+        kolom.setMaximumSize(new Dimension(680, kolom.getPreferredSize().height));
+
+        JPanel pembungkus = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        pembungkus.setOpaque(false);
+        pembungkus.add(kolom);
+
         JPanel tengah = new JPanel(new BorderLayout(0, 10));
         tengah.setBackground(Ui.ABU_LATAR);
-        tengah.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+        tengah.setBorder(BorderFactory.createEmptyBorder(8, 14, 8, 14));
+        judulUKM.setAlignmentX(Component.LEFT_ALIGNMENT);
         tengah.add(judulUKM, BorderLayout.NORTH);
-        tengah.add(panelProgress, BorderLayout.NORTH);
-        tengah.add(wadah, BorderLayout.CENTER);
-        tengah.add(navigasi, BorderLayout.SOUTH);
+        tengah.add(pembungkus, BorderLayout.CENTER);
         add(tengah, BorderLayout.CENTER);
         kiri.addActionListener(new java.awt.event.ActionListener() {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
@@ -208,6 +240,7 @@ public class FormulirPendaftaran extends Layar {
         kiri.setVisible(posisi > 1);
         kanan.setVisible(posisi < 3);
         kirim.setVisible(posisi == 3);
+        panelStepper.repaint();
         labelProgress.setText("Langkah " + posisi + " dari 3 — "
                 + (posisi == 1 ? "Data Diri" : posisi == 2 ? "Motivasi" : "Konfirmasi"));
         progress.setValue(posisi);
@@ -334,9 +367,9 @@ public class FormulirPendaftaran extends Layar {
     /** Kotak nilai baca-saja (abu muda, bergaris) — meniru input terisi. */
     private static JLabel kotakNilai(String teks) {
         JLabel l = new JLabel(teks);
-        l.setFont(Ui.font(13f, Font.ITALIC));
-        l.setForeground(Ui.ABU_TEKS);
-        l.setBackground(new Color(0xEE, 0xEE, 0xEE));
+        l.setFont(Ui.font(13f));
+        l.setForeground(Ui.LABEL);
+        l.setBackground(Ui.ABU_SOFT);
         l.setOpaque(true);
         l.setBorder(BorderFactory.createCompoundBorder(
                 new Ui.RoundBorder(new Color(0xC9, 0xCD, 0xD3), 10, 1),
@@ -357,6 +390,68 @@ public class FormulirPendaftaran extends Layar {
                 BorderFactory.createEmptyBorder(14, 16, 14, 16)));
         l.setAlignmentX(Component.LEFT_ALIGNMENT);
         return l;
+    }
+
+    /** Stepper bernomor. */
+    private class PanelStepper extends JPanel {
+        private static final long serialVersionUID = 1L;
+
+        PanelStepper() {
+            setOpaque(false);
+            setAlignmentX(Component.LEFT_ALIGNMENT);
+            setPreferredSize(new Dimension(680, 40));
+            setMaximumSize(new Dimension(680, 40));
+        }
+
+        @Override protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON);
+            String[] label = { "Data Diri", "Motivasi", "Konfirmasi" };
+            int n = 3;
+            int w = getWidth();
+            int y = 16;
+            int r = 14;
+            int gap = (w - 2 * r * n) / (n - 1);
+            int x = 0;
+            int[] cx = new int[n];
+            for (int i = 0; i < n; i++) {
+                cx[i] = x + r;
+                x += 2 * r + gap;
+            }
+            // garis penghubung
+            for (int i = 0; i < n - 1; i++) {
+                g2.setColor(i < posisi - 1 ? Ui.PRIMARY : Ui.ABU_GARIS);
+                g2.setStroke(new BasicStroke(2f));
+                g2.drawLine(cx[i] + r, y, cx[i + 1] - r, y);
+            }
+            for (int i = 0; i < n; i++) {
+                boolean selesai = i < posisi - 1;
+                boolean aktif = i == posisi - 1;
+                Color latar = selesai || aktif ? Ui.PRIMARY : Ui.ABU_SOFT;
+                Color teksWarna = selesai || aktif ? Ui.PUTIH : Ui.MUTED;
+                g2.setColor(latar);
+                g2.fillOval(cx[i] - r, y - r, 2 * r, 2 * r);
+                g2.setColor(selesai || aktif ? Ui.PRIMARY : Ui.ABU_GARIS);
+                g2.drawOval(cx[i] - r, y - r, 2 * r, 2 * r);
+                g2.setFont(Ui.font(11f, Font.BOLD));
+                g2.setColor(teksWarna);
+                String t = selesai ? "✓" : String.valueOf(i + 1);
+                FontMetrics fm = g2.getFontMetrics();
+                g2.drawString(t, cx[i] - fm.stringWidth(t) / 2,
+                        y + fm.getAscent() / 2);
+                g2.setFont(Ui.font(9f));
+                g2.setColor(Ui.MUTED);
+                String lbl = label[i];
+                fm = g2.getFontMetrics();
+                int tx = cx[i] - fm.stringWidth(lbl) / 2;
+                if (tx < 0) tx = 0;
+                if (tx + fm.stringWidth(lbl) > w) tx = w - fm.stringWidth(lbl);
+                g2.drawString(lbl, tx, y + 26);
+            }
+            g2.dispose();
+        }
     }
 
     /** Keterangan kecil kelabu di bawah formulir (sudah ber-_br_ manual). */
