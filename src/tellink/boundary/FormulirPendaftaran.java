@@ -299,24 +299,38 @@ public class FormulirPendaftaran extends Layar {
     @Override
     public void refresh(Object arg) throws java.sql.SQLException {
         final int ukmId = arg instanceof Integer ? ((Integer) arg).intValue() : 0;
-        try {
-            ukm = PendaftaranController.bukaFormulir(app.sesi(), ukmId);
-            posisi = 1;
-            kolomKontak.setText("");
-            kolomMotivasi.setText("");
-            judulUKM.setText("<html>Mendaftar ke: <b>" + ukm.namaUKM + "</b></html>");
-            Mahasiswa m = app.sesi().mahasiswa();
-            labelNama.setText(app.sesi().user().nama);
-            labelNim.setText(m == null ? "-" : m.nim);
-            labelFakultas.setText(m == null ? "-" : m.fakultas + " (angkatan " + m.angkatan + ")");
-            tampilkanLangkah(1);
-            aturNavigasi();
-        } catch (tellink.util.GalatBisnis e) {
-            // alur alternatif UC #2: tampilkan pesan lalu kembali ke detail UKM
-            tangani("membuka formulir", e);
-            app.tampilkan("P003", Integer.valueOf(ukmId));
-        }
+        daftarPanelMemuat();
+        TugasLatar.jalankan(null, "membuka formulir",
+                new java.util.concurrent.Callable<UKM>() {
+                    @Override public UKM call() throws Exception {
+                        return PendaftaranController.bukaFormulir(app.sesi(), ukmId);
+                    }
+                },
+                new TugasLatar.Hasil<UKM>() {
+                    @Override public void sukses(UKM h) {
+                        ukm = h;
+                        posisi = 1;
+                        kolomKontak.setText("");
+                        kolomMotivasi.setText("");
+                        judulUKM.setText("<html>Mendaftar ke: <b>" + ukm.namaUKM + "</b></html>");
+                        Mahasiswa m = app.sesi().mahasiswa();
+                        labelNama.setText(app.sesi().user().nama);
+                        labelNim.setText(m == null ? "-" : m.nim);
+                        labelFakultas.setText(m == null ? "-" : m.fakultas + " (angkatan " + m.angkatan + ")");
+                        tampilkanLangkah(1);
+                        aturNavigasi();
+                    }
+                    @Override public void galat(Exception e) {
+                        if (e instanceof tellink.util.GalatBisnis) {
+                            tangani("membuka formulir", e);
+                            app.tampilkan("P003", Integer.valueOf(ukmId));
+                        } else {
+                            tangani("membuka formulir", e);
+                        }
+                    }
+                });
     }
+    private void daftarPanelMemuat() { }
 
     private void kirim() {
         if (ukm == null) return;
