@@ -297,10 +297,10 @@ public class HalamanDaftarPendaftar extends Layar {
             if ("Ditolak".equals(p.status)) {
                 detailIsi.add(barisBungkus("Alasan Penolakan",
                         p.alasanPenolakan == null || p.alasanPenolakan.isEmpty()
-                                ? "-" : p.alasanPenolakan, 230));
+                                ? "-" : p.alasanPenolakan, 200));
             }
             detailIsi.add(barisBungkus("Motivasi",
-                    p.motivasi == null || p.motivasi.isEmpty() ? "-" : p.motivasi, 230));
+                    p.motivasi == null || p.motivasi.isEmpty() ? "-" : p.motivasi, 200));
             detailIsi.add(baris("Verifikator",
                     p.verifiedBy == null ? "-" : ("user #" + p.verifiedBy)));
 
@@ -321,6 +321,9 @@ public class HalamanDaftarPendaftar extends Layar {
         panelAksi.repaint();
     }
 
+    /** Lebar kolom label panel detail (cukup untuk "Tanggal Daftar"). */
+    private static final int LEBAR_LABEL_DETAIL = 104;
+
     /** Baris label:nilai pada panel detail. */
     private JPanel baris(String judul, String nilai) {
         JPanel p = new JPanel(new BorderLayout(10, 0));
@@ -329,7 +332,7 @@ public class HalamanDaftarPendaftar extends Layar {
         JLabel l = Ui.teks(judul);
         l.setFont(Ui.font(11f, Font.BOLD));
         l.setForeground(Ui.ABU_TEKS);
-        l.setPreferredSize(new Dimension(78, 0));
+        l.setPreferredSize(new Dimension(LEBAR_LABEL_DETAIL, 0));
         p.add(l, BorderLayout.WEST);
         JLabel v = Ui.teks(nilai);
         v.setFont(Ui.font(12f));
@@ -345,7 +348,7 @@ public class HalamanDaftarPendaftar extends Layar {
         JLabel l = Ui.teks(judul);
         l.setFont(Ui.font(11f, Font.BOLD));
         l.setForeground(Ui.ABU_TEKS);
-        l.setPreferredSize(new Dimension(78, 0));
+        l.setPreferredSize(new Dimension(LEBAR_LABEL_DETAIL, 0));
         p.add(l, BorderLayout.WEST);
         JLabel v = new JLabel("<html><div style='width:" + lebar + "px'>"
                 + escapeHtml(nilai) + "</div></html>");

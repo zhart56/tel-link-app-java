@@ -218,7 +218,7 @@ kecuali disebut lain. Dialog ada di `screenshots-v3-sesudah/dialog/`.
 | D5 | P008 | selesai | `P008-pengurus.png`, `dialog/P008-dialog-hapus-semua.png` |
 | D6 | P013 | selesai | `P013-pengurus.png`, `P013-pengurus2.png` (opsi baris penuh ≥36px) |
 | D7 | P015 | selesai | `P015-pengurus.png` (celah combo→grid 12px, catatan tunggal di kartu engagement) |
-| D8 | P016 | selesai | `P016-pengurus.png`, `P016-pengurus2.png` (toolbar rapi, detail pendaftar pertama otomatis), `dialog/P016-dialog-tolak-alasan.png` |
+| D8 | P016 | selesai | `P016-pengurus.png`, `P016-pengurus2.png` (toolbar rapi, detail pendaftar pertama otomatis), `dialog/P016-dialog-tolak-alasan.png`; label "Tanggal Daftar" dilebarkan (104px) sebelum merge, bukti `fix-p016/P016-pengurus-1240x780.png` |
 | D9 | P017 | selesai | `P017-pengurus.png`, `P017-pengurus2.png`, `dialog/P017-dialog-hapus-event.png` |
 | D10 | P011 | selesai | `P011-pengurus.png` (1240×780 utuh), `P011-pengurus2.png`, `P011-pengurus-bawah.png` di folder 1024×640 (gulir ke dasar) |
 | D11 | Semua | selesai | tabel rasio §10.2; PNG seluruh layar |

@@ -179,7 +179,7 @@ disebut lain. Dihitung dari worktree final.
 6. **Cacat kecil yang terlihat tetapi di luar F1–F6**: label "Tanggal Daftar"
    pada panel detail P016 terpotong menjadi "Tanggal Daft..." karena kolom
    label 78px (terlihat di `P016-pengurus.png` 1024/1240). Tidak diubah pada
-   putaran ini.
+   putaran rollout V3; diperbaiki sebelum merge (lihat adendum §7).
 7. `TesKoneksi` tidak mencetak baris "HASIL: x/y" (memakai `[OK]` per
    pemeriksaan dan "SEMUA TES LOLOS"); angkanya 17/17 dari 17 baris `[OK]`
    pada output suite tersebut.
@@ -206,3 +206,16 @@ tanpa mengubah data (semua 10 UKM punya baris analytics); yang diverifikasi
 lewat tes hanya keberadaan komponen, legenda, viewport, celah combo→konten
 (12px), dan keadaan memuat. Main belum disentuh; merge tetap menunggu
 persetujuan checkpoint grafik.
+
+## 7. Adendum — perbaikan label P016 (pra-merge)
+
+Cacat kecil butir 6 di atas diperbaiki dalam satu commit tersendiri di
+`HalamanDaftarPendaftar.java`: kolom label panel detail dilebarkan dari 78px
+menjadi 104px (`LEBAR_LABEL_DETAIL`) dan lebar bungkus nilai panjang
+(`Alasan Penolakan`, `Motivasi`) disesuaikan dari 230px menjadi 200px agar
+tetap muat di kartu detail 360px. Label "Tanggal Daftar" kini tampil penuh.
+Bukti tangkapan ulang satu kali: `screenshots-v3-sesudah/fix-p016/`
+(`P016-pengurus-1240x780.png`, 1226×743). Matriks screenshot lama di
+`screenshots-v3-sesudah/{1024x640,1240x780,1600x900}/` tidak ditangkap ulang
+(aturan satu tangkapan); gambar P016 di matriks itu masih memperlihatkan cacat
+sebelum perbaikan.
