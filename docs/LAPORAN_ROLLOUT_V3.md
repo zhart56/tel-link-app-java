@@ -183,3 +183,26 @@ disebut lain. Dihitung dari worktree final.
 7. `TesKoneksi` tidak mencetak baris "HASIL: x/y" (memakai `[OK]` per
    pemeriksaan dan "SEMUA TES LOLOS"); angkanya 17/17 dari 17 baris `[OK]`
    pada output suite tersebut.
+
+## 6. Adendum 2026-12-26 — grafik P015
+
+Di atas rollout V3 (branch `ui-v2-presisi`, sebelum merge) P015 Statistik UKM
+diubah menjadi tampilan bergrafik tanpa library chart: tiga komponen panel
+kustom boundary (`PanelDonutStatus`, `PanelBatangAktivitas`,
+`PanelGaugeEngagement`, Graphics2D antialias, data hanya dari model `Statistik`)
+plus token palet `GRAFIK_*` di `UiKit`. Isi laporan di atas tetap berlaku apa
+adanya; yang berubah hanya P015, `UiKit` (token), `TesVisualLayout` (+4 asersi
+grafik: komponen, legenda tiga status, viewport 1240 utuh, viewport 1024 tidak
+terpotong), `AmbangScreenshot` (mode `p015`), dan dokumentasi. Build kini
+**96 berkas** (+3 komponen grafik). Tes penuh `tes.bat` selesai sendiri:
+`EXIT=0`, **28,6 detik**, **208/208** (TesVisualLayout 35/35; suite lain tetap:
+17 + 31 + 20 + 41 + 35 + 22 + 42). Bukti PNG di
+`screenshots-v3-sesudah/grafik-p015/` (`P015-futsal-1240x780.png`,
+`P015-futsal-1024x640.png`). Seed tidak punya UKM dengan ketiga status >0; UKM
+terkaya `ukm_id = 6` UKM Futsal (anggota 1, event 2, total pendaftar 2: diterima
+1, menunggu 1, ditolak 0; engagement 72,50) ditangkap via akun yoga tanpa
+mengubah seed. Keadaan kosong `adaData()=false` tidak dapat ditangkap dari seed
+tanpa mengubah data (semua 10 UKM punya baris analytics); yang diverifikasi
+lewat tes hanya keberadaan komponen, legenda, viewport, celah combo→konten
+(12px), dan keadaan memuat. Main belum disentuh; merge tetap menunggu
+persetujuan checkpoint grafik.

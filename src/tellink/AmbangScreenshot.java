@@ -67,6 +67,13 @@ public final class AmbangScreenshot {
             System.exit(0);
             return;
         }
+        if (args.length > 0 && "p015".equals(args[0])) {
+            tangkapP015(new File(args.length > 1 ? args[1]
+                    : "screenshots-v3-sesudah/grafik-p015"));
+            System.out.println("Selesai menyimpan tangkapan P015 grafik.");
+            System.exit(0);
+            return;
+        }
         final String folder = args.length > 0 ? args[0] : "screenshots";
         new File(folder).mkdirs();
         final int wFrame = args.length >= 3 ? Integer.parseInt(args[1]) : 0;
@@ -422,6 +429,54 @@ public final class AmbangScreenshot {
             }
         });
         tutupBingkai(b);
+    }
+
+    /**
+     * Tangkap P015 grafik dengan UKM berdata terkaya di seed: UKM 6 Futsal
+     * (anggota 1, event 2, total pendaftar 2: diterima 1, menunggu 1, ditolak 0,
+     * engagement 72,50) lewat akun yoga@student.ac.id, pada 1240x780 dan
+     * 1024x640. Tidak mengubah data seed.
+     */
+    private static void tangkapP015(File folder) throws Exception {
+        folder.mkdirs();
+        String[][] ukuran = { { "1240x780", "1240", "780" },
+                { "1024x640", "1024", "640" } };
+        for (final String[] u : ukuran) {
+            final tellink.bingkai.BingkaiUtama b = bukaBingkai(
+                    "yoga@student.ac.id", "rahasia_yoga",
+                    Integer.parseInt(u[1]), Integer.parseInt(u[2]));
+            tampilkanTunggu(b, "P015");
+            final Layar p015 = cariLayar(b.getContentPane(), "P015");
+            SwingUtilities.invokeAndWait(new Runnable() {
+                @Override public void run() {
+                    try {
+                        Field f = tellink.boundary.HalamanStatistik.class
+                                .getDeclaredField("comboUkm");
+                        f.setAccessible(true);
+                        JComboBox<?> cb = (JComboBox<?>) f.get(p015);
+                        for (int i = 0; i < cb.getItemCount(); i++) {
+                            Object it = cb.getItemAt(i);
+                            if (it != null && String.valueOf(it).contains("Futsal")) {
+                                cb.setSelectedIndex(i);
+                                break;
+                            }
+                        }
+                    } catch (Exception e) {
+                        System.out.println("gagal pilih UKM P015: " + e);
+                    }
+                }
+            });
+            Thread.sleep(900);
+            tungguSiap(b);
+            SwingUtilities.invokeAndWait(new Runnable() {
+                @Override public void run() {
+                    resetGulung(b.getContentPane());
+                    simpan(b, "P015-futsal-" + u[0], folder);
+                }
+            });
+            tutupBingkai(b);
+            System.out.println("P015 tersimpan: P015-futsal-" + u[0] + ".png");
+        }
     }
 
     /** Tangkap P001 tahap 1 (kredensial) dan tahap 2 (verifikasi) di ukuran tetap. */

@@ -629,6 +629,70 @@ public final class TesVisualLayout {
                     p015Memuat[0] == 1);
             Thread.sleep(800);
 
+            // ---- P015 grafik: donut + bar chart, legenda, viewport 1240 & 1024 ----
+            bp.tampilkan("P015", null);
+            Thread.sleep(800);
+            final int[] graf = new int[4];
+            final String[] grafInfo = new String[] { "", "" };
+            SwingUtilities.invokeAndWait(new Runnable() {
+                @Override public void run() {
+                    frameP.validate();
+                    graf[0] = (hitungTipe(p015, tellink.boundary.PanelDonutStatus.class) >= 1
+                            && hitungTipe(p015,
+                                    tellink.boundary.PanelBatangAktivitas.class) >= 1) ? 1 : 0;
+                    boolean d = false, m = false, t = false;
+                    for (javax.swing.JLabel l : kumpulkan(p015, javax.swing.JLabel.class)) {
+                        String teks = l.getText();
+                        if (teks == null) continue;
+                        if (teks.startsWith("Diterima \u00B7")) d = true;
+                        if (teks.startsWith("Menunggu Verifikasi \u00B7")) m = true;
+                        if (teks.startsWith("Ditolak \u00B7")) t = true;
+                    }
+                    graf[1] = (d && m && t) ? 1 : 0;
+                    gulungAtas(p015);
+                    frameP.validate();
+                    StringBuilder info = new StringBuilder();
+                    graf[2] = grafikDalamViewport(p015, true, info) ? 1 : 0;
+                    grafInfo[0] = info.toString();
+                }
+            });
+            cek("P015 komponen grafik donut dan bar chart ada di pohon layar",
+                    graf[0] == 1);
+            cek("P015 legenda status memuat Diterima, Menunggu Verifikasi, Ditolak",
+                    graf[1] == 1);
+            cek("P015 (1240x780) panel grafik utuh di dalam viewport ["
+                    + grafInfo[0] + "]", graf[2] == 1);
+
+            SwingUtilities.invokeAndWait(new Runnable() {
+                @Override public void run() {
+                    frameP.setSize(1024, 640);
+                    frameP.validate();
+                }
+            });
+            bp.tampilkan("P015", null);
+            Thread.sleep(800);
+            final int[] grafKecil = new int[1];
+            SwingUtilities.invokeAndWait(new Runnable() {
+                @Override public void run() {
+                    frameP.validate();
+                    gulungAtas(p015);
+                    frameP.validate();
+                    StringBuilder info = new StringBuilder();
+                    grafKecil[0] = grafikDalamViewport(p015, false, info) ? 1 : 0;
+                    grafInfo[1] = info.toString();
+                }
+            });
+            cek("P015 (1024x640) panel grafik masuk viewport, tidak terpotong "
+                    + "[" + grafInfo[1] + "]", grafKecil[0] == 1);
+
+            // kembali ke 1240x780 untuk P008
+            SwingUtilities.invokeAndWait(new Runnable() {
+                @Override public void run() {
+                    frameP.setSize(1240, 780);
+                    frameP.validate();
+                }
+            });
+
             // ---- F5(b): P008 memuat + pemicu nonaktif selama fetch ----
             bp.tampilkan("P008", null);
             Thread.sleep(700);
@@ -672,6 +736,66 @@ public final class TesVisualLayout {
             if (teks.equals(b.getText())) return b;
         }
         return null;
+    }
+
+    /** Reset posisi gulir semua JScrollPane di dalam layar ke (0,0). */
+    private static void gulungAtas(Component akar) {
+        for (javax.swing.JScrollPane sp : kumpulkan(akar, javax.swing.JScrollPane.class)) {
+            if (sp.getViewport() != null) {
+                sp.getViewport().setViewPosition(new java.awt.Point(0, 0));
+            }
+            if (sp.getVerticalScrollBar() != null) {
+                sp.getVerticalScrollBar().setValue(sp.getVerticalScrollBar().getMinimum());
+            }
+        }
+    }
+
+    /** Cari JViewport induk pertama dari komponen. */
+    private static javax.swing.JViewport cariViewport(Component c) {
+        Component p = c.getParent();
+        while (p != null) {
+            if (p instanceof javax.swing.JViewport) return (javax.swing.JViewport) p;
+            p = p.getParent();
+        }
+        return null;
+    }
+
+    /**
+     * Panel donut dan bar chart berada di viewport yang sama: lebarnya muat
+     * (tidak terpotong horizontal) dan bagian atasnya terlihat. Bila
+     * wajibUtuh, bagian bawahnya juga harus di dalam viewport.
+     */
+    private static boolean grafikDalamViewport(Component akar, boolean wajibUtuh,
+            StringBuilder info) {
+        List<tellink.boundary.PanelDonutStatus> donut =
+                kumpulkan(akar, tellink.boundary.PanelDonutStatus.class);
+        List<tellink.boundary.PanelBatangAktivitas> batang =
+                kumpulkan(akar, tellink.boundary.PanelBatangAktivitas.class);
+        if (donut.isEmpty() || batang.isEmpty()) return false;
+        tellink.boundary.PanelDonutStatus d = donut.get(0);
+        tellink.boundary.PanelBatangAktivitas b = batang.get(0);
+        javax.swing.JViewport vp = cariViewport(d);
+        if (vp == null || vp != cariViewport(b)) return false;
+        java.awt.Rectangle rd = SwingUtilities.convertRectangle(
+                d.getParent(), d.getBounds(), vp);
+        java.awt.Rectangle rb = SwingUtilities.convertRectangle(
+                b.getParent(), b.getBounds(), vp);
+        info.append("donut ").append(rd.x).append(",").append(rd.y)
+                .append(" ").append(rd.width).append("x").append(rd.height)
+                .append("; batang ").append(rb.x).append(",").append(rb.y)
+                .append(" ").append(rb.width).append("x").append(rb.height)
+                .append("; viewport ").append(vp.getWidth()).append("x")
+                .append(vp.getHeight());
+        boolean ok = rd.width > 0 && rb.width > 0
+                && rd.x >= -1 && rd.x + rd.width <= vp.getWidth() + 2
+                && rb.x >= -1 && rb.x + rb.width <= vp.getWidth() + 2
+                && rd.y >= -1 && rd.y <= vp.getHeight() - 1
+                && rb.y >= -1 && rb.y <= vp.getHeight() - 1;
+        if (wajibUtuh) {
+            ok = ok && rd.y + rd.height <= vp.getHeight() + 2
+                    && rb.y + rb.height <= vp.getHeight() + 2;
+        }
+        return ok;
     }
 
     private static boolean adaLabelMulai(Component akar, String awalan) {

@@ -267,3 +267,47 @@ satunya pintu pemakaian di layar.
 Bukti screenshot: `screenshots-v3-sesudah/` (1024×640, 1240×780, 1600×900)
 + `screenshots-v3-sesudah/dialog/`. Dimensi piksel aktual tiap PNG dicatat di
 `docs/LAPORAN_ROLLOUT_V3.md`.
+
+### 10.7 Grafik P015 (statistik UKM)
+
+P015 kini bergrafik tanpa library chart (Graphics2D antialias, boundary murni,
+tanpa kueri/kolom baru). Komponen adalah kelas panel top-level di
+`boundary` mengikuti pola `UiPanelTransisi`, menerima data lewat konstruktor
+dan tidak memanggil controller/DB:
+
+| Komponen | Isi | Ukuran |
+|---|---|---|
+| `PanelDonutStatus` | Donut tiga status, mulai atas searah jarum jam Diterima → Menunggu → Ditolak; total + "Total Pendaftar" di tengah; total 0 → cincin abu kosong | `getPreferredSize` 180×180 |
+| `PanelBatangAktivitas` | Bar chart horizontal tiga batang terurut menurun, label nilai di ujung kanan, skala nilai maksimum (guard 0) | tinggi = `n × 46 + 8` |
+| `PanelGaugeEngagement` | Gauge busur 270° (celah di dasar), persen di tengah; `null` → "—" tanpa busur | `getPreferredSize` 200×150 |
+
+Tata letak: baris KPI 3 kartu tetap; dua kolom grafik sebaris saat lebar
+viewport ≥820px (1240×780) dan bertumpuk di bawahnya (1024×640); kartu
+engagement lebar penuh dengan catatan snapshot tetap satu-satunya teks
+terbungkus penuh. `adaData()` false memakai `Ui.keadaanKosong`. Setiap makna
+warna selalu disertai label teks + angka (legenda/ujung batang).
+
+Palet token di `UiKit.java` (non-teks; kontras diukur vs PUTIH `#FFFFFF`):
+
+| Token | Nilai | Kontras vs putih | Pemakaian |
+|---|---|---|---|
+| `GRAFIK_DITERIMA` | `#027A48` | 5,41:1 | segmen & titik Diterima |
+| `GRAFIK_MENUNGGU` | `#DC6803` | 3,49:1 | segmen & titik Menunggu Verifikasi (≥3:1 non-teks; tidak dipakai sebagai teks) |
+| `GRAFIK_DITOLAK` | `#D92D20` | 4,83:1 | segmen & titik Ditolak |
+| `GRAFIK_ANGGOTA` | `#175CD3` | 5,99:1 | batang Anggota |
+| `GRAFIK_EVENT` | `#DC2626` | 4,83:1 | batang Event terjadwal |
+| `GRAFIK_PENDAFTAR` | `#5925DC` | 7,71:1 | batang Total pendaftar |
+| `GRAFIK_TRACK` | `#D0D5DD` | 1,47:1 (dekoratif) | cincin/busur latar |
+
+Teks grafik di atas putih: `TEKS` `#101828` 17,75:1; `ABU_TEKS` `#475467`
+7,69:1; `ABU_LEMBUT` `#5B6678` 5,81:1; `MERAH_TELKOM` `#DC2626` (busur gauge)
+4,83:1. Semua lolos AA untuk teks normal.
+
+Aturan capture P015 terbaik: seed tidak punya UKM dengan ketiga status >0;
+UKM terkaya adalah `ukm_id = 6` (UKM Futsal): anggota 1, event 2, total
+pendaftar 2 (diterima 1, menunggu 1, ditolak 0), engagement 72,50. Tangkapan
+memakai akun `yoga@student.ac.id` lewat mode
+`tellink.AmbangScreenshot p015 screenshots-v3-sesudah/grafik-p015`
+(1240×780 dan 1024×640). Keadaan kosong `adaData()=false` tidak dapat
+ditangkap dari seed tanpa mengubah data karena kesepuluh UKM punya baris
+analytics (`engagement != null`).

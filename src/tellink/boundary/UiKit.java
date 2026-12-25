@@ -99,6 +99,22 @@ public class UiKit {
     public static final Color SUCCESS = new Color(0x02, 0x7A, 0x48);
     public static final Color SUCCESS_SOFT = new Color(0xEC, 0xFD, 0xF3);
 
+    /* Token grafik P015 (non-teks; kontras vs putih di docs/UI_V2.md §10) */
+    /** Diterima — hijau #027A48. */
+    public static final Color GRAFIK_DITERIMA = new Color(0x02, 0x7A, 0x48);
+    /** Menunggu Verifikasi — amber #DC6803. */
+    public static final Color GRAFIK_MENUNGGU = new Color(0xDC, 0x68, 0x03);
+    /** Ditolak — merah #D92D20. */
+    public static final Color GRAFIK_DITOLAK = new Color(0xD9, 0x2D, 0x20);
+    /** Batang Anggota — biru #175CD3. */
+    public static final Color GRAFIK_ANGGOTA = new Color(0x17, 0x5C, 0xD3);
+    /** Batang Event terjadwal — merah #DC2626. */
+    public static final Color GRAFIK_EVENT = new Color(0xDC, 0x26, 0x26);
+    /** Batang Total pendaftar — ungu #5925DC. */
+    public static final Color GRAFIK_PENDAFTAR = new Color(0x59, 0x25, 0xDC);
+    /** Cincin/busur kosong grafik — abu #D0D5DD. */
+    public static final Color GRAFIK_TRACK = new Color(0xD0, 0xD5, 0xDD);
+
     /* ============================================================
      * TOKEN SPASI (kelipatan 4)
      * ============================================================ */
