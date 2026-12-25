@@ -47,6 +47,7 @@ public final class TangkapUi {
         Thread.sleep(600);
         SwingUtilities.invokeAndWait(new Runnable() {
             @Override public void run() {
+                resetGulung(loginHolder[0].getContentPane());
                 tangkap(loginHolder[0], folder + "/login-tahap1.png");
             }
         });
@@ -69,6 +70,7 @@ public final class TangkapUi {
         Thread.sleep(600);
         SwingUtilities.invokeAndWait(new Runnable() {
             @Override public void run() {
+                resetGulung(loginHolder[0].getContentPane());
                 tangkap(loginHolder[0], folder + "/login-tahap2.png");
             }
         });
@@ -105,6 +107,7 @@ public final class TangkapUi {
         Thread.sleep(600);
         SwingUtilities.invokeAndWait(new Runnable() {
             @Override public void run() {
+                resetGulung(bingkai[0].getContentPane());
                 tangkap(bingkai[0], folder + "/home-p002.png");
             }
         });
@@ -151,6 +154,19 @@ public final class TangkapUi {
             }
         }
         throw new NoSuchFieldException(nama);
+    }
+
+    private static void resetGulung(java.awt.Container akar) {
+        if (akar == null) return;
+        for (java.awt.Component c : akar.getComponents()) {
+            if (c instanceof javax.swing.JScrollPane) {
+                javax.swing.JViewport v = ((javax.swing.JScrollPane) c).getViewport();
+                if (v != null) v.setViewPosition(new java.awt.Point(0, 0));
+                javax.swing.JScrollBar sb = ((javax.swing.JScrollPane) c).getVerticalScrollBar();
+                if (sb != null) sb.setValue(sb.getMinimum());
+            }
+            if (c instanceof java.awt.Container) resetGulung((java.awt.Container) c);
+        }
     }
 
     private static void tangkap(javax.swing.JFrame frame, String nama) {

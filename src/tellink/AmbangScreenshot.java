@@ -94,9 +94,11 @@ public final class AmbangScreenshot {
                         }
                     }
                 });
-                Thread.sleep(2000);
+                                Thread.sleep(2000);
                 SwingUtilities.invokeAndWait(new Runnable() {
-                    @Override public void run() {
+                    @Override
+                    public void run() {
+                        resetGulung(b.getContentPane());
                         simpan(b, l.kodeLayar() + "-" + peranFinal, folderFinal);
                     }
                 });
@@ -160,6 +162,22 @@ public final class AmbangScreenshot {
             }
         }
         return hasil;
+    }
+
+    /** Reset posisi gulir seluruh JScrollPane ke (0,0). */
+    private static void resetGulung(java.awt.Container akar) {
+        if (akar == null) return;
+        for (java.awt.Component c : akar.getComponents()) {
+            if (c instanceof javax.swing.JScrollPane) {
+                javax.swing.JViewport v = ((javax.swing.JScrollPane) c).getViewport();
+                if (v != null) v.setViewPosition(new java.awt.Point(0, 0));
+                javax.swing.JScrollBar sb = ((javax.swing.JScrollPane) c).getVerticalScrollBar();
+                if (sb != null) sb.setValue(sb.getMinimum());
+            }
+            if (c instanceof java.awt.Container) {
+                resetGulung((java.awt.Container) c);
+            }
+        }
     }
 
     /** Menggambar komponen ke BufferedImage tanpa perlu gtk headless penuh. */
