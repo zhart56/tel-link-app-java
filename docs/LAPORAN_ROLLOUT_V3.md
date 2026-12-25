@@ -15,7 +15,7 @@ Pengurus Basket), `admin` (admin@telkom.ac.id).
 
 | Layar | Perubahan V3 | Cacat ditutup | Berkas utama | PNG bukti | Tes |
 |---|---|---|---|---|---|
-| P001 Login | Shell gelap kiri, form maks 440px, kartu keamanan menempel, tautan daftar teks-link, ketentuan dua baris terbungkus penuh | D1, D11, R6, T2 | `HalamanLogin.java` | `P001-tahap1.png`, `P001-tahap2.png` | `TesVisualLayout` 4 asersi P001 |
+| P001 Login | Shell gelap kiri, form maks 440px, kartu keamanan menempel, tautan daftar teks-link, ketentuan dua baris terbungkus penuh | D1, D11, R6, T2 | `HalamanLogin.java` | `P001-tahap1.png`, `P001-tahap2.png` | `TesVisualLayout` 6 asersi P001 (termasuk lebar 440 & dua baris) |
 | P002 Beranda | Tanpa hero, header tipis, toolbar cari/filter (V3), grid adaptif 3→2 kolom, chip kategori bertint | D2, D11, C1 | `HalamanUtamaUKM.java`, `BingkaiUtama.java` | `P002-{mahasiswa,pengurus,pengurus2,admin}.png` | `TesVisualLayout` hero=0, chip ≥8, chip non-putih |
 | P003 Detail UKM | Dua kolom, status di kartu kepala, media sosial vertikal (chip→handle→URL) membungkus, aksi menempel | D3, D11, T1, C3 | `HalamanDetailUKM.java` | `P003-*.png` | `TesVisualLayout` kartu aksi, handle 2/2 dalam kartu |
 | P004 Formulir | Stepper pil sejajar, bar aksi menempel, read-only abu, viewport 1024/1240 | D4, D11, C2 | `FormulirPendaftaran.java` | `P004-*.png` | `TesVisualLayout` gap 8px, lebar bar=kolom, Lanjut terlihat 2 ukuran |
@@ -37,8 +37,8 @@ Pengurus Basket), `admin` (admin@telkom.ac.id).
 Catatan tambahan: temuan saat verifikasi F3 — pengisian ulang `comboUkm` P015
 memicu `muat()` berulang tanpa henti (worker menumpuk). Diperbaiki dengan
 penjaga `mengisiCombo` + guard `ukmAktif` sama di `HalamanStatistik.java`.
-Setelah perbaikan, `tes.bat` turun dari 55 detik menjadi 24,8 detik dan
-capture matriks selesai normal.
+Setelah perbaikan, `tes.bat` turun dari 55 detik menjadi 26,9 detik (run
+final) dan capture matriks selesai normal.
 
 ## 2. Metrik grep final
 
@@ -109,7 +109,7 @@ disebut lain. Dihitung dari worktree final.
 - Build: `build.bat` → **Kompilasi selesai: 93 berkas** (exit 0).
 - Tes penuh: `tes.bat` dijalankan dari PowerShell dengan penjaga
   `Measure-Command`/stopwatch — **selesai sendiri tanpa intervensi**, `EXIT=0`,
-  **durasi 24,8 detik**. Semua suite GUI memanggil `System.exit(0)` eksplisit
+  **durasi 26,9 detik** (run final setelah asersi F4). Semua suite GUI memanggil `System.exit(0)` eksplisit
   pada jalur sukses (TesLayar, TesVisualLayout, dan suite non-GUI diseragamkan).
 
 | Suite | Hasil |
@@ -118,10 +118,10 @@ disebut lain. Dihitung dari worktree final.
 | TesPendaftaran | 31/31 |
 | TesPerbaikan | 20/20 |
 | TesLayar | 41/41 |
-| TesVisualLayout | 29/29 |
+| TesVisualLayout | 31/31 |
 | TesNotifikasi | 22/22 |
 | TesOtorisasi | 42/42 |
-| **Total** | **202/202** |
+| **Total** | **204/204** |
 
 ## 4. Tangkapan layar, dimensi aktual, dan aturan capture
 

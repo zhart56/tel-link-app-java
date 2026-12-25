@@ -232,7 +232,7 @@ kecuali disebut lain. Dialog ada di `screenshots-v3-sesudah/dialog/`.
 | C2 | Navigasi diukur setelah anak ditambah + stepper 50px (Lanjut terlihat) | selesai | `P004-*.png` (1024/1240/1600); asersi gap/lebar `TesVisualLayout` |
 | C3 | Handle+URL media sosial membungkus alami, tinggi kartu tidak dikunci | selesai | `P003-*.png`; asersi handle dalam kartu |
 | C4 | Kartu keamanan menempel form + tautan daftar teks-link | selesai | `P001-tahap1.png`; asersi jarak ≤20px |
-| C5 | Asersi C1–C4 di `TesVisualLayout` | selesai | `TesVisualLayout` (29/29) |
+| C5 | Asersi C1–C4 di `TesVisualLayout` | selesai | `TesVisualLayout` (31/31, termasuk F2–F4) |
 | R1 | P011 form satu kolom sejajar label-di-atas, aksi di bawah form | selesai | `P011-pengurus.png`, `P011-pengurus-bawah.png`, asersi F2 |
 | R2 | P015 catatan tunggal menempel di kartu engagement (gap ≤16) | selesai | `P015-pengurus.png`; asersi celah 12px |
 | R3 | P017 label `Tanggal (dd/MM/yyyy)` + konversi ke `yyyy-MM-dd` + galat inline | selesai | `P017-*.png`; `TesLayar`/`TesPerbaikan` |
