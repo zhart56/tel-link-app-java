@@ -33,12 +33,6 @@ public class HalamanStatistik extends Layar {
             Ui.<HalamanKelolaProfil.UkPilihan>combo();
     private final JPanel panelAngka = new JPanel(new GridBagLayout());
     private final JLabel labelCatatan = Ui.teks(" ");
-    {
-        // Lebar penuh agar catatan tidak terpotong (metrik font HiDPI).
-        labelCatatan.setMaximumSize(new Dimension(Integer.MAX_VALUE,
-                labelCatatan.getPreferredSize().height));
-        labelCatatan.setAlignmentX(Component.LEFT_ALIGNMENT);
-    }
 
     public HalamanStatistik(Aplikasi app) {
         super(app, "P015", "Statistik Aktivitas UKM");
@@ -70,9 +64,6 @@ public class HalamanStatistik extends Layar {
         daftarAngka.getViewport().setBackground(Ui.ABU_LATAR);
         isi.add(daftarAngka, BorderLayout.CENTER);
 
-        JPanel bawah = Ui.barisAlat(labelCatatan);
-        bawah.setOpaque(false);
-        isi.add(bawah, BorderLayout.SOUTH);
 
         JScrollPane gulir = new JScrollPane(isi);
         gulir.setBorder(BorderFactory.createEmptyBorder());
@@ -161,7 +152,6 @@ public class HalamanStatistik extends Layar {
                     panelAngka.add(kartuEngagement(s, catatan.toString()), gridAtas(2, false));
                 }
 
-                labelCatatan.setText(catatan.toString());
                 panelAngka.revalidate();
                 panelAngka.repaint();
             }
@@ -248,8 +238,8 @@ public class HalamanStatistik extends Layar {
         }
 
         kartu.add(kiri, BorderLayout.CENTER);
-        // catatan menempel pada kartu engagement
-        JLabel lblCatatanKartu = Ui.teks(catatan);
+        // catatan menempel pada kartu engagement, terbungkus penuh
+        JLabel lblCatatanKartu = Ui.teksBungkus(catatan, 520);
         lblCatatanKartu.setFont(Ui.font(11f));
         lblCatatanKartu.setForeground(Ui.ABU_TEKS);
         lblCatatanKartu.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -262,9 +252,6 @@ public class HalamanStatistik extends Layar {
             kartu.add(kanan, BorderLayout.EAST);
         }
 
-        // Jangan biarkan BoxLayout meregangkan kartu setinggi halaman.
-        Dimension alami = kartu.getPreferredSize();
-        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, alami.height));
         return kartu;
     }
 }
