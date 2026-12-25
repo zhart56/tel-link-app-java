@@ -131,6 +131,54 @@ public final class TesVisualLayout {
                 secGap[0] <= 20);
         cek("P001 tautan daftar bukan TombolModern (teks-link)",
                 textLinkOk[0] == 1);
+
+        // ---- F4: ketentuan login terbungkus dalam kolom form, dua baris ----
+        final int[] f4 = new int[4];
+        SwingUtilities.invokeAndWait(new Runnable() {
+            @Override public void run() {
+                javax.swing.JLabel ketentuan = null;
+                for (javax.swing.JLabel l : kumpulkan(login, javax.swing.JLabel.class)) {
+                    String t = l.getText();
+                    if (t != null && t.contains("Dengan masuk")) {
+                        ketentuan = l;
+                        break;
+                    }
+                }
+                if (ketentuan == null || ketentuan.getParent() == null) {
+                    f4[0] = 0; return;
+                }
+                java.awt.Container induk = ketentuan.getParent();
+                f4[0] = ketentuan.getX();
+                f4[1] = ketentuan.getWidth();
+                f4[2] = induk.getWidth();
+                f4[3] = ketentuan.getHeight();
+            }
+        });
+        final int[] f4Ok = new int[2];
+        SwingUtilities.invokeAndWait(new Runnable() {
+            @Override public void run() {
+                javax.swing.JLabel ketentuan = null;
+                for (javax.swing.JLabel l : kumpulkan(login, javax.swing.JLabel.class)) {
+                    String t = l.getText();
+                    if (t != null && t.contains("Dengan masuk")) {
+                        ketentuan = l;
+                        break;
+                    }
+                }
+                if (ketentuan == null) return;
+                int tinggiFont = ketentuan.getFontMetrics(ketentuan.getFont()).getHeight();
+                boolean dalamKolom = f4[0] >= 0 && f4[1] <= 440
+                        && f4[0] + f4[1] <= f4[2] + 1;
+                f4Ok[0] = dalamKolom ? 1 : 0;
+                // dua baris: tinggi label jelas melampaui satu baris font
+                f4Ok[1] = f4[3] >= (int) (tinggiFont * 1.5) ? 1 : 0;
+            }
+        });
+        cek("P001 ketentuan terbungkus di kolom form (x=" + f4[0] + ", lebar="
+                + f4[1] + " <= 440, induk=" + f4[2] + ")",
+                f4Ok[0] == 1);
+        cek("P001 ketentuan tampil dua baris (tinggi label " + f4[3] + ")",
+                f4Ok[1] == 1);
         SwingUtilities.invokeAndWait(new Runnable() {
             @Override public void run() { login.dispose(); }
         });
