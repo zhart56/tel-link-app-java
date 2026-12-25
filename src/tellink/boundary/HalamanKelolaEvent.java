@@ -437,15 +437,14 @@ public class HalamanKelolaEvent extends Layar {
     private void hapusTerpilih() {
         final Event e = terpilihEvent;
         if (e == null) {
-            javax.swing.JOptionPane.showMessageDialog(this,
-                    "Pilih event terlebih dahulu.", "Tel-Link",
-                    javax.swing.JOptionPane.INFORMATION_MESSAGE);
+            DialogBertema.pesanPeringatan(this, "Pilih event terlebih dahulu.");
             return;
         }
-        int yakin = javax.swing.JOptionPane.showConfirmDialog(this,
+        boolean yakin = DialogBertema.konfirmasi(this,
+                "Konfirmasi Hapus",
                 "Hapus event \"" + e.namaEvent + "\"?",
-                "Konfirmasi Hapus", javax.swing.JOptionPane.YES_NO_OPTION);
-        if (yakin != javax.swing.JOptionPane.YES_OPTION) return;
+                "Hapus", true);
+        if (!yakin) return;
         jalankan("menghapus event", new Tugas() {
             @Override public void jalankan() throws Exception {
                 EventKelolaController.hapusEvent(app.sesi(), e.eventId);
@@ -472,9 +471,8 @@ public class HalamanKelolaEvent extends Layar {
             }
         }
         if (hadir.isEmpty()) {
-            javax.swing.JOptionPane.showMessageDialog(this,
-                    "Centang minimal satu anggota yang hadir.", "Tel-Link",
-                    javax.swing.JOptionPane.WARNING_MESSAGE);
+            DialogBertema.pesanPeringatan(this,
+                    "Centang minimal satu anggota yang hadir.");
             return;
         }
         final int[] ids = new int[hadir.size()];

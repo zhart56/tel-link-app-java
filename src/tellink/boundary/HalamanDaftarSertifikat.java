@@ -64,10 +64,8 @@ public class HalamanDaftarSertifikat extends Layar {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
                 Sertifikat s = terpilih;
                 if (s == null) {
-                    javax.swing.JOptionPane.showMessageDialog(
-                            HalamanDaftarSertifikat.this,
-                            "Pilih salah satu sertifikat terlebih dahulu.",
-                            "Tel-Link", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+                    DialogBertema.pesanPeringatan(HalamanDaftarSertifikat.this,
+                            "Pilih salah satu sertifikat terlebih dahulu.");
                     return;
                 }
                 app.tampilkan("P010", Integer.valueOf(s.sertifikatId));

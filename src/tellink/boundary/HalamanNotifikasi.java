@@ -78,9 +78,8 @@ public class HalamanNotifikasi extends Layar {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
                 final Notifikasi n = terpilih;
                 if (n == null) {
-                    javax.swing.JOptionPane.showMessageDialog(HalamanNotifikasi.this,
-                            "Pilih notifikasi yang ingin ditandai dibaca.",
-                            "Tel-Link", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+                    DialogBertema.pesanPeringatan(HalamanNotifikasi.this,
+                            "Pilih notifikasi yang ingin ditandai dibaca.");
                     return;
                 }
                 jalankan("menandai dibaca", new Tugas() {
@@ -114,17 +113,15 @@ public class HalamanNotifikasi extends Layar {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
                 final Notifikasi n = terpilih;
                 if (n == null) {
-                    javax.swing.JOptionPane.showMessageDialog(HalamanNotifikasi.this,
-                            "Pilih notifikasi yang ingin dihapus.",
-                            "Tel-Link", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+                    DialogBertema.pesanPeringatan(HalamanNotifikasi.this,
+                            "Pilih notifikasi yang ingin dihapus.");
                     return;
                 }
-                int jawaban = javax.swing.JOptionPane.showConfirmDialog(
-                        HalamanNotifikasi.this,
+                boolean jawaban = DialogBertema.konfirmasi(HalamanNotifikasi.this,
+                        "Konfirmasi Hapus",
                         "Hapus notifikasi \"" + n.judul + "\"?",
-                        "Konfirmasi Hapus", javax.swing.JOptionPane.YES_NO_OPTION,
-                        javax.swing.JOptionPane.WARNING_MESSAGE);
-                if (jawaban != javax.swing.JOptionPane.YES_OPTION) return;
+                        "Hapus", true);
+                if (!jawaban) return;
                 jalankan("menghapus notifikasi", new Tugas() {
                     @Override public void jalankan() throws Exception {
                         NotifikasiController.hapusNotifikasi(app.sesi(), n.notifikasiId);
@@ -138,12 +135,11 @@ public class HalamanNotifikasi extends Layar {
         });
         hapusSemua.addActionListener(new java.awt.event.ActionListener() {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
-                int jawaban = javax.swing.JOptionPane.showConfirmDialog(
-                        HalamanNotifikasi.this,
+                boolean jawaban = DialogBertema.konfirmasi(HalamanNotifikasi.this,
+                        "Konfirmasi Hapus Semua",
                         "Hapus semua notifikasi milik Anda? Tindakan ini tidak dapat dibatalkan.",
-                        "Konfirmasi Hapus Semua", javax.swing.JOptionPane.YES_NO_OPTION,
-                        javax.swing.JOptionPane.WARNING_MESSAGE);
-                if (jawaban != javax.swing.JOptionPane.YES_OPTION) return;
+                        "Hapus semua", true);
+                if (!jawaban) return;
                 jalankan("menghapus semua notifikasi", new Tugas() {
                     @Override public void jalankan() throws Exception {
                         NotifikasiController.hapusSemuaNotifikasi(app.sesi());
@@ -292,7 +288,7 @@ public class HalamanNotifikasi extends Layar {
         String tujuan = tujuanUntuk(n);
         String labelTujuan = labelTujuan(tujuan);
 
-        java.util.List<Object> opsi = new java.util.ArrayList<Object>();
+        java.util.List<String> opsi = new java.util.ArrayList<String>();
         if (tujuan != null) opsi.add(labelTujuan);
         if (!n.dibaca) opsi.add("Tandai Dibaca");
         opsi.add("Tutup");
@@ -302,11 +298,8 @@ public class HalamanNotifikasi extends Layar {
                 + "Kategori: " + kategori + "\n"
                 + Format.waktu(n.tanggal) + "  ·  "
                 + (n.dibaca ? "Sudah dibaca" : "Belum dibaca");
-        int pilihan = javax.swing.JOptionPane.showOptionDialog(
-                this, pesanDialog, "Detail Notifikasi",
-                javax.swing.JOptionPane.DEFAULT_OPTION,
-                javax.swing.JOptionPane.INFORMATION_MESSAGE,
-                null, opsi.toArray(new Object[0]), opsi.get(opsi.size() - 1));
+        int pilihan = DialogBertema.pilihan(this, "Detail Notifikasi", pesanDialog,
+                opsi.toArray(new String[0]), opsi.size() - 1);
 
         final boolean tandai = !n.dibaca;
         final boolean bukaTujuan = pilihan == 0 && tujuan != null;

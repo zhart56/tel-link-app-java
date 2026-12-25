@@ -355,9 +355,7 @@ public class HalamanDaftarPendaftar extends Layar {
     private void verifikasi(final boolean terima) {
         final Pendaftar p = terpilih;
         if (p == null) {
-            javax.swing.JOptionPane.showMessageDialog(this,
-                    "Pilih pendaftar terlebih dahulu.", "Tel-Link",
-                    javax.swing.JOptionPane.INFORMATION_MESSAGE);
+            DialogBertema.pesanPeringatan(this, "Pilih pendaftar terlebih dahulu.");
             return;
         }
 
@@ -365,11 +363,12 @@ public class HalamanDaftarPendaftar extends Layar {
         if (!terima && alasan == null) return;
 
         final String keputusan = terima ? "Diterima" : "Ditolak";
-        int yakin = javax.swing.JOptionPane.showConfirmDialog(this,
+        boolean yakin = DialogBertema.konfirmasi(this,
+                "Konfirmasi Verifikasi",
                 "Tandai pendaftaran #" + p.pendaftaranId + " (" + p.namaPendaftar
                 + ") sebagai " + keputusan + "?",
-                "Konfirmasi Verifikasi", javax.swing.JOptionPane.YES_NO_OPTION);
-        if (yakin != javax.swing.JOptionPane.YES_OPTION) return;
+                "Ya", false);
+        if (!yakin) return;
         jalankan("memverifikasi pendaftaran", new Tugas() {
             @Override public void jalankan() throws Exception {
                 VerifikasiController.verifikasi(app.sesi(), p.pendaftaranId, terima, alasan);
@@ -384,36 +383,8 @@ public class HalamanDaftarPendaftar extends Layar {
 
     /** Minta alasan penolakan yang valid sebelum tindakan dikirim ke controller. */
     private String mintaAlasanPenolakan(Pendaftar p) {
-        JTextArea area = Ui.area(6, 32);
-        area.setText("");
-        JScrollPane gulir = new JScrollPane(area);
-        gulir.setPreferredSize(new Dimension(430, 165));
-
-        JPanel isiDialog = new JPanel(new BorderLayout(0, 8));
-        isiDialog.setOpaque(false);
-        isiDialog.add(new javax.swing.JLabel("Alasan penolakan untuk "
-                + p.namaPendaftar + " (minimal 10 karakter):"),
-                BorderLayout.NORTH);
-        isiDialog.add(gulir, BorderLayout.CENTER);
-
-        int pilihan = javax.swing.JOptionPane.showConfirmDialog(this, isiDialog,
-                "Alasan Penolakan", javax.swing.JOptionPane.OK_CANCEL_OPTION,
-                javax.swing.JOptionPane.WARNING_MESSAGE);
-        if (pilihan != javax.swing.JOptionPane.OK_OPTION) return null;
-
-        String alasan = area.getText() == null ? "" : area.getText().trim();
-        if (alasan.length() < 10) {
-            javax.swing.JOptionPane.showMessageDialog(this,
-                    "Alasan penolakan wajib diisi minimal 10 karakter.",
-                    "Alasan Belum Valid", javax.swing.JOptionPane.ERROR_MESSAGE);
-            return null;
-        }
-        if (alasan.length() > 255) {
-            javax.swing.JOptionPane.showMessageDialog(this,
-                    "Alasan penolakan maksimal 255 karakter.",
-                    "Alasan Terlalu Panjang", javax.swing.JOptionPane.ERROR_MESSAGE);
-            return null;
-        }
-        return alasan;
+        return DialogBertema.inputArea(this, "Alasan Penolakan",
+                "Alasan penolakan untuk " + p.namaPendaftar
+                + " (minimal 10 karakter):", 10, 255);
     }
 }

@@ -67,12 +67,11 @@ public class HalamanAdmin extends Layar {
         });
         tombolMigrasi.addActionListener(new java.awt.event.ActionListener() {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
-                int jawab = javax.swing.JOptionPane.showConfirmDialog(
-                        HalamanAdmin.this,
+                boolean jawab = DialogBertema.konfirmasi(HalamanAdmin.this,
+                        "Konfirmasi Migrasi",
                         "Jalankan migrasi skema idempoten pada basis data saat ini?",
-                        "Konfirmasi Migrasi", javax.swing.JOptionPane.YES_NO_OPTION,
-                        javax.swing.JOptionPane.QUESTION_MESSAGE);
-                if (jawab != javax.swing.JOptionPane.YES_OPTION) return;
+                        "Jalankan", false);
+                if (!jawab) return;
                 jalankan("menjalankan migrasi skema", new Tugas() {
                     @Override public void jalankan() throws Exception {
                         AdminController.jalankanMigrasi(app.sesi());
@@ -84,22 +83,18 @@ public class HalamanAdmin extends Layar {
         });
         tombolReset.addActionListener(new java.awt.event.ActionListener() {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
-                int jawab1 = javax.swing.JOptionPane.showConfirmDialog(
-                        HalamanAdmin.this,
+                boolean jawab1 = DialogBertema.konfirmasi(HalamanAdmin.this,
+                        "Konfirmasi Reset Data Demo",
                         "Reset data demo akan MENGHAPUS seluruh data aplikasi "
                                 + "dan membangun ulang dari seed awal. Lanjutkan?",
+                        "Lanjutkan", true);
+                if (!jawab1) return;
+                boolean jawab2 = DialogBertema.konfirmasi(HalamanAdmin.this,
                         "Konfirmasi Reset Data Demo",
-                        javax.swing.JOptionPane.YES_NO_OPTION,
-                        javax.swing.JOptionPane.WARNING_MESSAGE);
-                if (jawab1 != javax.swing.JOptionPane.YES_OPTION) return;
-                int jawab2 = javax.swing.JOptionPane.showConfirmDialog(
-                        HalamanAdmin.this,
                         "Tindakan ini tidak dapat dibatalkan. "
                                 + "Yakin ingin mereset data demo sekarang?",
-                        "Konfirmasi Reset Data Demo",
-                        javax.swing.JOptionPane.YES_NO_OPTION,
-                        javax.swing.JOptionPane.WARNING_MESSAGE);
-                if (jawab2 != javax.swing.JOptionPane.YES_OPTION) return;
+                        "Ya, reset", true);
+                if (!jawab2) return;
                 jalankan("mereset data demo", new Tugas() {
                     @Override public void jalankan() throws Exception {
                         AdminController.resetDemo(app.sesi());

@@ -1226,11 +1226,9 @@ public class HalamanLogin extends JFrame {
                     angkatan,
                     rahasiaDaftar,
                     kolomKodeDaftar.getText().trim());
-            javax.swing.JOptionPane.showMessageDialog(this,
+            DialogBertema.pesanSukses(this,
                     "Akun berhasil dibuat. Silakan masuk dengan NIM/email "
-                            + "dan kata sandi yang baru dibuat.",
-                    "Pendaftaran Berhasil",
-                    javax.swing.JOptionPane.INFORMATION_MESSAGE);
+                            + "dan kata sandi yang baru dibuat.");
             modeDaftar = false;
             tahap = 1;
             sesi.setTantanganOtp(null);

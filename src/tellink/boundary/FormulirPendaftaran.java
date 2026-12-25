@@ -218,16 +218,14 @@ public class FormulirPendaftaran extends Layar {
     /** Validasi isian langkah aktif sebelum boleh maju. */
     private boolean validasiLangkah() {
         if (posisi == 1 && kolomKontak.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                    "Isi kolom kontak yang bisa dihubungi terlebih dahulu.",
-                    "Tel-Link", JOptionPane.WARNING_MESSAGE);
+            DialogBertema.pesanPeringatan(this,
+                    "Isi kolom kontak yang bisa dihubungi terlebih dahulu.");
             kolomKontak.requestFocusInWindow();
             return false;
         }
         if (posisi == 2 && kolomMotivasi.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                    "Tuliskan motivasi Anda terlebih dahulu.",
-                    "Tel-Link", JOptionPane.WARNING_MESSAGE);
+            DialogBertema.pesanPeringatan(this,
+                    "Tuliskan motivasi Anda terlebih dahulu.");
             kolomMotivasi.requestFocusInWindow();
             return false;
         }

@@ -215,9 +215,8 @@ public class HalamanKelolaProfil extends Layar {
                                 kolomDeskripsi.getText(), kolomKontak.getText(),
                                 (String) comboStatus.getSelectedItem());
                         // pop-up sukses sesuai mockup P011
-                        javax.swing.JOptionPane.showMessageDialog(HalamanKelolaProfil.this,
-                                "Profil UKM Berhasil Diperbarui", "Tel-Link",
-                                javax.swing.JOptionPane.INFORMATION_MESSAGE);
+                        DialogBertema.pesanSukses(HalamanKelolaProfil.this,
+                                "Profil UKM Berhasil Diperbarui");
                         muatProfil();
                     }
                 });
