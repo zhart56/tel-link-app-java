@@ -79,83 +79,89 @@ public class HalamanStatistik extends Layar {
     }
 
     private void muat() {
-        jalankan("memuat statistik", new Tugas() {
-            @Override public void jalankan() throws Exception {
-                if (!app.sesi().bolehPengurus()) {
-                    panelAngka.removeAll();
-                    JPanel info = Ui.kartu();
-                    info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
-                    JLabel l = Ui.teks("Halaman ini hanya untuk Pengurus UKM.");
-                    l.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    info.add(l);
-                    panelAngka.add(info, gridAtas(0, false));
-                    panelAngka.revalidate();
-                    panelAngka.repaint();
-                    return;
-                }
-                PengurusUKM aktif = DashboardController.ukmAktif(app.sesi());
-                comboUkm.removeAllItems();
-                for (PengurusUKM p : app.sesi().pengurus()) {
-                    comboUkm.addItem(new HalamanKelolaProfil.UkPilihan(p.ukmId, p.namaUKM));
-                }
-                for (int i = 0; i < comboUkm.getItemCount(); i++) {
-                    if (comboUkm.getItemAt(i).ukmId == app.sesi().ukmAktif()) {
-                        comboUkm.setSelectedIndex(i);
-                        break;
+        if (!app.sesi().bolehPengurus()) {
+            panelAngka.removeAll();
+            panelAngka.add(Ui.keadaanKosong("Akses terbatas",
+                    "Halaman ini hanya untuk Pengurus UKM.", null, null), gridAtas(0, false));
+            panelAngka.revalidate();
+            panelAngka.repaint();
+            return;
+        }
+        panelAngka.removeAll();
+        panelAngka.add(Ui.keadaanMemuat("Memuat statistik…"), gridAtas(0, false));
+        panelAngka.revalidate();
+        panelAngka.repaint();
+        TugasLatar.jalankan(null, "memuat statistik",
+                new java.util.concurrent.Callable<Statistik>() {
+                    @Override public Statistik call() throws Exception {
+                        return DashboardController.statistikUKM(app.sesi());
                     }
-                }
+                },
+                new TugasLatar.Hasil<Statistik>() {
+                    @Override public void sukses(Statistik s) {
+                        PengurusUKM aktif = DashboardController.ukmAktif(app.sesi());
+                        comboUkm.removeAllItems();
+                        for (PengurusUKM p : app.sesi().pengurus()) {
+                            comboUkm.addItem(new HalamanKelolaProfil.UkPilihan(p.ukmId, p.namaUKM));
+                        }
+                        for (int i = 0; i < comboUkm.getItemCount(); i++) {
+                            if (comboUkm.getItemAt(i).ukmId == app.sesi().ukmAktif()) {
+                                comboUkm.setSelectedIndex(i);
+                                break;
+                            }
+                        }
 
-                Statistik s = DashboardController.statistikUKM(app.sesi());
-                final StringBuilder catatan = new StringBuilder("Catatan: ");
-                if (s.snapshotAnggota != null) {
-                    catatan.append("snapshot publik mencatat ").append(s.snapshotAnggota)
-                            .append(" anggota dan ").append(s.snapshotEvent)
-                            .append(" event; realisasi internal dihitung dari tabel pendaftaran.");
-                } else {
-                    catatan.append("UKM ini belum punya snapshot analytics; metrik dihitung "
-                            + "dari data pendaftaran internal.");
-                }
-                panelAngka.removeAll();
-                if (!s.adaData()) {
-                    // banner data kosong sesuai rancangan P015
-                    JPanel kosong = Ui.kartu();
-                    kosong.setLayout(new BoxLayout(kosong, BoxLayout.Y_AXIS));
-                    JLabel j = Ui.judul("Data Statistik Belum Tersedia", 15f);
-                    j.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    kosong.add(j);
-                    kosong.add(Box.createVerticalStrut(6));
-                    JLabel k = Ui.teksBungkus(
-                            "Belum ada data aktivitas untuk UKM " + aktif.namaUKM + ". "
-                            + "Metrik akan tampil setelah ada pendaftaran atau event.",
-                            380);
-                    k.setForeground(Ui.ABU_TEKS);
-                    k.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    kosong.add(k);
-                    kosong.add(Box.createVerticalStrut(14));
-                    JPanel baris = new JPanel(new java.awt.GridLayout(1, 3, 12, 12));
-                    baris.setOpaque(false);
-                    baris.setMaximumSize(new Dimension(Integer.MAX_VALUE, 90));
-                    baris.add(Ui.kartuAngka("--", "Total Anggota"));
-                    baris.add(Ui.kartuAngka("--", "Total Event"));
-                    baris.add(Ui.kartuAngka("--", "Partisipasi"));
-                    kosong.add(baris);
-                    panelAngka.add(kosong, gridAtas(0, false));
-                } else {
-                    panelAngka.add(barisAngka(
-                            "Anggota UKM", s.jumlahAnggota,
-                            "Event terjadwal", s.jumlahEvent,
-                            "Total pendaftar", s.totalPendaftar), gridAtas(0, true));
-                    panelAngka.add(barisAngka(
-                            "Menunggu verifikasi", s.menunggu,
-                            "Diterima", s.diterima,
-                            "Ditolak", s.ditolak), gridAtas(1, true));
-                    panelAngka.add(kartuEngagement(s, catatan.toString()), gridAtas(2, false));
-                }
-
-                panelAngka.revalidate();
-                panelAngka.repaint();
-            }
-        });
+                        final StringBuilder catatan = new StringBuilder("Catatan: ");
+                        if (s.snapshotAnggota != null) {
+                            catatan.append("snapshot publik mencatat ").append(s.snapshotAnggota)
+                                    .append(" anggota dan ").append(s.snapshotEvent)
+                                    .append(" event; realisasi internal dihitung dari tabel pendaftaran.");
+                        } else {
+                            catatan.append("UKM ini belum punya snapshot analytics; metrik dihitung "
+                                    + "dari data pendaftaran internal.");
+                        }
+                        panelAngka.removeAll();
+                        if (!s.adaData()) {
+                            JPanel kosong = Ui.kartu();
+                            kosong.setLayout(new BoxLayout(kosong, BoxLayout.Y_AXIS));
+                            JLabel j = Ui.judul("Data Statistik Belum Tersedia", 15f);
+                            j.setAlignmentX(Component.CENTER_ALIGNMENT);
+                            kosong.add(j);
+                            kosong.add(Box.createVerticalStrut(6));
+                            JLabel k = Ui.teksBungkus(
+                                    "Belum ada data aktivitas untuk UKM " + (aktif == null ? "" : aktif.namaUKM) + ". "
+                                    + "Metrik akan tampil setelah ada pendaftaran atau event.",
+                                    380);
+                            k.setForeground(Ui.ABU_TEKS);
+                            k.setAlignmentX(Component.CENTER_ALIGNMENT);
+                            kosong.add(k);
+                            kosong.add(Box.createVerticalStrut(14));
+                            JPanel baris = new JPanel(new java.awt.GridLayout(1, 3, 12, 12));
+                            baris.setOpaque(false);
+                            baris.setMaximumSize(new Dimension(Integer.MAX_VALUE, 90));
+                            baris.add(Ui.kartuAngka("--", "Total Anggota"));
+                            baris.add(Ui.kartuAngka("--", "Total Event"));
+                            baris.add(Ui.kartuAngka("--", "Partisipasi"));
+                            kosong.add(baris);
+                            panelAngka.add(kosong, gridAtas(0, false));
+                        } else {
+                            panelAngka.add(barisAngka(
+                                    "Anggota UKM", s.jumlahAnggota,
+                                    "Event terjadwal", s.jumlahEvent,
+                                    "Total pendaftar", s.totalPendaftar), gridAtas(0, true));
+                            panelAngka.add(barisAngka(
+                                    "Menunggu verifikasi", s.menunggu,
+                                    "Diterima", s.diterima,
+                                    "Ditolak", s.ditolak), gridAtas(1, true));
+                            panelAngka.add(kartuEngagement(s, catatan.toString()), gridAtas(2, false));
+                        }
+                        panelAngka.revalidate();
+                        panelAngka.repaint();
+                    }
+                    @Override public void galat(Exception e) {
+                        tangani("memuat statistik", e);
+                    }
+                });
     }
 
     /** Konstrain GridBag untuk satu baris konten statistik. */
