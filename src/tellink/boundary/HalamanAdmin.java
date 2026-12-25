@@ -112,103 +112,113 @@ public class HalamanAdmin extends Layar {
     }
 
     private void muat() {
-        jalankan("memuat panel admin", new Tugas() {
-            @Override public void jalankan() throws Exception {
-                daftarPanel.removeAll();
-                if (!app.sesi().isAdmin()) {
-                    tombolMuatUlang.setEnabled(false);
-                    tombolMigrasi.setEnabled(false);
-                    tombolReset.setEnabled(false);
-                    JPanel kartu = Ui.kartu();
-                    kartu.setLayout(new BoxLayout(kartu, BoxLayout.Y_AXIS));
-                    JLabel j = Ui.judul("Hanya untuk Admin Aplikasi", 15f);
-                    j.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    kartu.add(j);
-                    kartu.add(Box.createVerticalStrut(6));
-                    JLabel k = Ui.teksBungkus(
-                            "Panel pemeliharaan hanya dapat dibuka oleh satu "
-                                    + "akun Admin Aplikasi.", 360);
-                    k.setForeground(Ui.ABU_TEKS);
-                    k.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    kartu.add(k);
-                    daftarPanel.add(kartu);
-                    labelInfo.setText("Akses ditolak: bukan Admin Aplikasi.");
-                } else {
-                    tombolMuatUlang.setEnabled(true);
-                    tombolMigrasi.setEnabled(true);
-                    tombolReset.setEnabled(true);
-                    AdminController.HasilAdmin h =
-                            AdminController.ringkasan(app.sesi());
-
-                    JPanel kartuStatus = Ui.kartu();
-                    kartuStatus.setLayout(new BoxLayout(kartuStatus,
-                            BoxLayout.Y_AXIS));
-                    kartuStatus.setAlignmentX(Component.LEFT_ALIGNMENT);
-                    JLabel judulStatus = Ui.judul("Status Aplikasi", 15f);
-                    judulStatus.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-                    judulStatus.setAlignmentX(Component.LEFT_ALIGNMENT);
-                    kartuStatus.add(judulStatus);
-                    kartuStatus.add(Box.createVerticalStrut(3));
-                    JLabel versi = Ui.teks("Server basis data: " + h.versiServer);
-                    versi.setFont(Ui.font(11.5f));
-                    versi.setForeground(Ui.ABU_TEKS);
-                    versi.setAlignmentX(Component.LEFT_ALIGNMENT);
-                    kartuStatus.add(versi);
-                    kartuStatus.add(Box.createVerticalStrut(10));
-
-                    JPanel grid = new JPanel(new GridLayout(0, 3, 12, 12));
-                    grid.setOpaque(false);
-                    grid.add(Ui.kartuAngka(String.valueOf(h.pengguna), "Pengguna"));
-                    grid.add(Ui.kartuAngka(String.valueOf(h.ukm), "UKM"));
-                    grid.add(Ui.kartuAngka(String.valueOf(h.event), "Event"));
-                    grid.add(Ui.kartuAngka(
-                            String.valueOf(h.pendaftaranMenunggu),
-                            "Pendaftaran Menunggu"));
-                    grid.add(Ui.kartuAngka(
-                            String.valueOf(h.notifikasiBelumDibaca),
-                            "Notifikasi Belum Dibaca"));
-                    grid.add(Ui.kartuAngka(
-                            String.valueOf(h.outboxPending), "Outbox Pending"));
-                    grid.add(Ui.kartuAngka(
-                            String.valueOf(h.outboxGagal), "Outbox Gagal"));
-                    kartuStatus.add(grid);
-                    daftarPanel.add(kartuStatus);
-                    daftarPanel.add(Box.createVerticalStrut(12));
-
-                    JPanel kartuOutbox = Ui.kartu();
-                    kartuOutbox.setLayout(new BoxLayout(kartuOutbox,
-                            BoxLayout.Y_AXIS));
-                    kartuOutbox.setAlignmentX(Component.LEFT_ALIGNMENT);
-                    JLabel judulOutbox = Ui.judul("Outbox Gagal (terbaru)", 14f);
-                    judulOutbox.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-                    judulOutbox.setAlignmentX(Component.LEFT_ALIGNMENT);
-                    kartuOutbox.add(judulOutbox);
-                    kartuOutbox.add(Box.createVerticalStrut(6));
-                    if (h.outboxGagalBaris.isEmpty()) {
-                        JLabel kosong = Ui.teks("Tidak ada outbox gagal.");
-                        kosong.setForeground(Ui.ABU_TEKS);
-                        kosong.setMaximumSize(new java.awt.Dimension(
-                                Integer.MAX_VALUE, kosong.getPreferredSize().height));
-                        kosong.setAlignmentX(Component.LEFT_ALIGNMENT);
-                        kartuOutbox.add(kosong);
-                    } else {
-                        for (String baris : h.outboxGagalBaris) {
-                            JLabel l = Ui.teks(baris);
-                            l.setFont(Ui.font(11.5f));
-                            l.setForeground(Ui.MERAH_GELAP);
-                            l.setMaximumSize(new java.awt.Dimension(
-                                    Integer.MAX_VALUE, l.getPreferredSize().height));
-                            l.setAlignmentX(Component.LEFT_ALIGNMENT);
-                            kartuOutbox.add(l);
-                            kartuOutbox.add(Box.createVerticalStrut(3));
-                        }
+        daftarPanel.removeAll();
+        if (!app.sesi().isAdmin()) {
+            tombolMuatUlang.setEnabled(false);
+            tombolMigrasi.setEnabled(false);
+            tombolReset.setEnabled(false);
+            JPanel kartu = Ui.kartu();
+            kartu.setLayout(new BoxLayout(kartu, BoxLayout.Y_AXIS));
+            JLabel j = Ui.judul("Hanya untuk Admin Aplikasi", 15f);
+            j.setAlignmentX(Component.CENTER_ALIGNMENT);
+            kartu.add(j);
+            kartu.add(Box.createVerticalStrut(6));
+            JLabel k = Ui.teksBungkus(
+                    "Panel pemeliharaan hanya dapat dibuka oleh satu "
+                            + "akun Admin Aplikasi.", 360);
+            k.setForeground(Ui.ABU_TEKS);
+            k.setAlignmentX(Component.CENTER_ALIGNMENT);
+            kartu.add(k);
+            daftarPanel.add(Ui.keadaanKosong("Akses ditolak",
+                    "Panel pemeliharaan hanya dapat dibuka oleh satu akun Admin Aplikasi.",
+                    null, null));
+            labelInfo.setText("Akses ditolak: bukan Admin Aplikasi.");
+            daftarPanel.revalidate();
+            daftarPanel.repaint();
+            return;
+        }
+        tombolMuatUlang.setEnabled(true);
+        tombolMigrasi.setEnabled(true);
+        tombolReset.setEnabled(true);
+        daftarPanel.add(Ui.keadaanMemuat("Memuat status aplikasi…"));
+        daftarPanel.revalidate();
+        daftarPanel.repaint();
+        TugasLatar.jalankan(null, "memuat panel admin",
+                new java.util.concurrent.Callable<AdminController.HasilAdmin>() {
+                    @Override public AdminController.HasilAdmin call() throws Exception {
+                        return AdminController.ringkasan(app.sesi());
                     }
-                    daftarPanel.add(kartuOutbox);
-                    labelInfo.setText("Status aplikasi terakhir dimuat.");
-                }
-                daftarPanel.revalidate();
-                daftarPanel.repaint();
-            }
-        });
+                },
+                new TugasLatar.Hasil<AdminController.HasilAdmin>() {
+                    @Override public void sukses(AdminController.HasilAdmin h) {
+                        daftarPanel.removeAll();
+                        JPanel kartuStatus = Ui.kartu();
+                        kartuStatus.setLayout(new BoxLayout(kartuStatus,
+                                BoxLayout.Y_AXIS));
+                        kartuStatus.setAlignmentX(Component.LEFT_ALIGNMENT);
+                        JLabel judulStatus = Ui.judul("Status Aplikasi", 15f);
+                        judulStatus.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+                        judulStatus.setAlignmentX(Component.LEFT_ALIGNMENT);
+                        kartuStatus.add(judulStatus);
+                        kartuStatus.add(Box.createVerticalStrut(3));
+                        JLabel versi = Ui.teks("Server basis data: " + h.versiServer);
+                        versi.setFont(Ui.font(11.5f));
+                        versi.setForeground(Ui.ABU_TEKS);
+                        versi.setAlignmentX(Component.LEFT_ALIGNMENT);
+                        kartuStatus.add(versi);
+                        kartuStatus.add(Box.createVerticalStrut(10));
+
+                        JPanel grid = new JPanel(new GridLayout(0, 3, 12, 12));
+                        grid.setOpaque(false);
+                        grid.add(Ui.kartuAngka(String.valueOf(h.pengguna), "Pengguna"));
+                        grid.add(Ui.kartuAngka(String.valueOf(h.ukm), "UKM"));
+                        grid.add(Ui.kartuAngka(String.valueOf(h.event), "Event"));
+                        grid.add(Ui.kartuAngka(
+                                String.valueOf(h.pendaftaranMenunggu),
+                                "Pendaftaran Menunggu"));
+                        grid.add(Ui.kartuAngka(
+                                String.valueOf(h.notifikasiBelumDibaca),
+                                "Notifikasi Belum Dibaca"));
+                        grid.add(Ui.kartuAngka(
+                                String.valueOf(h.outboxPending), "Outbox Pending"));
+                        grid.add(Ui.kartuAngka(
+                                String.valueOf(h.outboxGagal), "Outbox Gagal"));
+                        kartuStatus.add(grid);
+                        daftarPanel.add(kartuStatus);
+                        daftarPanel.add(Box.createVerticalStrut(12));
+
+                        JPanel kartuOutbox = Ui.kartu();
+                        kartuOutbox.setLayout(new BoxLayout(kartuOutbox,
+                                BoxLayout.Y_AXIS));
+                        kartuOutbox.setAlignmentX(Component.LEFT_ALIGNMENT);
+                        JLabel judulOutbox = Ui.judul("Outbox Gagal (terbaru)", 14f);
+                        judulOutbox.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+                        judulOutbox.setAlignmentX(Component.LEFT_ALIGNMENT);
+                        kartuOutbox.add(judulOutbox);
+                        kartuOutbox.add(Box.createVerticalStrut(6));
+                        if (h.outboxGagalBaris.isEmpty()) {
+                            JLabel kosong = Ui.teks("Tidak ada outbox gagal.");
+                            kosong.setForeground(Ui.ABU_TEKS);
+                            kosong.setAlignmentX(Component.LEFT_ALIGNMENT);
+                            kartuOutbox.add(kosong);
+                        } else {
+                            for (String baris : h.outboxGagalBaris) {
+                                JLabel l = Ui.teks(baris);
+                                l.setFont(Ui.font(11.5f));
+                                l.setForeground(Ui.MERAH_GELAP);
+                                l.setAlignmentX(Component.LEFT_ALIGNMENT);
+                                kartuOutbox.add(l);
+                                kartuOutbox.add(Box.createVerticalStrut(3));
+                            }
+                        }
+                        daftarPanel.add(kartuOutbox);
+                        labelInfo.setText("Status aplikasi terakhir dimuat.");
+                        daftarPanel.revalidate();
+                        daftarPanel.repaint();
+                    }
+                    @Override public void galat(Exception e) {
+                        tangani("memuat panel admin", e);
+                    }
+                });
     }
 }
