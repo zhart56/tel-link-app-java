@@ -123,6 +123,8 @@ public class HalamanDaftarPendaftar extends Layar {
         comboStatus.addItem("Menunggu Verifikasi");
         comboStatus.addItem("Diterima");
         comboStatus.addItem("Ditolak");
+        // Prioritaskan antrean yang perlu tindakan.
+        comboStatus.setSelectedIndex(1);
 
         tombolTerima.addActionListener(new java.awt.event.ActionListener() {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
