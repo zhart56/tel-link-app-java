@@ -783,12 +783,14 @@ public class HalamanLogin extends JFrame {
         kartu.setMaximumSize(new Dimension(440, Integer.MAX_VALUE));
         kartu.add(jarak(16));
         JLabel catatan = new JLabel(
-                "Dengan masuk, kamu menyetujui Ketentuan Layanan Tel-Link · Kampus Aktif");
+                "<html><div style='width:400px;text-align:center'>"
+                + "Dengan masuk, kamu menyetujui Ketentuan Layanan Tel-Link · Kampus Aktif"
+                + "</div></html>");
         catatan.setFont(Ui.font(12.5f));
         catatan.setForeground(Ui.ABU_LEMBUT);
         catatan.setHorizontalAlignment(SwingConstants.CENTER);
         catatan.setAlignmentX(Component.LEFT_ALIGNMENT);
-        catatan.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
+        catatan.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
         kartu.add(catatan);
         kartu.add(jarak(14));
         kartu.add(panelBawah());
