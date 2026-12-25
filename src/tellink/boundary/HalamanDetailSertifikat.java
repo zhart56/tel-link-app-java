@@ -37,35 +37,46 @@ public class HalamanDetailSertifikat extends Layar {
     @Override
     public void refresh(Object arg) throws java.sql.SQLException {
         final int sertifikatId = arg instanceof Integer ? ((Integer) arg).intValue() : 0;
-        jalankan("memuat detail sertifikat", new Tugas() {
-            @Override public void jalankan() throws Exception {
-                SertifikatDetail s = SertifikatController.getDetailSertifikat(
-                        app.sesi(), sertifikatId);
-                isi.removeAll();
-                if (s == null) {
-                    JPanel kosong = Ui.kartu();
-                    kosong.setLayout(new BoxLayout(kosong, BoxLayout.Y_AXIS));
-                    JLabel j = Ui.judul("Sertifikat tidak ditemukan", 16f);
-                    j.setAlignmentX(Component.CENTER_ALIGNMENT);
-                    kosong.add(j);
-                    isi.add(kosong);
-                } else {
-                    isi.add(kartuSertifikat(s));
-                }
-                isi.add(Box.createVerticalStrut(14));
-                JPanel aksi = Ui.barisAlatRataKanan();
-                JButton kembali = Ui.tombolSekunder("Kembali");
-                kembali.addActionListener(new java.awt.event.ActionListener() {
-                    @Override public void actionPerformed(java.awt.event.ActionEvent e) {
-                        app.tampilkan("P009");
+        isi.removeAll();
+        isi.add(Ui.keadaanMemuat("Memuat detail sertifikat…"));
+        isi.revalidate();
+        isi.repaint();
+        TugasLatar.jalankan(null, "memuat detail sertifikat",
+                new java.util.concurrent.Callable<SertifikatDetail>() {
+                    @Override public SertifikatDetail call() throws Exception {
+                        return SertifikatController.getDetailSertifikat(app.sesi(), sertifikatId);
+                    }
+                },
+                new TugasLatar.Hasil<SertifikatDetail>() {
+                    @Override public void sukses(SertifikatDetail s) {
+                        isi.removeAll();
+                        if (s == null) {
+                            JPanel kosong = Ui.kartu();
+                            kosong.setLayout(new BoxLayout(kosong, BoxLayout.Y_AXIS));
+                            JLabel j = Ui.judul("Sertifikat tidak ditemukan", 16f);
+                            j.setAlignmentX(Component.CENTER_ALIGNMENT);
+                            kosong.add(j);
+                            isi.add(kosong);
+                        } else {
+                            isi.add(kartuSertifikat(s));
+                        }
+                        isi.add(Box.createVerticalStrut(14));
+                        JPanel aksi = Ui.barisAlatRataKanan();
+                        JButton kembali = Ui.tombolSekunder("Kembali");
+                        kembali.addActionListener(new java.awt.event.ActionListener() {
+                            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                                app.tampilkan("P009");
+                            }
+                        });
+                        aksi.add(kembali);
+                        isi.add(aksi);
+                        isi.revalidate();
+                        isi.repaint();
+                    }
+                    @Override public void galat(Exception e) {
+                        tangani("memuat detail sertifikat", e);
                     }
                 });
-                aksi.add(kembali);
-                isi.add(aksi);
-                isi.revalidate();
-                isi.repaint();
-            }
-        });
     }
 
     /** Tampilan sertifikat bergaya cetak. */
