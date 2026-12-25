@@ -679,6 +679,9 @@ public class HalamanLogin extends JFrame {
         panelKredensial.add(tombolDemo);
 
         panelKredensial.add(jarak(8));
+        tombolBukaDaftar.setText(
+                "<html><div style='width:400px'>Belum punya akun? Daftar di sini</div></html>");
+        tombolBukaDaftar.setMaximumSize(new Dimension(440, 28));
         panelKredensial.add(tombolBukaDaftar);
 
         // --- isi Daftar Akun ---
@@ -786,6 +789,7 @@ public class HalamanLogin extends JFrame {
                 "<html><div style='width:400px;text-align:center'>"
                 + "Dengan masuk, kamu menyetujui Ketentuan Layanan Tel-Link · Kampus Aktif"
                 + "</div></html>");
+        catatan.setMaximumSize(new Dimension(440, Integer.MAX_VALUE));
         catatan.setFont(Ui.font(12.5f));
         catatan.setForeground(Ui.ABU_LEMBUT);
         catatan.setHorizontalAlignment(SwingConstants.CENTER);
