@@ -401,6 +401,8 @@ bukti tampilan pada laporan tugas.
 
 ## Riwayat perbaikan
 
+- **2026-12-25 - UI V2 presisi (branch `ui-v2-presisi`).** Redesign boundary tanpa mengganti mesin: token spasi/radius/tinggi input terpusat di `Ui`; dialog bertema `DialogBertema` (pengganti JOptionPane, 0 `show*` tersisa di boundary); helper tugas latar `TugasLatar` (SwingWorker); keadaan kosong/memuat seragam (`Ui.keadaanKosong`, `Ui.keadaanMemuat`); migrasi JOptionPane pada 8 layar; dokumentasi `docs/UI_V2.md` dan `docs/PANDUAN_DEMO_DOSEN.md`. Build: kompilasi bersih (82 berkas). Tes DB: dijalankan bila MySQL tersedia. Screenshot: `screenshots-v2/`. Utang §4.8 tetap ditunda.
+
 - **2026-12-10 - Revisi G: SQL, notifikasi, rekomendasi, status pendaftaran.**
   Basis data ditata ulang dari nol menjadi berkas terpisah di `sql/`:
   `00-schema.sql` (16 tabel + 3 view + trigger + procedure verifikasi
