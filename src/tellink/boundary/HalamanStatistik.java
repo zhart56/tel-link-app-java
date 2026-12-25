@@ -115,6 +115,15 @@ public class HalamanStatistik extends Layar {
                 }
 
                 Statistik s = DashboardController.statistikUKM(app.sesi());
+                final StringBuilder catatan = new StringBuilder("Catatan: ");
+                if (s.snapshotAnggota != null) {
+                    catatan.append("snapshot publik mencatat ").append(s.snapshotAnggota)
+                            .append(" anggota dan ").append(s.snapshotEvent)
+                            .append(" event; realisasi internal dihitung dari tabel pendaftaran.");
+                } else {
+                    catatan.append("UKM ini belum punya snapshot analytics; metrik dihitung "
+                            + "dari data pendaftaran internal.");
+                }
                 panelAngka.removeAll();
                 if (!s.adaData()) {
                     // banner data kosong sesuai rancangan P015
@@ -149,18 +158,9 @@ public class HalamanStatistik extends Layar {
                             "Menunggu verifikasi", s.menunggu,
                             "Diterima", s.diterima,
                             "Ditolak", s.ditolak), gridAtas(1, true));
-                    panelAngka.add(kartuEngagement(s), gridAtas(2, false));
+                    panelAngka.add(kartuEngagement(s, catatan.toString()), gridAtas(2, false));
                 }
 
-                StringBuilder catatan = new StringBuilder("Catatan: ");
-                if (s.snapshotAnggota != null) {
-                    catatan.append("snapshot publik mencatat ").append(s.snapshotAnggota)
-                            .append(" anggota dan ").append(s.snapshotEvent)
-                            .append(" event; realisasi internal dihitung dari tabel pendaftaran.");
-                } else {
-                    catatan.append("UKM ini belum punya snapshot analytics; metrik dihitung "
-                            + "dari data pendaftaran internal.");
-                }
                 labelCatatan.setText(catatan.toString());
                 panelAngka.revalidate();
                 panelAngka.repaint();
@@ -193,7 +193,7 @@ public class HalamanStatistik extends Layar {
     }
 
     /** Kartu engagement (snapshot analytics). */
-    private JPanel kartuEngagement(Statistik s) {
+    private JPanel kartuEngagement(Statistik s, String catatan) {
         JPanel kartu = Ui.kartu();
         kartu.setLayout(new BorderLayout(12, 0));
 
@@ -248,6 +248,13 @@ public class HalamanStatistik extends Layar {
         }
 
         kartu.add(kiri, BorderLayout.CENTER);
+        // catatan menempel pada kartu engagement
+        JLabel lblCatatanKartu = Ui.teks(catatan);
+        lblCatatanKartu.setFont(Ui.font(11f));
+        lblCatatanKartu.setForeground(Ui.ABU_TEKS);
+        lblCatatanKartu.setAlignmentX(Component.LEFT_ALIGNMENT);
+        lblCatatanKartu.setBorder(BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        kiri.add(lblCatatanKartu);
         if (s.engagement != null) {
             JPanel kanan = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
             kanan.setOpaque(false);
