@@ -19,7 +19,7 @@ Folder ini adalah satu-satunya sumber kebenaran basis data aplikasi.
 
 ### Opsi A — lewat skrip Python (paling mudah, tanpa MySQL CLI)
 
-Dari folder program (`tel link app java v2`):
+Dari root repo (folder program):
 
 ```powershell
 pip install pymysql
