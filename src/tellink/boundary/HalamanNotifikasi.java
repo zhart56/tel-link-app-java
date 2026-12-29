@@ -231,14 +231,14 @@ public class HalamanNotifikasi extends Layar {
         kartu.setCursor(java.awt.Cursor.getPredefinedCursor(
                 java.awt.Cursor.HAND_CURSOR));
         kartu.setBorder(BorderFactory.createEmptyBorder(14, 16, 14, 16));
+        java.awt.Color warna = warnaNotif(n);
         if (!n.dibaca || n.notifikasiId == terpilihId) {
-            kartu.setBackground(Ui.MERAH_LATAR);
+            kartu.setBackground(latarNotif(n));
         }
 
-        // ikon lonceng dalam kotak pink (gaya referensi desain)
-        String kategoriIkon = n.kategori == null ? "Sistem" : n.kategori;
-        JComponent kotakIkon = Ui.kotakIkon(
-                Ui.ikonLonceng(warnaKategori(kategoriIkon), 20), 46);
+        // ikon lonceng dengan tint lembut sesuai makna notifikasi
+        JComponent kotakIkon = Ui.kotakIkon(Ui.ikonLonceng(warna, 20), 46);
+        kotakIkon.setBackground(latarNotif(n));
 
         // penanda belum dibaca (hanya item belum dibaca)
         JPanel titik = new JPanel();
@@ -247,7 +247,7 @@ public class HalamanNotifikasi extends Layar {
         if (!n.dibaca) {
             JLabel dot = new JLabel("●");
             dot.setFont(Ui.font(13f));
-            dot.setForeground(Ui.MERAH_TELKOM);
+            dot.setForeground(warna);
             titik.add(dot);
         } else {
             titik.add(Box.createVerticalStrut(13));
@@ -270,7 +270,7 @@ public class HalamanNotifikasi extends Layar {
         barisKategori.setOpaque(false);
         barisKategori.setAlignmentX(Component.LEFT_ALIGNMENT);
         String kategori = n.kategori == null ? "Sistem" : n.kategori;
-        barisKategori.add(Ui.chip(kategori, warnaKategori(kategori)));
+        barisKategori.add(Ui.chip(kategori, warna));
         isi.add(barisKategori);
 
         isi.add(Box.createVerticalStrut(6));
@@ -368,11 +368,36 @@ public class HalamanNotifikasi extends Layar {
         return "Buka Terkait";
     }
 
-    /** Warna chip yang wajar untuk tiap kategori notifikasi. */
-    private static java.awt.Color warnaKategori(String kategori) {
-        if ("Pendaftaran".equals(kategori)) return Ui.MERAH_TELKOM;
-        if ("Event".equals(kategori)) return Ui.HIJAU;
-        if ("Badge".equals(kategori)) return Ui.KUNING_TUA;
+    /**
+     * Warna semantik notifikasi: hijau = positif/berhasil, merah = gagal/ditolak,
+     * biru = event baru/informasi, abu = sistem. Khusus Pendaftaran, makna
+     * dibaca dari judul + pesan (karena Diterima dan Ditolak sama-sama kategori
+     * Pendaftaran); info netral seperti "Pendaftar Baru" = biru.
+     */
+    private static java.awt.Color warnaNotif(Notifikasi n) {
+        String kategori = n.kategori == null ? "Sistem" : n.kategori;
+        if ("Badge".equals(kategori)) return Ui.HIJAU;
+        if ("Event".equals(kategori)) return Ui.BIRU;
+        if ("Pendaftaran".equals(kategori)) {
+            String isi = ((n.judul == null ? "" : n.judul) + " "
+                    + (n.pesan == null ? "" : n.pesan)).toLowerCase();
+            if (isi.contains("ditolak") || isi.contains("gagal")
+                    || isi.contains("tidak diterima")) return Ui.MERAH_TELKOM;
+            if (isi.contains("diterima") || isi.contains("selamat")
+                    || isi.contains("berhasil") || isi.contains("disetujui")) {
+                return Ui.HIJAU;
+            }
+            return Ui.BIRU;
+        }
         return Ui.ABU_TEKS;
+    }
+
+    /** Latar tint lembut yang selaras dengan warna semantik notifikasi. */
+    private static java.awt.Color latarNotif(Notifikasi n) {
+        java.awt.Color w = warnaNotif(n);
+        if (w.equals(Ui.HIJAU)) return Ui.HIJAU_MUDA;
+        if (w.equals(Ui.MERAH_TELKOM)) return Ui.MERAH_LATAR;
+        if (w.equals(Ui.BIRU)) return Ui.BIRU_MUDA;
+        return Ui.ABU_SOFT;
     }
 }

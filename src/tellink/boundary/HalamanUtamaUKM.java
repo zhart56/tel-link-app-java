@@ -146,6 +146,25 @@ public class HalamanUtamaUKM extends Layar {
         barisCari.add(kolomCari);
         barisCari.add(Box.createHorizontalStrut(Ui.RUANG_8));
 
+        // Tombol X untuk menghapus kata kunci tanpa mereset filter kategori.
+        JButton hapusCari = Ui.tombolSekunder("X");
+        if (hapusCari instanceof Ui.TombolModern) {
+            ((Ui.TombolModern) hapusCari).setPil(true);
+        }
+        hapusCari.setToolTipText("Hapus kata kunci pencarian");
+        hapusCari.setPreferredSize(new Dimension(44, Ui.TINGGI_INPUT));
+        hapusCari.setMinimumSize(new Dimension(44, Ui.TINGGI_INPUT));
+        hapusCari.setMaximumSize(new Dimension(44, Ui.TINGGI_INPUT));
+        hapusCari.addActionListener(new java.awt.event.ActionListener() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                kolomCari.setText(PETUNJUK);
+                kolomCari.setForeground(Ui.ABU_LEMBUT);
+                muat();
+            }
+        });
+        barisCari.add(hapusCari);
+        barisCari.add(Box.createHorizontalStrut(Ui.RUANG_8));
+
         JButton cari = Ui.tombol("Cari");
         if (cari instanceof Ui.TombolModern) {
             ((Ui.TombolModern) cari).setPil(true);

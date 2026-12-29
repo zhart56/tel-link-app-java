@@ -166,6 +166,10 @@ public class UiKit {
     public static final Color MERAH_LATAR = DANGER_SOFT;
     /** Merah sangat muda untuk hover ringan. */
     public static final Color MERAH_VERY_MUDA = new Color(0xFE, 0xE4, 0xE2);
+    /** Biru informasi (event baru / info aksi) #175CD3. */
+    public static final Color BIRU = new Color(0x17, 0x5C, 0xD3);
+    /** Latar biru lembut. */
+    public static final Color BIRU_MUDA = new Color(0xEC, 0xF4, 0xFF);
 
 
     /* ============================================================
