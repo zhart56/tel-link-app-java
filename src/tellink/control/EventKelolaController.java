@@ -60,34 +60,38 @@ public final class EventKelolaController {
                     "Hanya Ketua atau Pengurus UKM aktif yang dapat mengelola event.");
         }
         PengurusUKM aktif = DashboardController.ukmAktif(sesi);
-        if (nama == null || nama.trim().isEmpty() || tanggal == null || tanggal.isEmpty()
+        String tanggalSimpan = tellink.util.Format.normalisasiDateTime(tanggal);
+        if (nama == null || nama.trim().isEmpty() || tanggalSimpan == null
                 || lokasi == null || lokasi.trim().isEmpty() || kapasitas <= 0) {
-            throw new GalatBisnis("Nama, tanggal, lokasi, dan kapasitas wajib diisi.");
+            throw new GalatBisnis("Nama, tanggal/jam, lokasi, dan kapasitas wajib diisi.");
         }
+        final java.time.LocalDateTime waktuAcara = tellink.util.Format.keDateTime(tanggalSimpan);
+        final java.time.LocalDateTime sekarang = tellink.util.Format.sekarang();
         if (editId != null) {
             EventDetail lama = DataEvent.detailUntukUKM(editId.intValue(), aktif.ukmId);
             if (lama == null) {
                 throw new GalatBisnis("Event tidak ditemukan pada UKM Anda.");
             }
-            if (lama.tanggal != null && lama.tanggal.compareTo(
-                    tellink.util.Format.hariIni()) < 0) {
+            java.time.LocalDateTime waktuLama = tellink.util.Format.keDateTime(lama.tanggal);
+            if (waktuLama != null && !waktuLama.isAfter(sekarang)) {
                 throw new GalatBisnis("Event yang sudah berlangsung tidak dapat diubah.");
             }
             int berubah = DataEvent.perbarui(editId.intValue(), aktif.ukmId,
-                    nama.trim(), tanggal, lokasi.trim(), kapasitas);
+                    nama.trim(), tanggalSimpan, lokasi.trim(), kapasitas);
             if (berubah != 1) {
                 throw new GalatBisnis("Event tidak ditemukan pada UKM Anda.");
             }
             return "Event berhasil diperbarui.";
         }
-        if (tanggal.compareTo(tellink.util.Format.hariIni()) < 0) {
-            throw new GalatBisnis("Tanggal event tidak boleh berada di masa lalu.");
+        if (waktuAcara == null || !waktuAcara.isAfter(sekarang)) {
+            throw new GalatBisnis("Tanggal dan jam event tidak boleh berada di masa lalu.");
         }
-        DataEvent.simpan(aktif.ukmId, nama.trim(), tanggal, lokasi.trim(), kapasitas);
+        DataEvent.simpan(aktif.ukmId, nama.trim(), tanggalSimpan, lokasi.trim(), kapasitas);
         List<Pendaftar> anggota = DataPendaftaran.antrean(aktif.ukmId, "Diterima", "");
         for (Pendaftar peserta : anggota) {
             DataNotifikasi.simpan(peserta.userId, "Event Baru",
-                    aktif.namaUKM + " mengadakan " + nama.trim() + " pada " + tanggal
+                    aktif.namaUKM + " mengadakan " + nama.trim() + " pada "
+                    + tellink.util.Format.waktu(tanggalSimpan)
                     + " di " + lokasi.trim() + ".", "Event");
         }
         return "Event \"" + nama.trim() + "\" tersimpan"
@@ -106,8 +110,8 @@ public final class EventKelolaController {
         if (event == null) {
             throw new GalatBisnis("Event tidak ditemukan pada UKM Anda.");
         }
-        if (event.tanggal != null && event.tanggal.compareTo(
-                tellink.util.Format.hariIni()) < 0) {
+        java.time.LocalDateTime waktuEvent = tellink.util.Format.keDateTime(event.tanggal);
+        if (waktuEvent != null && !waktuEvent.isAfter(tellink.util.Format.sekarang())) {
             throw new GalatBisnis("Event yang sudah berlangsung tidak dapat dihapus.");
         }
         int terhapus = DataEvent.hapus(eventId, aktif.ukmId);
@@ -151,8 +155,10 @@ public final class EventKelolaController {
                 if (ev == null) {
                     throw new GalatBisnis("Event tidak ditemukan pada UKM Anda.");
                 }
-                if (ev.tanggal == null || ev.tanggal.compareTo(
-                        tellink.util.Format.hariIni()) > 0) {
+                java.time.LocalDateTime waktuEvent =
+                        tellink.util.Format.keDateTime(ev.tanggal);
+                if (waktuEvent == null || waktuEvent.isAfter(
+                        tellink.util.Format.sekarang())) {
                     throw new GalatBisnis("Event belum selesai; konfirmasi kehadiran belum dapat dilakukan.");
                 }
                 int kapasitas = ev.kapasitas;

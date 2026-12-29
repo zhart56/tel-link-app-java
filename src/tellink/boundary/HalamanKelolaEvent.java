@@ -12,10 +12,13 @@ import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JSpinner;
 import javax.swing.JTextField;
+import javax.swing.SpinnerNumberModel;
 
 import tellink.control.EventKelolaController;
 import tellink.model.Event;
@@ -35,7 +38,10 @@ public class HalamanKelolaEvent extends Layar {
     private final java.util.List<Event> barisData = new java.util.ArrayList<Event>();
 
     private final JTextField kolomNama = Ui.kolom(18);
-    private final JTextField kolomTanggal = Ui.kolom(10);
+    private final JTextField kolomTanggal = Ui.kolom(12);
+    private final JSpinner spinnerJam = new JSpinner(new SpinnerNumberModel(9, 0, 23, 1));
+    private final JSpinner spinnerMenit = new JSpinner(new SpinnerNumberModel(0, 0, 59, 1));
+    private java.time.LocalDate tanggalDipilih;
     private final JLabel labelGalatTanggal = new JLabel(" ");
     private final JTextField kolomLokasi = Ui.kolom(16);
     private final JTextField kolomKapasitas = Ui.kolom(6);
@@ -69,7 +75,20 @@ public class HalamanKelolaEvent extends Layar {
     public HalamanKelolaEvent(Aplikasi app) {
         super(app, "P017", "Kelola Event UKM");
 
-        kolomTanggal.setToolTipText("Format DD/MM/YYYY, contoh 25/12/2026");
+        kolomTanggal.setEditable(false);
+        kolomTanggal.setFocusable(false);
+        kolomTanggal.setToolTipText("Pilih tanggal lewat tombol kalender");
+        kolomTanggal.setCursor(java.awt.Cursor.getPredefinedCursor(
+                java.awt.Cursor.HAND_CURSOR));
+        kolomTanggal.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override public void mouseClicked(java.awt.event.MouseEvent e) {
+                tampilkanKalender();
+            }
+        });
+        gayaSpinner(spinnerJam);
+        gayaSpinner(spinnerMenit);
+        spinnerJam.setToolTipText("Jam event (00-23)");
+        spinnerMenit.setToolTipText("Menit event (00-59)");
         kolomKapasitas.setToolTipText("Jumlah peserta");
         comboKehadiran.setPreferredSize(new Dimension(220, 36));
 
@@ -104,33 +123,68 @@ public class HalamanKelolaEvent extends Layar {
         labelHak.setFont(Ui.font(11.5f));
         labelHak.setForeground(Ui.ABU_TEKS);
         form.add(labelHak);
-        form.add(Box.createVerticalStrut(10));
+        form.add(Box.createVerticalStrut(6));
         form.add(Ui.labelKecil("Nama Event *"));
         form.add(Box.createVerticalStrut(3));
         form.add(kolomNama);
-        form.add(Box.createVerticalStrut(8));
+        form.add(Box.createVerticalStrut(6));
+
+        JButton tombolKalender = Ui.tombolSekunder("Pilih");
+        tombolKalender.setToolTipText("Buka kalender untuk memilih tanggal event");
+        tombolKalender.setPreferredSize(new Dimension(78, Ui.TINGGI_INPUT));
+        tombolKalender.setMinimumSize(new Dimension(78, Ui.TINGGI_INPUT));
+        tombolKalender.setMaximumSize(new Dimension(78, Ui.TINGGI_INPUT));
+        tombolKalender.setFont(Ui.font(12f, Font.BOLD));
+        tombolKalender.addActionListener(new java.awt.event.ActionListener() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                tampilkanKalender();
+            }
+        });
+        JPanel panelTanggal = new JPanel(new BorderLayout(6, 0));
+        panelTanggal.setOpaque(false);
+        panelTanggal.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panelTanggal.setMaximumSize(new Dimension(Integer.MAX_VALUE, Ui.TINGGI_INPUT));
+        panelTanggal.add(kolomTanggal, BorderLayout.CENTER);
+        panelTanggal.add(tombolKalender, BorderLayout.EAST);
+
+        JPanel kolomTgl = new JPanel();
+        kolomTgl.setOpaque(false);
+        kolomTgl.setLayout(new BoxLayout(kolomTgl, BoxLayout.Y_AXIS));
+        JLabel labelTanggal = Ui.labelKecil("Tanggal Event *");
+        labelTanggal.setAlignmentX(Component.LEFT_ALIGNMENT);
+        kolomTgl.add(labelTanggal);
+        kolomTgl.add(Box.createVerticalStrut(3));
+        kolomTgl.add(panelTanggal);
 
         JPanel barisTanggal = new JPanel(new java.awt.GridLayout(1, 2, 10, 0));
         barisTanggal.setOpaque(false);
         barisTanggal.setAlignmentX(Component.LEFT_ALIGNMENT);
-        barisTanggal.add(kolomForm("Tanggal (dd/MM/yyyy) *", kolomTanggal));
+        barisTanggal.add(kolomTgl);
         barisTanggal.add(kolomForm("Kapasitas *", kolomKapasitas));
         form.add(barisTanggal);
+        form.add(Box.createVerticalStrut(6));
+
+        JPanel barisJam = new JPanel(new java.awt.GridLayout(1, 2, 10, 0));
+        barisJam.setOpaque(false);
+        barisJam.setAlignmentX(Component.LEFT_ALIGNMENT);
+        barisJam.add(kolomForm("Jam Event (24 jam) *", bungkusSpinner(spinnerJam)));
+        barisJam.add(kolomForm("Menit *", bungkusSpinner(spinnerMenit)));
+        form.add(barisJam);
         labelGalatTanggal.setFont(Ui.font(11f));
         labelGalatTanggal.setForeground(Ui.MERAH_GELAP);
         labelGalatTanggal.setAlignmentX(Component.LEFT_ALIGNMENT);
         form.add(labelGalatTanggal);
-        form.add(Box.createVerticalStrut(8));
+        form.add(Box.createVerticalStrut(4));
 
         form.add(Ui.labelKecil("Lokasi *"));
         form.add(Box.createVerticalStrut(3));
         form.add(kolomLokasi);
-        form.add(Box.createVerticalStrut(8));
+        form.add(Box.createVerticalStrut(6));
 
         labelEdit.setFont(Ui.font(11.5f, Font.BOLD));
         labelEdit.setForeground(Ui.ABU_TEKS);
         form.add(labelEdit);
-        form.add(Box.createVerticalStrut(10));
+        form.add(Box.createVerticalStrut(6));
 
         JButton simpan = tombolSimpanEvent;
         JButton baru = tombolBaruEvent;
@@ -182,7 +236,7 @@ public class HalamanKelolaEvent extends Layar {
         JPanel bungkusHadir = new JPanel(new BorderLayout());
         bungkusHadir.setOpaque(false);
         bungkusHadir.add(hadir, BorderLayout.NORTH);
-        JPanel kanan = new JPanel(new BorderLayout(0, 12));
+        JPanel kanan = new JPanel(new BorderLayout(0, 8));
         kanan.setOpaque(false);
         kanan.setPreferredSize(new Dimension(400, 10));
         kanan.add(form, BorderLayout.NORTH);
@@ -221,6 +275,7 @@ public class HalamanKelolaEvent extends Layar {
                 terbitkanBadge();
             }
         });
+        resetForm();
     }
 
     @Override
@@ -314,7 +369,7 @@ public class HalamanKelolaEvent extends Layar {
     }
 
     /** Kolom formulir: label kecil + input di dalam panel vertikal. */
-    private static JPanel kolomForm(String teks, JTextField field) {
+    private static JPanel kolomForm(String teks, JComponent field) {
         JPanel p = new JPanel();
         p.setOpaque(false);
         p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
@@ -322,8 +377,218 @@ public class HalamanKelolaEvent extends Layar {
         l.setAlignmentX(Component.LEFT_ALIGNMENT);
         p.add(l);
         p.add(Box.createVerticalStrut(3));
+        field.setAlignmentX(Component.LEFT_ALIGNMENT);
         p.add(field);
         return p;
+    }
+
+    /** Gaya spinner jam/menit mengikuti kolom input Tel-Link. */
+    private static void gayaSpinner(JSpinner s) {
+        s.setFont(Ui.font(13f));
+        s.setOpaque(false);
+        s.setBorder(BorderFactory.createEmptyBorder());
+        s.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JSpinner.NumberEditor ed = new JSpinner.NumberEditor(s, "00");
+        s.setEditor(ed);
+        javax.swing.JFormattedTextField tf = ed.getTextField();
+        tf.setFont(Ui.font(13f));
+        tf.setForeground(Ui.TEKS);
+        tf.setBackground(Ui.PUTIH);
+        tf.setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 4));
+        tf.setHorizontalAlignment(JTextField.LEFT);
+    }
+
+    /** Bungkus spinner dalam kotak bergaris modern setinggi kolom input. */
+    private static JPanel bungkusSpinner(JSpinner s) {
+        JPanel p = new JPanel(new BorderLayout());
+        p.setOpaque(true);
+        p.setBackground(Ui.PUTIH);
+        p.setBorder(new Ui.RoundBorder(Ui.ABU_GARIS, 14, 1));
+        p.add(s, BorderLayout.CENTER);
+        Dimension d = new Dimension(0, Ui.TINGGI_INPUT);
+        p.setPreferredSize(d);
+        p.setMinimumSize(d);
+        p.setMaximumSize(new Dimension(Integer.MAX_VALUE, Ui.TINGGI_INPUT));
+        p.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return p;
+    }
+
+    /** Tampilkan popup kalender kecil untuk memilih tanggal event. */
+    private void tampilkanKalender() {
+        final javax.swing.JPopupMenu popup = new javax.swing.JPopupMenu();
+        popup.setBorder(BorderFactory.createLineBorder(Ui.ABU_GARIS));
+        java.time.LocalDate awal = tanggalDipilih == null
+                ? java.time.LocalDate.now() : tanggalDipilih;
+        popup.add(new PanelKalender(popup, java.time.YearMonth.from(awal),
+                tanggalDipilih));
+        popup.show(kolomTanggal, 0, kolomTanggal.getHeight() + 2);
+    }
+
+    /** Set tanggal dari kalender lalu tutup popup. */
+    private void pilihTanggal(java.time.LocalDate tanggal, javax.swing.JPopupMenu popup) {
+        tanggalDipilih = tanggal;
+        perbaruiTampilanTanggal();
+        labelGalatTanggal.setText(" ");
+        if (popup != null) popup.setVisible(false);
+    }
+
+    private void perbaruiTampilanTanggal() {
+        if (tanggalDipilih == null) {
+            kolomTanggal.setText("");
+            kolomTanggal.setToolTipText("Pilih tanggal lewat tombol kalender");
+            return;
+        }
+        kolomTanggal.setText(tanggalDipilih.format(
+                java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+        kolomTanggal.setToolTipText("Tanggal dipilih: "
+                + Format.tanggal(tanggalDipilih.toString()));
+    }
+
+    private void aturTanggalWaktu(java.time.LocalDate tanggal, int jam, int menit) {
+        tanggalDipilih = tanggal;
+        spinnerJam.setValue(Integer.valueOf(jam));
+        spinnerMenit.setValue(Integer.valueOf(menit));
+        perbaruiTampilanTanggal();
+    }
+
+    /** Nilai siap simpan 'YYYY-MM-DD HH:mm:00' atau null bila tanggal kosong. */
+    private String tanggalSimpan() {
+        if (tanggalDipilih == null) return null;
+        int jam = ((Integer) spinnerJam.getValue()).intValue();
+        int menit = ((Integer) spinnerMenit.getValue()).intValue();
+        return tanggalDipilih.toString() + " "
+                + String.format(java.util.Locale.ROOT, "%02d:%02d:00",
+                        Integer.valueOf(jam), Integer.valueOf(menit));
+    }
+
+    /** Panel kalender murni Swing (grid bulan-hari) di dalam popup. */
+    private class PanelKalender extends JPanel {
+        private static final long serialVersionUID = 1L;
+        private static final String[] HARI_PENDEK = {
+            "Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min" };
+        private final javax.swing.JPopupMenu popup;
+        private final java.time.LocalDate terpilih;
+        private java.time.YearMonth bulan;
+        private final JPanel grid = new JPanel(new java.awt.GridLayout(6, 7, 2, 2));
+        private final JLabel labelBulan = new JLabel("", javax.swing.SwingConstants.CENTER);
+
+        PanelKalender(javax.swing.JPopupMenu popup, java.time.YearMonth bulan,
+                      java.time.LocalDate terpilih) {
+            this.popup = popup;
+            this.bulan = bulan;
+            this.terpilih = terpilih;
+            setLayout(new BorderLayout(0, 6));
+            setOpaque(true);
+            setBackground(Ui.PUTIH);
+            setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+            bangun();
+        }
+
+        private JButton tombolNav(String teks, String tooltip, int geser) {
+            JButton b = new JButton(teks);
+            b.setFont(Ui.font(12f, Font.BOLD));
+            b.setForeground(Ui.MERAH_TELKOM);
+            b.setBackground(Ui.PUTIH);
+            b.setUI(new javax.swing.plaf.basic.BasicButtonUI());
+            b.setBorder(BorderFactory.createEmptyBorder(4, 10, 4, 10));
+            b.setFocusPainted(false);
+            b.setContentAreaFilled(false);
+            b.setToolTipText(tooltip);
+            b.setCursor(java.awt.Cursor.getPredefinedCursor(
+                    java.awt.Cursor.HAND_CURSOR));
+            final int arah = geser;
+            b.addActionListener(new java.awt.event.ActionListener() {
+                @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                    bulan = bulan.plusMonths(arah);
+                    bangun();
+                }
+            });
+            return b;
+        }
+
+        private JButton tombolHari(final java.time.LocalDate tanggal) {
+            final JButton b = new JButton(String.valueOf(tanggal.getDayOfMonth()));
+            boolean dipilih = tanggal.equals(terpilih);
+            boolean hariIni = tanggal.equals(java.time.LocalDate.now());
+            b.setFont(Ui.font(11f, dipilih ? Font.BOLD : Font.PLAIN));
+            b.setUI(new javax.swing.plaf.basic.BasicButtonUI());
+            b.setBorderPainted(false);
+            b.setFocusPainted(false);
+            b.setContentAreaFilled(true);
+            b.setOpaque(true);
+            b.setMargin(new java.awt.Insets(0, 0, 0, 0));
+            b.setPreferredSize(new Dimension(32, 28));
+            if (dipilih) {
+                b.setBackground(Ui.MERAH_TELKOM);
+                b.setForeground(Ui.PUTIH);
+            } else if (hariIni) {
+                b.setBackground(Ui.MERAH_VERY_MUDA);
+                b.setForeground(Ui.MERAH_TELKOM);
+            } else {
+                b.setBackground(Ui.PUTIH);
+                b.setForeground(Ui.TEKS);
+            }
+            b.setCursor(java.awt.Cursor.getPredefinedCursor(
+                    java.awt.Cursor.HAND_CURSOR));
+            b.addActionListener(new java.awt.event.ActionListener() {
+                @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                    pilihTanggal(tanggal, popup);
+                }
+            });
+            return b;
+        }
+
+        private void bangun() {
+            removeAll();
+            JPanel kepala = new JPanel(new BorderLayout(4, 0));
+            kepala.setOpaque(false);
+            kepala.add(tombolNav("<", "Bulan sebelumnya", -1), BorderLayout.WEST);
+            labelBulan.setText(Format.namaBulan(bulan.getMonthValue())
+                    + " " + bulan.getYear());
+            labelBulan.setFont(Ui.font(12.5f, Font.BOLD));
+            labelBulan.setForeground(Ui.TEKS);
+            kepala.add(labelBulan, BorderLayout.CENTER);
+            kepala.add(tombolNav(">", "Bulan berikutnya", 1), BorderLayout.EAST);
+            add(kepala, BorderLayout.NORTH);
+
+            grid.removeAll();
+            grid.setOpaque(false);
+            for (String h : HARI_PENDEK) {
+                JLabel l = new JLabel(h, javax.swing.SwingConstants.CENTER);
+                l.setFont(Ui.font(10f, Font.BOLD));
+                l.setForeground(Ui.ABU_TEKS);
+                grid.add(l);
+            }
+            int hariPertama = bulan.atDay(1).getDayOfWeek().getValue();
+            int sel = 0;
+            for (int i = 1; i < hariPertama; i++) {
+                grid.add(new JLabel(""));
+                sel++;
+            }
+            for (int d = 1; d <= bulan.lengthOfMonth(); d++) {
+                grid.add(tombolHari(bulan.atDay(d)));
+                sel++;
+            }
+            while (sel < 42) {
+                grid.add(new JLabel(""));
+                sel++;
+            }
+            add(grid, BorderLayout.CENTER);
+
+            JButton ini = Ui.tombolSekunder("Hari Ini");
+            ini.setFont(Ui.font(11f, Font.BOLD));
+            ini.addActionListener(new java.awt.event.ActionListener() {
+                @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                    pilihTanggal(java.time.LocalDate.now(), popup);
+                }
+            });
+            JPanel bawah = new JPanel(new BorderLayout());
+            bawah.setOpaque(false);
+            bawah.add(ini, BorderLayout.CENTER);
+            add(bawah, BorderLayout.SOUTH);
+            revalidate();
+            repaint();
+        }
     }
 
     /** Samakan alignment agar BoxLayout tidak menggeser isi ke kanan. */
@@ -352,7 +617,7 @@ public class HalamanKelolaEvent extends Layar {
         nama.setFont(Ui.font(13f, Font.BOLD));
         nama.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
         kartu.add(nama);
-        JLabel meta = Ui.teks(Format.tanggal(evt.tanggal) + "  ·  "
+        JLabel meta = Ui.teks(Format.waktu(evt.tanggal) + "  ·  "
                 + (evt.lokasi == null ? "-" : evt.lokasi));
         meta.setFont(Ui.font(11.5f));
         meta.setForeground(Ui.ABU_TEKS);
@@ -366,7 +631,7 @@ public class HalamanKelolaEvent extends Layar {
 
         JPanel baris = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 4));
         baris.setOpaque(false);
-        String status = evt.tanggal.compareTo(Format.hariIni()) < 0 ? "Selesai" : "Terjadwal";
+        String status = Format.sudahLewat(evt.tanggal) ? "Selesai" : "Terjadwal";
         baris.add(Ui.chip(status, Ui.warnaStatus(status)));
         JButton edit = Ui.tombolSekunder("Edit");
         edit.setEnabled(bolehKelola);
@@ -407,43 +672,22 @@ public class HalamanKelolaEvent extends Layar {
     private void isiForm(Event e) {
         editId = Integer.valueOf(e.eventId);
         kolomNama.setText(e.namaEvent);
-        kolomTanggal.setText(keTampilanTanggal(e.tanggal));
+        java.time.LocalDateTime waktu = Format.keDateTime(e.tanggal);
+        if (waktu == null) {
+            aturTanggalWaktu(java.time.LocalDate.now(), 0, 0);
+        } else {
+            aturTanggalWaktu(waktu.toLocalDate(), waktu.getHour(), waktu.getMinute());
+        }
         kolomLokasi.setText(e.lokasi);
         kolomKapasitas.setText(String.valueOf(e.kapasitas));
         labelEdit.setText("Mode: ubah event #" + e.eventId);
     }
 
-    /** Konversi tanggal basis data (YYYY-MM-DD) ke tampilan DD/MM/YYYY. */
-    private static String keTampilanTanggal(String iso) {
-        if (iso == null || iso.trim().isEmpty()) return "";
-        String s = iso.trim();
-        if (s.length() == 10 && s.charAt(4) == '-' && s.charAt(7) == '-') {
-            return s.substring(8, 10) + "/" + s.substring(5, 7) + "/" + s.substring(0, 4);
-        }
-        return s;
-    }
-
-    /** Konversi input DD/MM/YYYY ke format basis data YYYY-MM-DD; null bila tidak valid. */
-    private static String keFormatBasisData(String tampil) {
-        if (tampil == null || tampil.trim().isEmpty()) return null;
-        String s = tampil.trim();
-        if (s.length() != 10 || s.charAt(2) != '/' || s.charAt(5) != '/') return null;
-        String dd = s.substring(0, 2);
-        String mm = s.substring(3, 5);
-        String yyyy = s.substring(6, 10);
-        for (int i = 0; i < dd.length(); i++) if (!Character.isDigit(dd.charAt(i))) return null;
-        for (int i = 0; i < mm.length(); i++) if (!Character.isDigit(mm.charAt(i))) return null;
-        for (int i = 0; i < yyyy.length(); i++) if (!Character.isDigit(yyyy.charAt(i))) return null;
-        int d = Integer.parseInt(dd);
-        int m = Integer.parseInt(mm);
-        if (d < 1 || d > 31 || m < 1 || m > 12) return null;
-        return yyyy + "-" + mm + "-" + dd;
-    }
-
     private void resetForm() {
         editId = null;
         kolomNama.setText("");
-        kolomTanggal.setText("");
+        // Default event baru: besok pukul 09.00 agar tidak langsung dianggap lampau.
+        aturTanggalWaktu(java.time.LocalDate.now().plusDays(1), 9, 0);
         labelGalatTanggal.setText(" ");
         kolomLokasi.setText("");
         kolomKapasitas.setText("");
@@ -452,9 +696,17 @@ public class HalamanKelolaEvent extends Layar {
 
     private void simpanEvent() {
         labelGalatTanggal.setText(" ");
-        String tanggalSimpan = keFormatBasisData(kolomTanggal.getText().trim());
-        if (tanggalSimpan == null) {
-            labelGalatTanggal.setText("Tanggal harus DD/MM/YYYY yang valid.");
+        try {
+            spinnerJam.commitEdit();
+            spinnerMenit.commitEdit();
+        } catch (java.text.ParseException e) {
+            labelGalatTanggal.setText(
+                    "Jam harus 00-23 dan menit 00-59 (angka dua digit).");
+            return;
+        }
+        String tanggalSimpan = tanggalSimpan();
+        if (tanggalDipilih == null || tanggalSimpan == null) {
+            labelGalatTanggal.setText("Tanggal dan jam event wajib dipilih.");
             return;
         }
         jalankan("menyimpan event", new Tugas() {

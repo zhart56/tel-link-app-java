@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS `event` (
     event_id   INT UNSIGNED  NOT NULL AUTO_INCREMENT,
     ukm_id     INT UNSIGNED  NOT NULL,
     nama_event VARCHAR(120)  NOT NULL,
-    tanggal    DATE          NOT NULL,
+    tanggal    DATETIME      NOT NULL,
     lokasi     VARCHAR(150)  NULL,
     kapasitas  INT UNSIGNED  NULL,
     PRIMARY KEY (event_id),
@@ -312,6 +312,17 @@ SET @sql = (SELECT IF(COUNT(*) = 1 AND DATA_TYPE = 'timestamp',
     FROM information_schema.COLUMNS
     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'notification_outbox'
       AND COLUMN_NAME = 'next_retry_at');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+-- 2.7 event.tanggal: DATE -> DATETIME (menyimpan tanggal + jam event).
+--     Nilai DATE lama otomatis menjadi DATETIME pukul 00:00:00 sehingga
+--     tetap terbaca aman. Idempoten: hanya diubah bila masih DATE.
+SET @sql = (SELECT IF(COUNT(*) = 1 AND DATA_TYPE <> 'datetime',
+    'ALTER TABLE `event` MODIFY COLUMN tanggal DATETIME NOT NULL',
+    'DO 0')
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'event'
+      AND COLUMN_NAME = 'tanggal');
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 -- ---------- 3. Normalisasi data lama ----------

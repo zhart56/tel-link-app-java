@@ -106,7 +106,7 @@ public class HalamanDetailEvent extends Layar {
         info.setOpaque(false);
         info.setAlignmentX(Component.LEFT_ALIGNMENT);
         info.setMaximumSize(new Dimension(Integer.MAX_VALUE, 190));
-        info.add(kotakInfo("Tanggal", Format.tanggal(ev.tanggal)));
+        info.add(kotakInfo("Tanggal & Jam", Format.waktu(ev.tanggal)));
         info.add(kotakInfo("Lokasi", ev.lokasi == null ? "-" : ev.lokasi));
         info.add(kotakInfo("Kapasitas", ev.kapasitas + " peserta"));
         info.add(kotakInfo("Penyelenggara", ev.namaUKM));

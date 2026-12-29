@@ -183,6 +183,9 @@ public final class MigrasiBasisData {
         // Dead-letter 9999-12-31 memerlukan DATETIME, bukan TIMESTAMP 2038.
         pastikanNextRetryDatetime(c);
 
+        // Event menyimpan tanggal + jam: DATE lama dinaikkan ke DATETIME.
+        pastikanEventTanggalDatetime(c);
+
         // Objek bentukan ini bersifat opsional: aplikasi tetap boleh start
         // ketika akun DB tidak memiliki hak CREATE TRIGGER/VIEW.
         buatTriggerPendaftaran(c);
@@ -226,6 +229,32 @@ public final class MigrasiBasisData {
             }
         } catch (SQLException e) {
             logMigrasi("tipe next_retry_at tidak dapat dipastikan", e);
+        }
+    }
+
+    /** Ubah kolom event.tanggal lama dari DATE ke DATETIME bila perlu. */
+    private static void pastikanEventTanggalDatetime(Connection c) {
+        try {
+            if (!kolomAda(c, "event", "tanggal")) return;
+            boolean perluUbah = true;
+            try (PreparedStatement ps = Database.siapkan(c,
+                      "SELECT DATA_TYPE FROM information_schema.COLUMNS\n"
+                    + " WHERE TABLE_SCHEMA = DATABASE()\n"
+                    + "   AND TABLE_NAME = 'event'\n"
+                    + "   AND COLUMN_NAME = 'tanggal'", null);
+                 ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    perluUbah = !"datetime".equalsIgnoreCase(rs.getString("DATA_TYPE"));
+                }
+            }
+            if (perluUbah) {
+                Database.eksekusi(c,
+                        "ALTER TABLE `event`\n"
+                      + "  MODIFY COLUMN tanggal DATETIME NOT NULL",
+                        null);
+            }
+        } catch (SQLException e) {
+            logMigrasi("tipe event.tanggal tidak dapat dipastikan", e);
         }
     }
 

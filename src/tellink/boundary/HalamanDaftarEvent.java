@@ -174,12 +174,12 @@ public class HalamanDaftarEvent extends Layar {
         penyelenggara.setForeground(Ui.MERAH_MUDA);
         isi.add(penyelenggara);
         isi.add(Box.createVerticalStrut(8));
-        isi.add(barisInfo("Tanggal", Format.tanggal(evt.tanggal)));
+        isi.add(barisInfo("Tanggal & Jam", Format.waktu(evt.tanggal)));
         isi.add(barisInfo("Lokasi", evt.lokasi == null ? "-" : evt.lokasi));
         isi.add(barisInfo("Kapasitas", evt.kapasitas + " peserta"));
         isi.add(Box.createVerticalGlue());
 
-        String status = evt.tanggal.compareTo(Format.hariIni()) < 0 ? "Selesai" : "Terjadwal";
+        String status = Format.sudahLewat(evt.tanggal) ? "Selesai" : "Terjadwal";
         JPanel barisBawah = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
         barisBawah.setOpaque(false);
         barisBawah.add(Ui.chip(status, Ui.warnaStatus(status)));

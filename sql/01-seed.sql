@@ -66,10 +66,10 @@ ON DUPLICATE KEY UPDATE
 -- ---------- 5. Event 1-4 ----------
 INSERT INTO `event` (event_id, ukm_id, nama_event, tanggal, lokasi,
                      kapasitas) VALUES
-(1, 1, 'Basket 3v3 Challenge', '2026-09-19', 'GOR Kampus', 48),
-(2, 2, 'Workshop Fotografi Dasar', '2026-11-08', 'Lab Multimedia', 30),
-(3, 3, 'Konser Amal Akhir Tahun', '2026-12-05', 'Auditorium', 200),
-(4, 4, 'Lomba Line Follower', '2026-11-28', 'Lab Robotika', 24)
+(1, 1, 'Basket 3v3 Challenge', '2026-09-19 08:00:00', 'GOR Kampus', 48),
+(2, 2, 'Workshop Fotografi Dasar', '2026-11-08 09:00:00', 'Lab Multimedia', 30),
+(3, 3, 'Konser Amal Akhir Tahun', '2026-12-05 19:00:00', 'Auditorium', 200),
+(4, 4, 'Lomba Line Follower', '2026-11-28 08:30:00', 'Lab Robotika', 24)
 ON DUPLICATE KEY UPDATE
     ukm_id = VALUES(ukm_id), nama_event = VALUES(nama_event),
     tanggal = VALUES(tanggal), lokasi = VALUES(lokasi),

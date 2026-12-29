@@ -71,19 +71,19 @@ ON DUPLICATE KEY UPDATE
 -- sudah lewat sehingga data kehadiran/badge punya bahan.
 INSERT INTO `event` (event_id, ukm_id, nama_event, tanggal, lokasi,
                      kapasitas) VALUES
-(5,  6,  'Liga Futsal Antar-Fakultas', '2026-11-14',
+(5,  6,  'Liga Futsal Antar-Fakultas', '2026-11-14 08:00:00',
      'GOR Futsal Kampus', 64),
-(6,  7,  'Pentas Teater "Suara Senja"', '2026-11-21',
+(6,  7,  'Pentas Teater "Suara Senja"', '2026-11-21 19:00:00',
      'Teater Terbuka', 120),
-(7,  8,  'Turnamen Debat Bahasa Inggris', '2026-12-12',
+(7,  8,  'Turnamen Debat Bahasa Inggris', '2026-12-12 09:00:00',
      'Gedung Kuliah Bersama', 48),
-(8,  9,  'Ekspedisi Gunung Api Weekend', '2026-12-19',
+(8,  9,  'Ekspedisi Gunung Api Weekend', '2026-12-19 06:00:00',
      'Basecamp Pendakian', 30),
-(9,  6,  'Turnamen Futsal Semester Genap', '2027-02-06',
+(9,  6,  'Turnamen Futsal Semester Genap', '2027-02-06 08:00:00',
      'GOR Futsal Kampus', 96),
-(10, 10, 'Jakarta Jazz Night Kampus', '2027-02-13',
+(10, 10, 'Jakarta Jazz Night Kampus', '2027-02-13 19:30:00',
      'Auditorium Utama', 250),
-(11, 7,  'Workshop Akting Dasar', '2027-03-03',
+(11, 7,  'Workshop Akting Dasar', '2027-03-03 13:00:00',
      'Ruang Seni Lantai 2', 40)
 ON DUPLICATE KEY UPDATE
     ukm_id = VALUES(ukm_id), nama_event = VALUES(nama_event),

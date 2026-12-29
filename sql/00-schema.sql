@@ -100,7 +100,7 @@ CREATE TABLE `event` (
     event_id   INT UNSIGNED  NOT NULL AUTO_INCREMENT,
     ukm_id     INT UNSIGNED  NOT NULL,
     nama_event VARCHAR(120)  NOT NULL,
-    tanggal    DATE          NOT NULL,
+    tanggal    DATETIME      NOT NULL,
     lokasi     VARCHAR(150)  NULL,
     kapasitas  INT UNSIGNED  NULL,
     PRIMARY KEY (event_id),

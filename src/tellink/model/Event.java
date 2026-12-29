@@ -5,7 +5,7 @@ public class Event {
     public final int eventId;
     public final int ukmId;
     public final String namaEvent;
-    public final String tanggal; // 'YYYY-MM-DD'
+    public final String tanggal; // 'YYYY-MM-DD HH:mm:ss' (kolom DATETIME)
     public final String lokasi;
     public final int kapasitas;
 
