@@ -37,7 +37,13 @@ public class HalamanNotifikasi extends Layar {
     }
 
     private final JButton tombolTandaiSatu = Ui.tombolSekunder("Tandai Dibaca");
-    private final JButton tombolHapusTerpilih = Ui.tombolSekunder("Hapus Terpilih");
+    private final JButton tombolPilihHapus = Ui.tombolSekunder("Pilih Hapus");
+    private final JButton tombolHapus = Ui.tombolSekunder("Hapus");
+
+    /** Mode pilih notifikasi untuk dihapus (menampilkan checkbox). */
+    private boolean modePilihHapus = false;
+    /** Kumpulan ID notifikasi yang dicentang untuk dihapus. */
+    private final java.util.Set<Integer> idTerpilihHapus = new java.util.LinkedHashSet<Integer>();
 
     public HalamanNotifikasi(Aplikasi app) {
         super(app, "P008", "Pusat Notifikasi");
@@ -45,15 +51,15 @@ public class HalamanNotifikasi extends Layar {
         JButton tandai = tombolTandaiSatu;
         JButton semua = Ui.tombolSekunder("Tandai Semua Dibaca");
         JButton muatUlang = Ui.tombolSekunder("Muat Ulang");
-        JButton hapus = tombolHapusTerpilih;
-        JButton hapusSemua = Ui.tombolSekunder("Hapus Semua");
+        JButton pilihHapus = tombolPilihHapus;
+        JButton hapus = tombolHapus;
         // gaya bahaya untuk kelompok hapus
         hapus.setForeground(Ui.MERAH_GELAP);
-        hapusSemua.setForeground(Ui.MERAH_GELAP);
         tandai.setEnabled(false);
         hapus.setEnabled(false);
         tandai.setToolTipText("Pilih satu notifikasi dulu, lalu tandai dibaca");
-        hapus.setToolTipText("Pilih satu notifikasi dulu, lalu hapus");
+        pilihHapus.setToolTipText("Masuk mode pilih notifikasi yang akan dihapus");
+        hapus.setToolTipText("Hapus notifikasi yang sudah dicentang");
 
         // Aksi dipisah ke baris kedua agar label dan tombol tidak
         // saling menekan pada layar sempit.
@@ -63,7 +69,7 @@ public class HalamanNotifikasi extends Layar {
         barisInfo.setOpaque(false);
         JPanel kiriAksi = Ui.barisAlat(tandai, semua, muatUlang);
         kiriAksi.setOpaque(false);
-        JPanel kananAksi = Ui.barisAlat(hapus, hapusSemua);
+        JPanel kananAksi = Ui.barisAlat(pilihHapus, hapus);
         kananAksi.setOpaque(false);
         // pemisah visual
         JPanel pemisah = new JPanel();
@@ -135,44 +141,49 @@ public class HalamanNotifikasi extends Layar {
                 muat(muatUlang);
             }
         });
+        pilihHapus.addActionListener(new java.awt.event.ActionListener() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                modePilihHapus = !modePilihHapus;
+                if (!modePilihHapus) {
+                    idTerpilihHapus.clear();
+                }
+                perbaruiModePilih();
+                muat();
+            }
+        });
         hapus.addActionListener(new java.awt.event.ActionListener() {
             @Override public void actionPerformed(java.awt.event.ActionEvent e) {
-                final Notifikasi n = terpilih;
-                if (n == null) {
+                if (!modePilihHapus) {
                     DialogBertema.pesanPeringatan(HalamanNotifikasi.this,
-                            "Pilih notifikasi yang ingin dihapus.");
+                            "Tekan tombol \"Pilih Hapus\" dulu, lalu centang notifikasi yang ingin dihapus.");
                     return;
                 }
+                if (idTerpilihHapus.isEmpty()) {
+                    DialogBertema.pesanPeringatan(HalamanNotifikasi.this,
+                            "Centang minimal satu notifikasi yang ingin dihapus.");
+                    return;
+                }
+                final java.util.List<Integer> ids = new java.util.ArrayList<Integer>(idTerpilihHapus);
                 boolean jawaban = DialogBertema.konfirmasi(HalamanNotifikasi.this,
                         "Konfirmasi Hapus",
-                        "Hapus notifikasi \"" + n.judul + "\"?",
+                        "Hapus " + ids.size() + " notifikasi yang dicentang?",
                         "Hapus", true);
                 if (!jawaban) return;
                 jalankan("menghapus notifikasi", new Tugas() {
                     @Override public void jalankan() throws Exception {
-                        NotifikasiController.hapusNotifikasi(app.sesi(), n.notifikasiId);
-                        terpilih = null;
+                        for (Integer id : ids) {
+                            NotifikasiController.hapusNotifikasi(app.sesi(), id.intValue());
+                        }
+                        if (terpilih != null && idTerpilihHapus.contains(Integer.valueOf(terpilih.notifikasiId))) {
+                            terpilih = null;
+                            terpilihId = -1;
+                        }
+                        idTerpilihHapus.clear();
+                        modePilihHapus = false;
+                        perbaruiModePilih();
                         muat();
                         app.perbaruiNav();
-                        app.setFlash("sukses", "Notifikasi berhasil dihapus.");
-                    }
-                });
-            }
-        });
-        hapusSemua.addActionListener(new java.awt.event.ActionListener() {
-            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
-                boolean jawaban = DialogBertema.konfirmasi(HalamanNotifikasi.this,
-                        "Konfirmasi Hapus Semua",
-                        "Hapus semua notifikasi milik Anda? Tindakan ini tidak dapat dibatalkan.",
-                        "Hapus semua", true);
-                if (!jawaban) return;
-                jalankan("menghapus semua notifikasi", new Tugas() {
-                    @Override public void jalankan() throws Exception {
-                        NotifikasiController.hapusSemuaNotifikasi(app.sesi());
-                        terpilih = null;
-                        muat();
-                        app.perbaruiNav();
-                        app.setFlash("sukses", "Semua notifikasi berhasil dihapus.");
+                        app.setFlash("sukses", ids.size() + " notifikasi berhasil dihapus.");
                     }
                 });
             }
@@ -191,6 +202,17 @@ public class HalamanNotifikasi extends Layar {
         muat(null);
     }
 
+    private void perbaruiModePilih() {
+        tombolPilihHapus.setText(modePilihHapus ? "Batal" : "Pilih Hapus");
+        tombolPilihHapus.setToolTipText(modePilihHapus
+                ? "Batalkan mode pilih hapus"
+                : "Masuk mode pilih notifikasi yang akan dihapus");
+        tombolHapus.setEnabled(modePilihHapus && !idTerpilihHapus.isEmpty());
+        tombolHapus.setText(modePilihHapus && !idTerpilihHapus.isEmpty()
+                ? "Hapus (" + idTerpilihHapus.size() + ")"
+                : "Hapus");
+    }
+
     private void muat(java.awt.Component pemicu) {
         daftarPanel.removeAll();
         daftarPanel.add(Ui.keadaanMemuat("Memuat notifikasi..."));
@@ -206,7 +228,7 @@ public class HalamanNotifikasi extends Layar {
                     @Override public void sukses(java.util.List<Notifikasi> daftar) {
                         daftarPanel.removeAll();
                         // Sinkronkan objek terpilih dengan daftar terbaru agar
-                        // tombol Hapus Terpilih tetap menunjuk item yang sama.
+                        // aksi tetap menunjuk item yang sama.
                         if (terpilihId > 0) {
                             Notifikasi cocok = null;
                             for (Notifikasi n : daftar) {
@@ -217,8 +239,18 @@ public class HalamanNotifikasi extends Layar {
                         } else {
                             terpilih = null;
                         }
+                        // Bersihkan centang yang id-nya sudah tidak ada.
+                        java.util.Set<Integer> masihAda = new java.util.LinkedHashSet<Integer>();
+                        for (Notifikasi n : daftar) {
+                            if (idTerpilihHapus.contains(Integer.valueOf(n.notifikasiId))) {
+                                masihAda.add(Integer.valueOf(n.notifikasiId));
+                            }
+                        }
+                        idTerpilihHapus.clear();
+                        idTerpilihHapus.addAll(masihAda);
+
                         tombolTandaiSatu.setEnabled(terpilih != null);
-                        tombolHapusTerpilih.setEnabled(terpilih != null);
+                        perbaruiModePilih();
                         if (daftar.isEmpty()) {
                             daftarPanel.add(Ui.keadaanKosong("Belum ada notifikasi",
                                     "Notifikasi otomatis akan muncul di sini saat ada event baru, "
@@ -234,10 +266,15 @@ public class HalamanNotifikasi extends Layar {
                             }
                             String info = daftar.size() + " notifikasi . "
                                     + belum + " belum dibaca";
-                            if (terpilih != null) {
+                            if (modePilihHapus) {
+                                info += "  |  Mode hapus: centang notifikasi yang ingin dihapus";
+                                if (!idTerpilihHapus.isEmpty()) {
+                                    info += " (" + idTerpilihHapus.size() + " dicentang)";
+                                }
+                            } else if (terpilih != null) {
                                 info += "  |  Dipilih: \"" + potong(terpilih.judul, 42) + "\"";
                             } else {
-                                info += "  |  Klik notifikasi untuk memilih";
+                                info += "  |  Klik notifikasi untuk melihat detail";
                             }
                             labelInfo.setText(info);
                         }
@@ -258,13 +295,16 @@ public class HalamanNotifikasi extends Layar {
         kartu.setCursor(java.awt.Cursor.getPredefinedCursor(
                 java.awt.Cursor.HAND_CURSOR));
         final boolean dipilih = n.notifikasiId == terpilihId;
-        kartu.setBorder(dipilih
+        final boolean dicentangHapus = idTerpilihHapus.contains(Integer.valueOf(n.notifikasiId));
+        kartu.setBorder((dipilih || dicentangHapus)
                 ? BorderFactory.createCompoundBorder(
                         new Ui.RoundBorder(Ui.PRIMARY, 12, 2),
                         BorderFactory.createEmptyBorder(12, 14, 12, 14))
                 : BorderFactory.createEmptyBorder(14, 16, 14, 16));
         java.awt.Color warna = warnaNotif(n);
-        if (dipilih) {
+        if (dicentangHapus) {
+            kartu.setBackground(new java.awt.Color(0xFF, 0xF1, 0xF2));
+        } else if (dipilih) {
             kartu.setBackground(new java.awt.Color(0xFF, 0xF1, 0xF2));
         } else if (!n.dibaca) {
             kartu.setBackground(latarNotif(n));
@@ -289,6 +329,25 @@ public class HalamanNotifikasi extends Layar {
         titik.setPreferredSize(new Dimension(14, 20));
         titik.setMaximumSize(new Dimension(14, 20));
 
+        // Checkbox pilih-hapus (tampil saat mode pilih hapus).
+        final JPanel cekPanel = new JPanel(new java.awt.BorderLayout());
+        cekPanel.setOpaque(false);
+        cekPanel.setPreferredSize(new Dimension(34, 34));
+        cekPanel.setMaximumSize(new Dimension(34, 34));
+        cekPanel.setAlignmentY(Component.TOP_ALIGNMENT);
+        if (modePilihHapus) {
+            cekPanel.setBorder(BorderFactory.createCompoundBorder(
+                    new Ui.RoundBorder(dicentangHapus ? Ui.PRIMARY : Ui.ABU_GARIS, 8, 1),
+                    BorderFactory.createEmptyBorder(2, 2, 2, 2)));
+            cekPanel.setBackground(dicentangHapus ? new java.awt.Color(0xFE, 0xF2, 0xF2) : Ui.PUTIH);
+            cekPanel.setOpaque(true);
+            JLabel cek = new JLabel(dicentangHapus ? "✓" : "", javax.swing.SwingConstants.CENTER);
+            cek.setFont(Ui.font(16f, Font.BOLD));
+            cek.setForeground(Ui.PRIMARY);
+            cekPanel.add(cek, java.awt.BorderLayout.CENTER);
+            cekPanel.setToolTipText(dicentangHapus ? "Batalkan pilihan" : "Centang untuk dihapus");
+        }
+
         JPanel isi = new JPanel();
         isi.setOpaque(false);
         isi.setLayout(new BoxLayout(isi, BoxLayout.Y_AXIS));
@@ -305,7 +364,9 @@ public class HalamanNotifikasi extends Layar {
         barisKategori.setAlignmentX(Component.LEFT_ALIGNMENT);
         String kategori = n.kategori == null ? "Sistem" : n.kategori;
         barisKategori.add(Ui.chip(kategori, warna));
-        if (dipilih) {
+        if (dicentangHapus) {
+            barisKategori.add(Ui.chip("Akan dihapus", Ui.MERAH_TELKOM));
+        } else if (dipilih) {
             barisKategori.add(Ui.chip("Dipilih", Ui.PRIMARY));
         }
         if (!n.dibaca) {
@@ -332,17 +393,33 @@ public class HalamanNotifikasi extends Layar {
         kotakIkon.setAlignmentY(Component.TOP_ALIGNMENT);
         isi.setAlignmentY(Component.TOP_ALIGNMENT);
         titik.setAlignmentY(Component.TOP_ALIGNMENT);
+        if (modePilihHapus) {
+            kartu.add(cekPanel);
+            kartu.add(Box.createHorizontalStrut(10));
+        }
         kartu.add(kotakIkon);
         kartu.add(isi);
         kartu.add(titik);
-        kartu.setToolTipText("Klik untuk melihat detail notifikasi");
-        kartu.addMouseListener(new java.awt.event.MouseAdapter() {
+        kartu.setToolTipText(modePilihHapus
+                ? (dicentangHapus ? "Klik untuk batal centang" : "Klik untuk centang notifikasi ini")
+                : "Klik untuk melihat detail notifikasi");
+        java.awt.event.MouseAdapter klik = new java.awt.event.MouseAdapter() {
             @Override public void mouseClicked(java.awt.event.MouseEvent e) {
+                if (modePilihHapus) {
+                    Integer id = Integer.valueOf(n.notifikasiId);
+                    if (idTerpilihHapus.contains(id)) idTerpilihHapus.remove(id);
+                    else idTerpilihHapus.add(id);
+                    perbaruiModePilih();
+                    muat();
+                    return;
+                }
                 terpilih = n;
                 terpilihId = n.notifikasiId;
                 bukaDetail(n);
             }
-        });
+        };
+        // KartuPanel sudah meneruskan klik anak ke listener kartu.
+        kartu.addMouseListener(klik);
         return kartu;
     }
 

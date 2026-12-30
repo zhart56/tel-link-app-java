@@ -169,30 +169,16 @@ public class HalamanStatusPendaftaran extends Layar {
         }
         kartu.add(kanan);
 
-        java.awt.event.MouseAdapter buka = new java.awt.event.MouseAdapter() {
+        // KartuPanel sudah meneruskan klik anak (non-tombol) ke listener kartu.
+        kartu.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override public void mouseClicked(java.awt.event.MouseEvent e) {
                 bukaDetail(p);
             }
-        };
-        pasangKlik(kartu, buka);
+        });
 
         // Jangan biarkan BoxLayout meregangkan kartu setinggi viewport.
         kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, 240));
         return kartu;
-    }
-
-    /** Pasang listener klik ke komponen dan seluruh anak non-tombol. */
-    private static void pasangKlik(Component komponen, java.awt.event.MouseAdapter aksi) {
-        if (komponen == null) return;
-        // Jangan ganggu tombol (mis. "Daftar Ulang") yang punya aksi sendiri.
-        if (komponen instanceof JButton) return;
-        if (komponen instanceof javax.swing.AbstractButton) return;
-        komponen.addMouseListener(aksi);
-        if (komponen instanceof java.awt.Container) {
-            for (Component anak : ((java.awt.Container) komponen).getComponents()) {
-                pasangKlik(anak, aksi);
-            }
-        }
     }
 
     /** Dialog detail satu pendaftaran (saat kartu/status diklik). */

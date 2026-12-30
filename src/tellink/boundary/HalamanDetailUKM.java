@@ -181,7 +181,7 @@ public class HalamanDetailUKM extends Layar {
             int lebarKartu = duaKolom
                     ? Math.max(200, (int) (lebar * 0.35) - 40)
                     : Math.max(200, lebar - 80);
-            for (MediaSosial m : d.medsos) {
+            for (final MediaSosial m : d.medsos) {
                 JPanel baris = new JPanel();
                 baris.setOpaque(false);
                 baris.setLayout(new BoxLayout(baris, BoxLayout.Y_AXIS));
@@ -199,10 +199,20 @@ public class HalamanDetailUKM extends Layar {
                     baris.add(Box.createVerticalStrut(2));
                 }
                 if (m.url != null && !m.url.trim().isEmpty()) {
-                    JLabel urlLbl = Ui.teksBungkus(m.url.trim(), lebarKartu);
+                    final String url = m.url.trim();
+                    JLabel urlLbl = new JLabel("<html><div style='width:" + lebarKartu
+                            + "px'><u>" + escapeHtml(url) + "</u></div></html>");
                     urlLbl.setFont(Ui.font(11.5f));
-                    urlLbl.setForeground(Ui.ABU_LEMBUT);
+                    urlLbl.setForeground(Ui.BIRU);
                     urlLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
+                    urlLbl.setCursor(java.awt.Cursor.getPredefinedCursor(
+                            java.awt.Cursor.HAND_CURSOR));
+                    urlLbl.setToolTipText("Buka " + url);
+                    urlLbl.addMouseListener(new java.awt.event.MouseAdapter() {
+                        @Override public void mouseClicked(java.awt.event.MouseEvent e) {
+                            bukaLink(url);
+                        }
+                    });
                     baris.add(urlLbl);
                 }
                 kontakKartu.add(baris);
@@ -361,7 +371,8 @@ public class HalamanDetailUKM extends Layar {
 
     /** Panel kosong 404 yang rapi. */
     private JPanel kosong(String judul, String keterangan, String teksTombol,
-            final String tujuan, final Integer argumen) {        JPanel p = Ui.kartu();
+            final String tujuan, final Integer argumen) {
+        JPanel p = Ui.kartu();
         p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
         JLabel j = Ui.judul(judul, 16f);
         j.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -381,5 +392,37 @@ public class HalamanDetailUKM extends Layar {
         });
         p.add(kembali);
         return p;
+    }
+
+    /** Buka URL media sosial di browser default. */
+    private void bukaLink(String url) {
+        if (url == null || url.trim().isEmpty()) return;
+        String target = url.trim();
+        try {
+            if (!target.matches("(?i)^https?://.*")) {
+                target = "https://" + target;
+            }
+            java.net.URI uri = new java.net.URI(target);
+            if (java.awt.Desktop.isDesktopSupported()
+                    && java.awt.Desktop.getDesktop().isSupported(java.awt.Desktop.Action.BROWSE)) {
+                java.awt.Desktop.getDesktop().browse(uri);
+            } else {
+                DialogBertema.pesanPeringatan(this,
+                        "Browser tidak tersedia. Salin tautan ini:\n" + target);
+            }
+        } catch (Exception e) {
+            DialogBertema.pesanPeringatan(this,
+                    "Tautan tidak dapat dibuka:\n" + target);
+        }
+    }
+
+    /** Escape teks untuk ditampilkan aman di HTML label Swing. */
+    private static String escapeHtml(String teks) {
+        if (teks == null) return "";
+        String amp = String.valueOf((char) 38);
+        return teks.replace("&", amp + "amp;")
+                .replace("<", amp + "lt;")
+                .replace(">", amp + "gt;")
+                .replace("\"", amp + "quot;");
     }
 }

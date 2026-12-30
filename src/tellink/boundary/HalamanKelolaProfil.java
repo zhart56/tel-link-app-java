@@ -442,10 +442,26 @@ public class HalamanKelolaProfil extends Layar {
         username.setFont(Ui.font(11.5f));
         username.setForeground(Ui.ABU_TEKS);
         isi.add(username);
-        JLabel url = Ui.teks(m.url == null ? "-" : m.url);
-        url.setFont(Ui.font(11f));
-        url.setForeground(Ui.ABU_LEMBUT);
-        isi.add(url);
+        final String urlAsli = m.url == null ? "" : m.url.trim();
+        if (urlAsli.isEmpty()) {
+            JLabel url = Ui.teks("-");
+            url.setFont(Ui.font(11f));
+            url.setForeground(Ui.ABU_LEMBUT);
+            isi.add(url);
+        } else {
+            JLabel url = new JLabel("<html><u>" + escapeHtml(urlAsli) + "</u></html>");
+            url.setFont(Ui.font(11f));
+            url.setForeground(Ui.BIRU);
+            url.setCursor(java.awt.Cursor.getPredefinedCursor(
+                    java.awt.Cursor.HAND_CURSOR));
+            url.setToolTipText("Buka " + urlAsli);
+            url.addMouseListener(new java.awt.event.MouseAdapter() {
+                @Override public void mouseClicked(java.awt.event.MouseEvent e) {
+                    bukaLink(urlAsli);
+                }
+            });
+            isi.add(url);
+        }
 
         kartu.add(isi);
         kartu.add(Ui.glueHorizontal());
@@ -464,5 +480,37 @@ public class HalamanKelolaProfil extends Layar {
         });
         kartu.add(hapus);
         return kartu;
+    }
+
+    /** Buka URL media sosial di browser default. */
+    private void bukaLink(String url) {
+        if (url == null || url.trim().isEmpty()) return;
+        String target = url.trim();
+        try {
+            if (!target.matches("(?i)^https?://.*")) {
+                target = "https://" + target;
+            }
+            java.net.URI uri = new java.net.URI(target);
+            if (java.awt.Desktop.isDesktopSupported()
+                    && java.awt.Desktop.getDesktop().isSupported(java.awt.Desktop.Action.BROWSE)) {
+                java.awt.Desktop.getDesktop().browse(uri);
+            } else {
+                DialogBertema.pesanPeringatan(this,
+                        "Browser tidak tersedia. Salin tautan ini:\n" + target);
+            }
+        } catch (Exception e) {
+            DialogBertema.pesanPeringatan(this,
+                    "Tautan tidak dapat dibuka:\n" + target);
+        }
+    }
+
+    /** Escape teks untuk ditampilkan aman di HTML label Swing. */
+    private static String escapeHtml(String teks) {
+        if (teks == null) return "";
+        String amp = String.valueOf((char) 38);
+        return teks.replace("&", amp + "amp;")
+                .replace("<", amp + "lt;")
+                .replace(">", amp + "gt;")
+                .replace("\"", amp + "quot;");
     }
 }

@@ -86,15 +86,17 @@ public class UiKartuPanel extends JPanel {
                 // Klik pada anak (teks/ikon) diteruskan ke listener
                 // kartu induk: di Swing listener induk TIDAK menerima
                 // klik yang terjadi di atas komponen anak.
-                UiKartuPanel kartu = findKartu(e.getComponent());
-                if (kartu == null || kartu == e.getComponent()) return;
+                // Jangan teruskan klik dari tombol agar aksi tombol
+                // (mis. "Daftar Ulang") tidak memicu aksi kartu.
+                Component src = e.getComponent();
+                if (src instanceof javax.swing.AbstractButton) return;
+                UiKartuPanel kartu = findKartu(src);
+                if (kartu == null || kartu == src) return;
                 java.awt.event.MouseEvent klik = new java.awt.event.MouseEvent(
                         kartu, e.getID(),
                         e.getWhen(), e.getModifiersEx(),
-                        Math.max(0, e.getX() - kartu.getX()
-                                + e.getComponent().getX()),
-                        Math.max(0, e.getY() - kartu.getY()
-                                + e.getComponent().getY()),
+                        Math.max(0, e.getX() - kartu.getX() + src.getX()),
+                        Math.max(0, e.getY() - kartu.getY() + src.getY()),
                         e.getClickCount(), e.isPopupTrigger());
                 for (java.awt.event.MouseListener ml
                         : kartu.getMouseListeners()) {
