@@ -502,10 +502,21 @@ public class HalamanLogin extends JFrame {
         wadahForm.setLayout(new BoxLayout(wadahForm, BoxLayout.X_AXIS));
         wadahForm.setAlignmentX(Component.LEFT_ALIGNMENT);
         wadahForm.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
-        JPanel kolomForm = new JPanel();
+        JPanel kolomForm = new JPanel() {
+            @Override public Dimension getPreferredSize() {
+                Dimension d = super.getPreferredSize();
+                d.width = 440;
+                return d;
+            }
+
+            @Override public Dimension getMinimumSize() {
+                Dimension d = super.getMinimumSize();
+                d.width = 440;
+                return d;
+            }
+        };
         kolomForm.setOpaque(false);
         kolomForm.setLayout(new BoxLayout(kolomForm, BoxLayout.Y_AXIS));
-        kolomForm.setPreferredSize(new Dimension(440, 10));
         kolomForm.setMaximumSize(new Dimension(440, Integer.MAX_VALUE));
         kolomForm.add(kartuForm());
         wadahForm.add(Box.createHorizontalGlue());
