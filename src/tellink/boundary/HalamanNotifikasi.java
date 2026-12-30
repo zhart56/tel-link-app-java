@@ -104,7 +104,6 @@ public class HalamanNotifikasi extends Layar {
                 jalankan("menandai dibaca", new Tugas() {
                     @Override public void jalankan() throws Exception {
                         NotifikasiController.tandaiBaca(app.sesi(), n.notifikasiId);
-                        terpilih = null;
                         muat();
                         app.perbaruiNav();
                     }
@@ -117,6 +116,7 @@ public class HalamanNotifikasi extends Layar {
                     @Override public void jalankan() throws Exception {
                         NotifikasiController.tandaiSemuaBaca(app.sesi());
                         terpilih = null;
+                        terpilihId = -1;
                         muat();
                         app.perbaruiNav();
                     }
@@ -198,6 +198,18 @@ public class HalamanNotifikasi extends Layar {
                 new TugasLatar.Hasil<java.util.List<Notifikasi>>() {
                     @Override public void sukses(java.util.List<Notifikasi> daftar) {
                         daftarPanel.removeAll();
+                        // Sinkronkan objek terpilih dengan daftar terbaru agar
+                        // tombol Hapus Notifikasi tetap menunjuk item yang sama.
+                        if (terpilihId > 0) {
+                            Notifikasi cocok = null;
+                            for (Notifikasi n : daftar) {
+                                if (n.notifikasiId == terpilihId) { cocok = n; break; }
+                            }
+                            terpilih = cocok;
+                            if (cocok == null) terpilihId = -1;
+                        } else {
+                            terpilih = null;
+                        }
                         if (daftar.isEmpty()) {
                             daftarPanel.add(Ui.keadaanKosong("Belum ada notifikasi",
                                     "Notifikasi otomatis akan muncul di sini saat ada event baru, "
@@ -211,8 +223,12 @@ public class HalamanNotifikasi extends Layar {
                                 daftarPanel.add(kartuNotifikasi(n));
                                 daftarPanel.add(Box.createVerticalStrut(10));
                             }
-                            labelInfo.setText(daftar.size() + " notifikasi . "
-                                    + belum + " belum dibaca");
+                            String info = daftar.size() + " notifikasi . "
+                                    + belum + " belum dibaca";
+                            if (terpilih != null) {
+                                info += "  |  Dipilih: \"" + potong(terpilih.judul, 42) + "\"";
+                            }
+                            labelInfo.setText(info);
                         }
                         daftarPanel.revalidate();
                         daftarPanel.repaint();
@@ -230,9 +246,16 @@ public class HalamanNotifikasi extends Layar {
         kartu.setAlignmentX(Component.LEFT_ALIGNMENT);
         kartu.setCursor(java.awt.Cursor.getPredefinedCursor(
                 java.awt.Cursor.HAND_CURSOR));
-        kartu.setBorder(BorderFactory.createEmptyBorder(14, 16, 14, 16));
+        final boolean dipilih = n.notifikasiId == terpilihId;
+        kartu.setBorder(dipilih
+                ? BorderFactory.createCompoundBorder(
+                        new Ui.RoundBorder(Ui.PRIMARY, 12, 2),
+                        BorderFactory.createEmptyBorder(12, 14, 12, 14))
+                : BorderFactory.createEmptyBorder(14, 16, 14, 16));
         java.awt.Color warna = warnaNotif(n);
-        if (!n.dibaca || n.notifikasiId == terpilihId) {
+        if (dipilih) {
+            kartu.setBackground(new java.awt.Color(0xFF, 0xF1, 0xF2));
+        } else if (!n.dibaca) {
             kartu.setBackground(latarNotif(n));
         }
 
@@ -271,6 +294,12 @@ public class HalamanNotifikasi extends Layar {
         barisKategori.setAlignmentX(Component.LEFT_ALIGNMENT);
         String kategori = n.kategori == null ? "Sistem" : n.kategori;
         barisKategori.add(Ui.chip(kategori, warna));
+        if (dipilih) {
+            barisKategori.add(Ui.chip("Dipilih", Ui.PRIMARY));
+        }
+        if (!n.dibaca) {
+            barisKategori.add(Ui.chip("Belum dibaca", new java.awt.Color(0xB4, 0x23, 0x18)));
+        }
         isi.add(barisKategori);
 
         isi.add(Box.createVerticalStrut(6));
@@ -338,7 +367,8 @@ public class HalamanNotifikasi extends Layar {
             jalankan("menandai dibaca", new Tugas() {
                 @Override public void jalankan() throws Exception {
                     NotifikasiController.tandaiBaca(app.sesi(), n.notifikasiId);
-                    terpilih = null;
+                    // Pertahankan pilihan agar pengguna tahu notifikasi mana
+                    // yang baru dibuka (dan bisa langsung menghapus bila perlu).
                     muat();
                     app.perbaruiNav();
                 }
@@ -366,6 +396,14 @@ public class HalamanNotifikasi extends Layar {
         if ("P006".equals(tujuan)) return "Lihat Daftar Event";
         if ("P009".equals(tujuan)) return "Lihat Sertifikat & Badge";
         return "Buka Terkait";
+    }
+
+    /** Potong teks panjang untuk label ringkas. */
+    private static String potong(String teks, int maks) {
+        if (teks == null) return "";
+        String rapi = teks.replaceAll("\\s+", " ").trim();
+        if (rapi.length() <= maks) return rapi;
+        return rapi.substring(0, Math.max(0, maks - 3)) + "...";
     }
 
     /**

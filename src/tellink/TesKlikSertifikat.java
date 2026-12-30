@@ -86,25 +86,30 @@ public final class TesKlikSertifikat {
             return;
         }
         try {
+            // Tunggu bingkai stabil.
             Thread.sleep(400);
+
+            // 1) tampilkan P009 (refresh berjalan async via TugasLatar/SwingWorker).
+            SwingUtilities.invokeAndWait(new Runnable() {
+                @Override public void run() {
+                    b.tampilkan("P009", null);
+                    b.validate();
+                }
+            });
+            // Tunggu di LUAR EDT agar SwingWorker.done() bisa berjalan di EDT.
+            tungguSertifikat(b, punyaSertifikat, 2000);
+
             final boolean[] hasil = new boolean[4];
             SwingUtilities.invokeAndWait(new Runnable() {
                 @Override public void run() {
-                    // 1) tampilkan P009
-                    b.tampilkan("P009", null);
-                    b.validate();
-                    // refresh berjalan asinkron (jalankan); beri waktu
-                    // sesaat agar kartu selesai dibangun.
-                    try { Thread.sleep(350); } catch (InterruptedException ignored) { }
                     b.validate();
                     hasil[0] = layarTerlihat(b.getContentPane()).equals("P009");
-
-                    // 2) temukan label nama sertifikat di dalam kartu
                     JLabel labelNama = cariLabelNamaSertifikat(b.getContentPane());
                     hasil[1] = punyaSertifikat ? labelNama != null
                             : cariTeks(b.getContentPane(), "Belum ada badge");
                     if (punyaSertifikat && labelNama != null) {
-                        // 3) klik TEPAT pada teks (komponen anak kartu)
+                        // Klik TEPAT pada teks (komponen anak kartu) untuk regresi
+                        // penerusan klik KartuPanel.
                         long kini = System.currentTimeMillis();
                         labelNama.dispatchEvent(new MouseEvent(labelNama,
                                 MouseEvent.MOUSE_CLICKED, kini, 0,
@@ -113,11 +118,20 @@ public final class TesKlikSertifikat {
                                 1, false));
                         b.validate();
                     }
+                }
+            });
+
+            // Beri waktu P010 memuat detail (juga async).
+            if (punyaSertifikat) {
+                tungguDetailP010(b, 2000);
+            }
+
+            SwingUtilities.invokeAndWait(new Runnable() {
+                @Override public void run() {
+                    b.validate();
                     hasil[2] = punyaSertifikat
                             ? layarTerlihat(b.getContentPane()).equals("P010")
                             : layarTerlihat(b.getContentPane()).equals("P009");
-
-                    // 4) P010 memuat nama penerima (keterangan detail tampil)
                     hasil[3] = !punyaSertifikat
                             || cariTeks(b.getContentPane(), "Basket 3v3")
                             || cariTeks(b.getContentPane(), "SERTIFIKAT");
@@ -131,6 +145,46 @@ public final class TesKlikSertifikat {
             SwingUtilities.invokeAndWait(new Runnable() {
                 @Override public void run() { b.dispose(); }
             });
+        }
+    }
+
+    /** Tunggu sampai P009 selesai memuat (di luar EDT agar callback EDT bisa jalan). */
+    private static void tungguSertifikat(final tellink.bingkai.BingkaiUtama b,
+            final boolean punyaSertifikat, int batasMs) throws Exception {
+        long batas = System.currentTimeMillis() + batasMs;
+        while (System.currentTimeMillis() < batas) {
+            final boolean[] siap = new boolean[] { false };
+            SwingUtilities.invokeAndWait(new Runnable() {
+                @Override public void run() {
+                    b.validate();
+                    if (punyaSertifikat) {
+                        siap[0] = cariLabelNamaSertifikat(b.getContentPane()) != null;
+                    } else {
+                        siap[0] = cariTeks(b.getContentPane(), "Belum ada badge");
+                    }
+                }
+            });
+            if (siap[0]) return;
+            Thread.sleep(100);
+        }
+    }
+
+    /** Tunggu sampai P010 tampil dan detailnya termuat (di luar EDT). */
+    private static void tungguDetailP010(final tellink.bingkai.BingkaiUtama b, int batasMs)
+            throws Exception {
+        long batas = System.currentTimeMillis() + batasMs;
+        while (System.currentTimeMillis() < batas) {
+            final boolean[] siap = new boolean[] { false };
+            SwingUtilities.invokeAndWait(new Runnable() {
+                @Override public void run() {
+                    b.validate();
+                    siap[0] = layarTerlihat(b.getContentPane()).equals("P010")
+                            && (cariTeks(b.getContentPane(), "Basket 3v3")
+                                || cariTeks(b.getContentPane(), "SERTIFIKAT"));
+                }
+            });
+            if (siap[0]) return;
+            Thread.sleep(100);
         }
     }
 

@@ -215,12 +215,23 @@ public class HalamanDetailUKM extends Layar {
         aksiKartu.setAlignmentX(Component.LEFT_ALIGNMENT);
         aksiKartu.add(Ui.judul("Aksi", 16f));
         aksiKartu.add(Box.createVerticalStrut(Ui.RUANG_8));
+        boolean bolehDaftar = app.sesi().sudahMasuk()
+                && app.sesi().user() != null
+                && "mahasiswa".equals(app.sesi().user().role);
         if (d.pendaftaranSaya != null) {
             JPanel statusPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
             statusPanel.setOpaque(false);
             statusPanel.add(Ui.chip("Anda sudah mendaftar: " + d.pendaftaranSaya.status,
                     Ui.warnaStatus(d.pendaftaranSaya.status)));
             aksiKartu.add(statusPanel);
+        } else if (!bolehDaftar) {
+            JLabel infoPeran = Ui.teksBungkus(
+                    "Pendaftaran UKM hanya tersedia untuk akun mahasiswa. "
+                    + "Akun pengurus/admin tidak dapat bergabung ke UKM lain.",
+                    420);
+            infoPeran.setForeground(Ui.ABU_TEKS);
+            infoPeran.setAlignmentX(Component.LEFT_ALIGNMENT);
+            aksiKartu.add(infoPeran);
         } else if ("Aktif".equals(d.ukm.status)) {
             JButton daftar = Ui.tombol("Daftar Sekarang");
             final int id = d.ukm.ukmId;

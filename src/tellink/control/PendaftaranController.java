@@ -22,10 +22,26 @@ public final class PendaftaranController {
     private PendaftaranController() { }
 
     /**
+     * Pendaftaran UKM hanya untuk akun mahasiswa. Pengurus UKM dan Admin
+     * Aplikasi tidak boleh mendaftar/gabung ke UKM lain.
+     */
+    private static void wajibMahasiswa(Sesi sesi) {
+        if (sesi == null || !sesi.sudahMasuk() || sesi.user() == null) {
+            throw new GalatBisnis("Silakan masuk terlebih dahulu.");
+        }
+        if (!"mahasiswa".equals(sesi.user().role)) {
+            throw new GalatBisnis(
+                    "Pendaftaran UKM hanya tersedia untuk akun mahasiswa. "
+                    + "Akun pengurus/admin tidak dapat bergabung ke UKM lain.");
+        }
+    }
+
+    /**
      * Buka formulir P004: kembalikan UKM, atau lempar GalatBisnis sesuai
      * alur alternatif UC #2 (sudah terdaftar / rekrutmen ditutup).
      */
     public static UKM bukaFormulir(Sesi sesi, int ukmId) throws SQLException {
+        wajibMahasiswa(sesi);
         UKM ukm = DataUKM.detailUKM(ukmId);
         if (ukm == null) throw new GalatBisnis("UKM tidak ditemukan.");
         Pendaftaran sudah = DataPendaftaran.punyaPendaftaran(sesi.user().userId, ukm.ukmId);
@@ -55,6 +71,7 @@ public final class PendaftaranController {
      */
     public static int simpanPendaftaran(Sesi sesi, int ukmId, String kontak, String motivasi)
             throws SQLException {
+        wajibMahasiswa(sesi);
         UKM ukm = DataUKM.detailUKM(ukmId);
         if (ukm == null) throw new GalatBisnis("UKM tidak ditemukan.");
         if (!"Aktif".equals(ukm.status)) {

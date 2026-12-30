@@ -55,7 +55,7 @@ public class HalamanDaftarEvent extends Layar {
         daftarPanel.setOpaque(false);
         daftarPanel.setLayout(new BoxLayout(daftarPanel, BoxLayout.Y_AXIS));
 
-        JPanel isi = new JPanel(new BorderLayout(0, 12));
+        JPanel isi = new JPanel(new BorderLayout(0, 10));
         isi.setBackground(Ui.ABU_LATAR);
         isi.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
         isi.add(bar, BorderLayout.NORTH);
@@ -119,8 +119,9 @@ public class HalamanDaftarEvent extends Layar {
                                     null, null));
                             labelInfo.setText("0 event");
                         } else {
-                            JPanel grid = new JPanel(new GridLayout(0, 2, 14, 14));
+                            JPanel grid = new JPanel(new GridLayout(0, 2, 12, 12));
                             grid.setOpaque(false);
+                            grid.setAlignmentX(Component.LEFT_ALIGNMENT);
                             for (EventDetail e : daftar) {
                                 grid.add(kartuEvent(e));
                             }
@@ -142,49 +143,61 @@ public class HalamanDaftarEvent extends Layar {
         kartu.setLayout(new BoxLayout(kartu, BoxLayout.X_AXIS));
         kartu.setCursor(java.awt.Cursor.getPredefinedCursor(
                 java.awt.Cursor.HAND_CURSOR));
-        kartu.setBorder(BorderFactory.createEmptyBorder(14, 16, 14, 16));
+        kartu.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+        kartu.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        // tanggal besar
+        // Blok tanggal ringkas.
         JPanel tanggal = new JPanel();
         tanggal.setOpaque(false);
         tanggal.setLayout(new BoxLayout(tanggal, BoxLayout.Y_AXIS));
-        tanggal.setAlignmentX(Component.LEFT_ALIGNMENT);
-        JLabel hari = Ui.judul(evt.tanggal.length() >= 10 ? evt.tanggal.substring(8, 10) : "-", 22f);
+        tanggal.setAlignmentY(Component.TOP_ALIGNMENT);
+        JLabel hari = Ui.judul(evt.tanggal != null && evt.tanggal.length() >= 10
+                ? evt.tanggal.substring(8, 10) : "-", 20f);
         hari.setForeground(Ui.MERAH_TELKOM);
         hari.setAlignmentX(Component.CENTER_ALIGNMENT);
         tanggal.add(hari);
-        JLabel bulan = Ui.teks(evt.tanggal.length() >= 4 ? evt.tanggal.substring(0, 4) : "-");
-        bulan.setFont(Ui.font(10.5f));
+        String blnTh = bulanSingkat(evt.tanggal);
+        JLabel bulan = Ui.teks(blnTh);
+        bulan.setFont(Ui.font(10f));
         bulan.setForeground(Ui.ABU_LEMBUT);
         bulan.setAlignmentX(Component.CENTER_ALIGNMENT);
         tanggal.add(bulan);
-        tanggal.setPreferredSize(new Dimension(44, 52));
-        tanggal.setMaximumSize(new Dimension(44, 52));
+        tanggal.setPreferredSize(new Dimension(40, 40));
+        tanggal.setMaximumSize(new Dimension(40, 48));
 
         JPanel isi = new JPanel();
         isi.setOpaque(false);
         isi.setLayout(new BoxLayout(isi, BoxLayout.Y_AXIS));
-        isi.setBorder(BorderFactory.createEmptyBorder(0, 14, 0, 0));
+        isi.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 0));
+        isi.setAlignmentY(Component.TOP_ALIGNMENT);
 
-        JLabel nama = Ui.judul(evt.namaEvent, 15f);
-        isi.add(nama);
-        isi.add(Box.createVerticalStrut(2));
-        JLabel penyelenggara = Ui.teks(evt.namaUKM + "  ·  " + evt.bidangKegiatan);
-        penyelenggara.setFont(Ui.font(11.5f, Font.BOLD));
-        penyelenggara.setForeground(Ui.MERAH_MUDA);
-        isi.add(penyelenggara);
-        isi.add(Box.createVerticalStrut(8));
-        isi.add(barisInfo("Tanggal & Jam", Format.waktu(evt.tanggal)));
-        isi.add(barisInfo("Lokasi", evt.lokasi == null ? "-" : evt.lokasi));
-        isi.add(barisInfo("Kapasitas", evt.kapasitas + " peserta"));
-        isi.add(Box.createVerticalGlue());
-
+        JPanel barisJudul = new JPanel(new BorderLayout(8, 0));
+        barisJudul.setOpaque(false);
+        barisJudul.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JLabel nama = Ui.judul(evt.namaEvent, 14f);
+        barisJudul.add(nama, BorderLayout.CENTER);
         String status = Format.sudahLewat(evt.tanggal) ? "Selesai" : "Terjadwal";
-        JPanel barisBawah = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
-        barisBawah.setOpaque(false);
-        barisBawah.add(Ui.chip(status, Ui.warnaStatus(status)));
-        barisBawah.setAlignmentX(Component.LEFT_ALIGNMENT);
-        isi.add(barisBawah);
+        JPanel statusWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        statusWrap.setOpaque(false);
+        statusWrap.add(Ui.chip(status, Ui.warnaStatus(status)));
+        barisJudul.add(statusWrap, BorderLayout.EAST);
+        isi.add(barisJudul);
+
+        isi.add(Box.createVerticalStrut(2));
+        JLabel penyelenggara = Ui.teks(evt.namaUKM + "  ·  " + (evt.bidangKegiatan == null ? "-" : evt.bidangKegiatan));
+        penyelenggara.setFont(Ui.font(11f, Font.BOLD));
+        penyelenggara.setForeground(Ui.MERAH_MUDA);
+        penyelenggara.setAlignmentX(Component.LEFT_ALIGNMENT);
+        isi.add(penyelenggara);
+
+        isi.add(Box.createVerticalStrut(4));
+        JLabel meta = Ui.teks(Format.waktu(evt.tanggal) + "  ·  "
+                + (evt.lokasi == null || evt.lokasi.isEmpty() ? "-" : evt.lokasi)
+                + "  ·  " + evt.kapasitas + " peserta");
+        meta.setFont(Ui.font(11f));
+        meta.setForeground(Ui.ABU_TEKS);
+        meta.setAlignmentX(Component.LEFT_ALIGNMENT);
+        isi.add(meta);
 
         kartu.addMouseListener(new MouseAdapter() {
             @Override public void mouseClicked(MouseEvent e) {
@@ -212,17 +225,16 @@ public class HalamanDaftarEvent extends Layar {
     }
 
     /** Baris label:nilai kecil. */
-    private JPanel barisInfo(String label, String nilai) {
-        JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 1));
-        p.setOpaque(false);
-        JLabel l = Ui.teks(label + ":");
-        l.setFont(Ui.font(11.5f));
-        l.setForeground(Ui.ABU_LEMBUT);
-        p.add(l);
-        JLabel v = Ui.teks(nilai);
-        v.setFont(Ui.font(11.5f));
-        p.add(v);
-        p.setAlignmentX(Component.LEFT_ALIGNMENT);
-        return p;
+    /** Bulan singkat untuk blok tanggal kartu. */
+    private static String bulanSingkat(String tanggal) {
+        if (tanggal == null || tanggal.length() < 7) return "-";
+        try {
+            int bulan = Integer.parseInt(tanggal.substring(5, 7));
+            String[] nama = {"Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+                    "Jul", "Agu", "Sep", "Okt", "Nov", "Des"};
+            return bulan >= 1 && bulan <= 12 ? nama[bulan - 1] : "-";
+        } catch (Exception e) {
+            return "-";
+        }
     }
 }
