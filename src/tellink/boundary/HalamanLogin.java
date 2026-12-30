@@ -129,13 +129,15 @@ public class HalamanLogin extends JFrame {
         // Kartu dibungkus gulir agar tidak ada bagian yang terpotong saat
         // jendela dipakai pada layar pendek (mis. 1366x768) — pada ukuran
         // bawaan gulir tidak muncul.
-        JScrollPane gulungKartu = Ui.gulungBebas(kartu);
+        // BungkusGulung (Scrollable) harus jadi viewport view agar lebar
+        // mengikuti viewport dan scroll vertikal aktif saat konten lebih tinggi.
+        JScrollPane gulungKartu = Ui.gulungBebas(new BungkusGulung(kartu));
         gulungKartu.getViewport().setBackground(Ui.ABU_LATAR);
         gulungKartu.setHorizontalScrollBarPolicy(
                 javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         gulungKartu.setVerticalScrollBarPolicy(
                 javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
-        add(new BungkusGulung(gulungKartu), BorderLayout.CENTER);
+        add(gulungKartu, BorderLayout.CENTER);
 
         // ---- aksi ----
         tombolLihatSandi.addActionListener(new java.awt.event.ActionListener() {
