@@ -40,7 +40,7 @@ public class HalamanDaftarEvent extends Layar {
     public HalamanDaftarEvent(Aplikasi app) {
         super(app, "P006", "Daftar Acara dan Event UKM");
 
-        comboUkm.setPreferredSize(new Dimension(220, 36));
+        comboUkm.setPreferredSize(new Dimension(180, 32));
 
         JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         bar.setOpaque(false);

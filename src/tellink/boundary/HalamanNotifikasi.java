@@ -36,17 +36,24 @@ public class HalamanNotifikasi extends Layar {
         labelInfo.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
     }
 
+    private final JButton tombolTandaiSatu = Ui.tombolSekunder("Tandai Dibaca");
+    private final JButton tombolHapusTerpilih = Ui.tombolSekunder("Hapus Terpilih");
+
     public HalamanNotifikasi(Aplikasi app) {
         super(app, "P008", "Pusat Notifikasi");
 
-        JButton tandai = Ui.tombolSekunder("Tandai Dibaca");
+        JButton tandai = tombolTandaiSatu;
         JButton semua = Ui.tombolSekunder("Tandai Semua Dibaca");
         JButton muatUlang = Ui.tombolSekunder("Muat Ulang");
-        JButton hapus = Ui.tombolSekunder("Hapus Notifikasi");
+        JButton hapus = tombolHapusTerpilih;
         JButton hapusSemua = Ui.tombolSekunder("Hapus Semua");
         // gaya bahaya untuk kelompok hapus
         hapus.setForeground(Ui.MERAH_GELAP);
         hapusSemua.setForeground(Ui.MERAH_GELAP);
+        tandai.setEnabled(false);
+        hapus.setEnabled(false);
+        tandai.setToolTipText("Pilih satu notifikasi dulu, lalu tandai dibaca");
+        hapus.setToolTipText("Pilih satu notifikasi dulu, lalu hapus");
 
         // Aksi dipisah ke baris kedua agar label dan tombol tidak
         // saling menekan pada layar sempit.
@@ -199,7 +206,7 @@ public class HalamanNotifikasi extends Layar {
                     @Override public void sukses(java.util.List<Notifikasi> daftar) {
                         daftarPanel.removeAll();
                         // Sinkronkan objek terpilih dengan daftar terbaru agar
-                        // tombol Hapus Notifikasi tetap menunjuk item yang sama.
+                        // tombol Hapus Terpilih tetap menunjuk item yang sama.
                         if (terpilihId > 0) {
                             Notifikasi cocok = null;
                             for (Notifikasi n : daftar) {
@@ -210,6 +217,8 @@ public class HalamanNotifikasi extends Layar {
                         } else {
                             terpilih = null;
                         }
+                        tombolTandaiSatu.setEnabled(terpilih != null);
+                        tombolHapusTerpilih.setEnabled(terpilih != null);
                         if (daftar.isEmpty()) {
                             daftarPanel.add(Ui.keadaanKosong("Belum ada notifikasi",
                                     "Notifikasi otomatis akan muncul di sini saat ada event baru, "
@@ -227,6 +236,8 @@ public class HalamanNotifikasi extends Layar {
                                     + belum + " belum dibaca";
                             if (terpilih != null) {
                                 info += "  |  Dipilih: \"" + potong(terpilih.judul, 42) + "\"";
+                            } else {
+                                info += "  |  Klik notifikasi untuk memilih";
                             }
                             labelInfo.setText(info);
                         }
@@ -373,6 +384,9 @@ public class HalamanNotifikasi extends Layar {
                     app.perbaruiNav();
                 }
             });
+        } else {
+            // Sudah dibaca: tetap segarkan agar pilihan/hint tombol terbarui.
+            muat();
         }
         if (bukaTujuan) {
             app.tampilkan(tujuan);
