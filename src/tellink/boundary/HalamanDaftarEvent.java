@@ -119,7 +119,12 @@ public class HalamanDaftarEvent extends Layar {
                                     null, null));
                             labelInfo.setText("0 event");
                         } else {
-                            JPanel grid = new JPanel(new GridLayout(0, 2, 12, 12));
+                            JPanel grid = new JPanel(new GridLayout(0, 2, 12, 12)) {
+                                @Override public Dimension getMaximumSize() {
+                                    Dimension p = getPreferredSize();
+                                    return new Dimension(Integer.MAX_VALUE, p.height);
+                                }
+                            };
                             grid.setOpaque(false);
                             grid.setAlignmentX(Component.LEFT_ALIGNMENT);
                             for (EventDetail e : daftar) {
